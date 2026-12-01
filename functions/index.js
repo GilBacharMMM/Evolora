@@ -1687,7 +1687,8 @@ async function emailAdmins(comment, id) {
   try {
     const settings = (await db.doc('settings/email').get()).data()
     if (!settings?.enabled) return
-    const admins = (await db.collection('staff').where('role', '==', 'admin').get()).docs.map((d) => d.id)
+    // Made-up test addresses (ending in .test) can't receive email and are skipped.
+    const admins = (await db.collection('staff').where('role', '==', 'admin').get()).docs.map((d) => d.id).filter((e) => !e.endsWith('.test'))
     if (!admins.length) return
     const site = settings.siteUrl || ''
     const esc = (t) => String(t || '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch])

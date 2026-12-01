@@ -85,6 +85,16 @@ try {
   const settings = (await getDoc(doc(ldb, 'settings', 'email'))).data()
   const mails = (await getDocs(collection(ldb, 'mail'))).docs.filter((d) => String(d.data().message?.html || '').includes(MARK))
   check(settings?.enabled ? 'an email to the admin was written' : 'no email is written while the email service is off', settings?.enabled ? mails.length === 1 : mails.length === 0)
+  if (settings?.enabled && mails.length === 1) {
+    // The email service sends it and marks it (D-94); made-up .test addresses are left out.
+    let delivery = null
+    for (let i = 0; i < 30 && !delivery; i++) {
+      await new Promise((r) => setTimeout(r, 3000))
+      delivery = (await getDoc(mails[0].ref)).data()?.delivery || null
+    }
+    check('the email was sent by the email service', delivery?.state === 'sent', delivery?.error || 'no answer after 90 seconds')
+    check('no email goes to made-up .test addresses', !(mails[0].data().to || []).some((e) => e.endsWith('.test')))
+  }
 } catch (e) {
   check('the test ran to the end', false, e.message)
 } finally {
