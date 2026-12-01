@@ -12,6 +12,9 @@ import { FieldValue, getFirestore } from 'firebase-admin/firestore'
 import { HttpsError, onCall } from 'firebase-functions/v2/https'
 import { setGlobalOptions } from 'firebase-functions/v2'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
+import { onDocumentCreated } from 'firebase-functions/v2/firestore'
+import { defineSecret } from 'firebase-functions/params'
+import nodemailer from 'nodemailer'
 import { getStorage } from 'firebase-admin/storage'
 import { randomUUID } from 'node:crypto'
 import { answerCheckAgain, answerMain, checkAgainLeft, commonRemovals, isFinished, judge, lessonFinished, lessonGrade, NO_REMOVALS, readRemovals, receives, sendBackForCorrections, teacherScore, topicMinimum, examBlanks, validBlanks } from './check.js'
@@ -1678,8 +1681,8 @@ const commentRow = (d) => {
 }
 
 // An email to the system admins about a new comment, once the email service is set up
-// (docs/setup-google-cloud.md). It writes a message to the "mail" collection, which the email
-// service sends. Until settings/email says it is on, nothing is written.
+// (docs/setup-google-cloud.md). It writes a message to the "mail" collection, which sendMail
+// below sends. Until settings/email says it is on, nothing is written.
 async function emailAdmins(comment, id) {
   try {
     const settings = (await db.doc('settings/email').get()).data()
@@ -1700,6 +1703,33 @@ async function emailAdmins(comment, id) {
     console.error('emailAdmins', e)
   }
 }
+
+// Sending emails (system design 7.4, D-94): every message written to the "mail" collection is
+// sent through the email service (SMTP) and marked as sent or failed. The service's login and key
+// are kept in Google's Secret Manager (SMTP_LOGIN, SMTP_KEY), put there by Gil; they are never in
+// the project. The service's address can be changed in settings/email (smtpHost, smtpPort), so
+// moving to another email service needs no change here.
+const SMTP_LOGIN = defineSecret('SMTP_LOGIN')
+const SMTP_KEY = defineSecret('SMTP_KEY')
+export const sendMail = onDocumentCreated({ document: 'mail/{id}', secrets: [SMTP_LOGIN, SMTP_KEY] }, async (event) => {
+  const snap = event.data
+  if (!snap) return
+  const m = snap.data()
+  if (m.delivery?.state || !m.to || !m.message?.subject) return
+  try {
+    const settings = (await db.doc('settings/email').get()).data() || {}
+    const transport = nodemailer.createTransport({
+      host: settings.smtpHost || 'smtp-relay.brevo.com',
+      port: Number(settings.smtpPort) || 587,
+      auth: { user: SMTP_LOGIN.value().trim(), pass: SMTP_KEY.value().trim() },
+    })
+    const info = await transport.sendMail({ from: settings.from || 'Evolora <noreply@evoloraedu.org>', to: m.to, subject: m.message.subject, html: m.message.html, text: m.message.text })
+    await snap.ref.update({ delivery: { state: 'sent', at: FieldValue.serverTimestamp(), messageId: info.messageId || null } })
+  } catch (e) {
+    console.error('sendMail', e)
+    await snap.ref.update({ delivery: { state: 'failed', at: FieldValue.serverTimestamp(), error: String(e?.message || e).slice(0, 500) } })
+  }
+})
 
 export const sendComment = onCallAgreed(async (request) => {
   await requireTeacher(request.auth)
