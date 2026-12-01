@@ -194,7 +194,7 @@ When a lesson is published (in stage 1: loaded by Claude), Evolora saves that ve
 Copying a lesson (REQ-4.8) creates a new lesson that remembers which lesson it came from. That is how the "Based on a lesson by…" credit works.
 
 ### 3.3 Backups
-The database is backed up automatically every day, and backups are kept for 7 days (REQ-10.4). Files (images and audio) are kept in Google's storage, which already stores several copies.
+The real site follows the backup protocol in REQ-10.4 (D-95): daily backups kept 14 days, point-in-time recovery for 7 days, delete protection, a weekly copy in a separate storage area, restore tests each term, a weekly check that backups run, and a written procedure. Files (images and audio) are kept by Google in several copies. The test site holds only made-up data and keeps only Google's own short history.
 
 ---
 

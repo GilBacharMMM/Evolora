@@ -1271,11 +1271,25 @@ See REQ-3.4.
 *Acceptance criteria:*
 - [ ] See the acceptance criteria of REQ-3.4.
 
-**REQ-10.4: Data stored in a safe place** (Priority 1: foundation)
-Student data is stored on Google Cloud in its Israel (Tel Aviv) region, and is backed up daily.
+**REQ-10.4: Data stored in a safe place, with a backup protocol** (Priority 1: foundation; protocol proposed 2026-12-01, D-95, waiting for Gil)
+Student data is stored on Google Cloud in its Israel (Tel Aviv) region. On the **real site**, from the day its database is created, and before any real student uses it:
+1. **Daily backups** of the database, each kept for **14 days**, in Israel.
+2. **Point-in-time recovery**: the database can be brought back to any minute of the last 7 days, for example to undo a mistake noticed the next day.
+3. **Delete protection**: the database cannot be deleted by one wrong click; turning the protection off is a separate, deliberate step.
+4. **A weekly copy in a separate place**: once a week, a full copy of the database and of the files (pictures and recordings) goes to a separate storage area in Israel that only Gil can open, so one mistake or one broken account cannot destroy both. This also meets the Ministry of Education's rule that backups are kept "separately from the system".
+5. **Files** (pictures and recordings) are kept by Google in several copies; a deleted file can be brought back for 7 days.
+6. **A restore test** at the start of each school term: Claude restores the latest backup into a temporary database, checks that it is complete, deletes the temporary copy, and writes a short report for Gil.
+7. **A check that backups really run**: every week, Evolora checks that a new backup exists; if not, Gil gets an email.
+8. A short written **backup and restore procedure** (what is backed up, where, for how long, how to restore, who may restore), as the Ministry asks.
+
+The test site keeps only Google's own short history, because it holds only made-up data.
 
 *Acceptance criteria:*
-- [ ] Claude can show Gil, in the hosting control panel, where the data is stored and when the last backup ran.
+- [ ] Claude shows Gil, in the Google Cloud console of the real site, where the data is stored, the list of daily backups from the last 14 days, and that point-in-time recovery and delete protection are on.
+- [ ] Claude shows Gil the separate storage area with last week's copy.
+- [ ] After a restore test, Gil gets a short report: the date, what was restored, and that it was complete.
+- [ ] If a backup is missing (Claude can simulate this on the test site), Gil gets an email within a day.
+- [ ] The backup and restore procedure is in the project and Gil has read it.
 
 **REQ-10.5: Keeping audio recordings** (Priority: Later)
 Audio recordings are kept until the end of the school year (end of July) and then deleted, or transcribed to text by AI and deleted sooner. The choice depends on AI costs.
