@@ -1067,9 +1067,9 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Affects:** system design 7.4, docs/setup-google-cloud.md step 6 (part B rewritten), the checking service (sendMail)
 
 ### D-95: A backup protocol for the real site
-**Date:** 2026-12-01 · **Status:** Proposed · **Decided by:** awaiting Gil
+**Date:** 2026-12-01 · **Status:** Decided · **Decided by:** Gil
 **Context:** Gil asked how to be sure the real site's data is well backed up. The Ministry of Education's security standard asks for regular encrypted backups kept separately from the system, restore tests, and a written procedure.
 **Options considered:** daily backups only; daily backups plus point-in-time recovery, delete protection, a weekly copy in a separate place, restore tests, a weekly check and a written procedure.
-**Proposal:** the second option, on the real site, from the day its database is created. Costs are expected to be small at pilot size (storage of the backups and copies; not yet checked).
+**Decision:** the second option (Gil approved, with one change: deleting a picture or recording is final, and it cannot be brought back; Google's soft delete for files is off, and a deleted file is gone from the weekly copies, kept 2 weeks each, when they expire), on the real site, from the day its database is created. Costs are expected to be small at pilot size (storage of the backups and copies; not yet checked).
 **Reason:** a backup is only useful if it exists, can be restored, and is kept apart from what it protects.
 **Affects:** REQ-10.4; docs/setup-google-cloud.md (real project); docs/system-design.md 3.3

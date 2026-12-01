@@ -1271,13 +1271,13 @@ See REQ-3.4.
 *Acceptance criteria:*
 - [ ] See the acceptance criteria of REQ-3.4.
 
-**REQ-10.4: Data stored in a safe place, with a backup protocol** (Priority 1: foundation; protocol proposed 2026-12-01, D-95, waiting for Gil)
+**REQ-10.4: Data stored in a safe place, with a backup protocol** (Priority 1: foundation; protocol approved by Gil 2026-12-01, D-95)
 Student data is stored on Google Cloud in its Israel (Tel Aviv) region. On the **real site**, from the day its database is created, and before any real student uses it:
 1. **Daily backups** of the database, each kept for **14 days**, in Israel.
 2. **Point-in-time recovery**: the database can be brought back to any minute of the last 7 days, for example to undo a mistake noticed the next day.
 3. **Delete protection**: the database cannot be deleted by one wrong click; turning the protection off is a separate, deliberate step.
-4. **A weekly copy in a separate place**: once a week, a full copy of the database and of the files (pictures and recordings) goes to a separate storage area in Israel that only Gil can open, so one mistake or one broken account cannot destroy both. This also meets the Ministry of Education's rule that backups are kept "separately from the system".
-5. **Files** (pictures and recordings) are kept by Google in several copies; a deleted file can be brought back for 7 days.
+4. **A weekly copy in a separate place**: once a week, a full copy of the database and of the files (pictures and recordings) goes to a separate storage area in Israel that only Gil can open, so one mistake or one broken account cannot destroy both. Each weekly copy is kept for 2 weeks. This also meets the Ministry of Education's rule that backups are kept "separately from the system".
+5. **Deleting a file is final** (Gil): a deleted picture or recording cannot be brought back. Google's "soft delete" for files is turned off. A deleted file disappears from the weekly copies too, within 2 weeks, when those copies expire. Google still keeps several copies of every file that has not been deleted, against hardware failure.
 6. **A restore test** at the start of each school term: Claude restores the latest backup into a temporary database, checks that it is complete, deletes the temporary copy, and writes a short report for Gil.
 7. **A check that backups really run**: every week, Evolora checks that a new backup exists; if not, Gil gets an email.
 8. A short written **backup and restore procedure** (what is backed up, where, for how long, how to restore, who may restore), as the Ministry asks.
@@ -1290,6 +1290,7 @@ The test site keeps only Google's own short history, because it holds only made-
 - [ ] After a restore test, Gil gets a short report: the date, what was restored, and that it was complete.
 - [ ] If a backup is missing (Claude can simulate this on the test site), Gil gets an email within a day.
 - [ ] The backup and restore procedure is in the project and Gil has read it.
+- [ ] A picture or recording deleted on the real site cannot be found or restored the next day, and is gone from all weekly copies within 2 weeks.
 
 **REQ-10.5: Keeping audio recordings** (Priority: Later)
 Audio recordings are kept until the end of the school year (end of July) and then deleted, or transcribed to text by AI and deleted sooner. The choice depends on AI costs.
