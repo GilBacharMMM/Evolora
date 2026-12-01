@@ -1056,3 +1056,12 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Reason:** Pilot teachers will find problems in the lessons; their comments should reach Gil easily, at the exact place in the lesson.
 **Affects:** REQ-4.27 (rewritten), the roadmap, docs/setup-google-cloud.md (email service)
 
+### D-94: Evolora sends its emails itself, not through a Firebase extension
+**Date:** 2026-12-01 · **Status:** Decided · **Decided by:** Gil, on Claude's suggestion
+**Context:** The email setup (D-93, step 6 of the Google Cloud steps) used Firebase's "Trigger Email from Firestore" extension. While installing it, Gil saw that Firebase Extensions shut down on March 31, 2027: after that, extensions can't be installed or changed.
+**Options considered:**
+1. Install the extension anyway and replace it before March 2027 (not chosen: the work would be done twice, for the test site and the real site).
+2. Evolora's own checking service sends the emails through the email service (chosen).
+**Decision:** The checking service sends every message in the `mail` outbox itself and marks it as sent or failed. Gil puts the email service's login and key in Google's Secret Manager; Claude never sees them. The service's address is a setting, so moving from Brevo to another email service needs only new DNS lines in Cloudflare and a new login and key.
+**Reason:** no dependence on a service that is closing; switching email services stays easy.
+**Affects:** system design 7.4, docs/setup-google-cloud.md step 6 (part B rewritten), the checking service (sendMail)

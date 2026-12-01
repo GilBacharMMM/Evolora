@@ -88,17 +88,23 @@ Teachers' comments on lessons (REQ-4.27, D-93) arrive in your comments inbox in 
 5. In Brevo, add the sender **noreply@evoloraedu.org** (name: **Evolora**).
 6. In Brevo, go to **SMTP & API → SMTP**. Note the **SMTP server**, **port**, **login**, and create an **SMTP key**. Keep this page open for part B; don't send the key to anyone, Claude included.
 
-**B. Connect it to the test project** (about 10 minutes)
-1. Open **https://console.firebase.google.com/project/evolora-test/extensions**.
-2. Find **Trigger Email from Firestore** (by Firebase) and click **Install**.
-3. When it asks for its settings:
-   - **SMTP connection URI:** `smtp://LOGIN@smtp-relay.brevo.com:587` (put your Brevo login instead of LOGIN).
-   - **SMTP password:** the SMTP key from Brevo.
-   - **Email documents collection:** `mail`
-   - **Default FROM address:** `Evolora <noreply@evoloraedu.org>`
-   - **Firestore instance location:** the same as the project (me-west1, Tel Aviv).
-   - Leave the rest as they are.
-4. Click **Install extension**. It takes a few minutes.
-5. Tell Claude it's done. Claude switches the emails on for the test site (a setting called `settings/email`), sends a test comment, and checks that the email arrived.
+**B. Give the test project the email service's login and key** (about 5 minutes)
+
+Evolora sends the emails itself (D-94). It needs the login and key from Brevo's **SMTP & API → SMTP** page, kept in Google's locked store for keys, **Secret Manager**. This can be done before Brevo finishes verifying the domain.
+
+1. Open **https://console.cloud.google.com/security/secret-manager?project=evolora-test**. Check that the project at the top is **evolora-test**. If it asks to enable the Secret Manager API, click **Enable**.
+2. Click **Create secret**.
+   - **Name:** `SMTP_LOGIN` (exactly so, in capital letters).
+   - **Secret value:** your Brevo SMTP **login** (it looks like an email address ending in `@smtp-brevo.com`).
+   - Leave the rest as it is and click **Create secret**.
+3. Go back to the list and click **Create secret** again.
+   - **Name:** `SMTP_KEY`
+   - **Secret value:** the Brevo **SMTP key**.
+   - Click **Create secret**.
+4. Tell Claude it's done, and whether Brevo has verified the domain. Claude then puts the email sending on the test site, switches emails on (the setting `settings/email`), sends a test comment, and checks that the email arrived.
+
+**Don't install the "Trigger Email from Firestore" extension**: Firebase is closing extensions on March 31, 2027 (D-94). If you already installed it, uninstall it in **Firebase → evolora-test → Extensions**.
+
+**Moving to another email service later:** open an account there, add its DNS lines in Cloudflare, and put its login and key in the same two secrets (Secret Manager → the secret → **New version**). If its server address isn't Brevo's, tell Claude, who changes it in `settings/email`.
 
 Until part B is done, nothing is emailed: the comments only wait in the inbox.
