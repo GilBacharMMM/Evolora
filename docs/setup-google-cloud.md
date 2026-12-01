@@ -105,6 +105,6 @@ Evolora sends the emails itself (D-94). It needs the login and key from Brevo's 
 
 **Don't install the "Trigger Email from Firestore" extension**: Firebase is closing extensions on March 31, 2027 (D-94). If you already installed it, uninstall it in **Firebase → evolora-test → Extensions**.
 
-**Moving to another email service later:** open an account there, add its DNS lines in Cloudflare, and put its login and key in the same two secrets (Secret Manager → the secret → **New version**). If its server address isn't Brevo's, tell Claude, who changes it in `settings/email`.
+**Moving to another email service later:** open an account there, add its DNS lines in Cloudflare, and put its login and key in the same two secrets (Secret Manager → the secret → **New version**). Then tell Claude: the site reads a new login or key only after Claude updates it, and if the new service's server address isn't Brevo's, Claude changes it in `settings/email`.
 
 Until part B is done, nothing is emailed: the comments only wait in the inbox.
