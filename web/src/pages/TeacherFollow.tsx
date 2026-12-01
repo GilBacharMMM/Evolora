@@ -1470,6 +1470,20 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
     if (!window.confirm(t('follow.sendBackThisConfirm', { name: student.name }))) return
     setSaving(true)
     try {
+      // The teacher's marks and recorded comment go with the answer, so the student sees them above
+      // the new box (D-77). The written comment goes as the note, so it isn't saved twice.
+      const markupNow = markup && hasMarkup(answer, markup) ? markup : ''
+      if (markupNow || audioBlob) {
+        await call('gradeAnswer', {
+          classId,
+          lessonId,
+          studentId: student.id,
+          questionId: q.id,
+          score: null,
+          markup: markupNow || undefined,
+          audioData: audioBlob ? await blobToBase64(audioBlob) : undefined,
+        })
+      }
       await call('sendBack', { classId, lessonId, studentId: student.id, mode: 'corrections', questionIds: [q.id], note: comment, mustReturn })
       setData((d) => d && { ...d, students: d.students.map((s) => (s.id === student.id ? { ...s, states: Object.fromEntries(Object.entries(s.states).filter(([id]) => id !== q.id)) } : s)) })
       setPos(null)

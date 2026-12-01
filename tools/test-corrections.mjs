@@ -47,7 +47,7 @@ const MARKUP = 'v2:' + JSON.stringify([['s', 'The radius is ', 0], ['r', 'twice'
 try {
   await as(STUDENT, ({ call }) => call('answer', { lessonId: LESSON, questionId: q.id, value: 'The radius is twice the diameter.' }))
   await as('test-teacher-1', async ({ call }) => {
-    await call('gradeAnswer', { classId: CLASS, lessonId: LESSON, studentId: STUDENT, questionId: q.id, score: 0.5, comment: 'Look at the drawing again.', markup: MARKUP })
+    await call('gradeAnswer', { classId: CLASS, lessonId: LESSON, studentId: STUDENT, questionId: q.id, score: null, comment: 'Look at the drawing again.', markup: MARKUP })
     await call('sendBack', { classId: CLASS, lessonId: LESSON, studentId: STUDENT, mode: 'corrections', questionIds: [q.id], note: 'Fix it please.' })
   })
 
