@@ -404,7 +404,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
         {minimumFor(activeTopic) > 0 && activeTopic !== undefined && !finished && !whole && (
           <div className="topic-progress" aria-live="polite">
             <span>
-              {t('q.topicCorrect')}: {Math.min(topicCorrect(activeTopic), minimumFor(activeTopic))} / {minimumFor(activeTopic)}
+              {t('q.topicCorrect', { n: Math.min(topicCorrect(activeTopic), minimumFor(activeTopic)), needed: minimumFor(activeTopic) })}
             </span>
             <span className="dots" aria-hidden="true">
               {Array.from({ length: minimumFor(activeTopic) }, (_, i) => (
