@@ -203,7 +203,7 @@ function ExamInput({ q, uid, value, onChange }: { q: Question; uid: string; valu
   if (q.kind === 'choice') {
     const chosen = Array.isArray(value) ? (value as string[]) : []
     return (
-      <fieldset className="choices">
+      <fieldset className="choices" aria-label={t('lesson.chooseAnswer')}>
         <legend className="visually-hidden">{t('lesson.chooseAnswer')}</legend>
         {q.multipleCorrect && (
           <p className="muted small-note">
