@@ -1,5 +1,5 @@
 ---
-title: מתמטיקה: המעגל
+title: מתמטיקה לכיתה ז'
 language: he
 subject: מתמטיקה
 grade: 7
