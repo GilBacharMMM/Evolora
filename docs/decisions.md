@@ -919,6 +919,7 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Options considered:** always the teacher's name; initials; the name only with agreement, otherwise "anonymous teacher".
 **Decision:** Gil asks each pilot teacher whether they agree to be named. If they agree, their full name is the creator. If not, the creator is "מורה אנונימי/ת" ("Anonymous teacher" in English lessons), and their name appears nowhere in the lesson file. The same goes for any other personal details (CLAUDE.md rule 7).
 **Affects:** REQ-1.1, lessons/README.md, the teacher kit
+**Update (2026-12-02, Gil):** CLAUDE.md rule 7 (pushing to GitHub) now says the same: a teacher's full name may be the creator of a lesson they wrote when Gil says they agreed; their contact details never appear. The first such lesson is חזקות ושורשים by חן מרגלית.
 
 ### D-80: How the automatic screen tests run
 **Date:** 2026-11-26 · **Status:** Proposed · **Decided by:** Claude
