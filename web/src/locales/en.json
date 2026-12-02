@@ -273,7 +273,7 @@
     "checkAgainExplain": "One more question like it, to make sure it's clear now.",
     "teacherTold": "Your teacher was told, and will go over this question with you.",
     "savedForTeacher": "Your answer is saved. Your teacher will check it.",
-    "topicCorrect": "Correct answers in this topic",
+    "topicCorrect": "Correct answers in this topic: {{n}} of {{needed}} needed",
     "testScore": "Test site: score {{points}} out of {{outOf}} ({{percent}}%).",
     "testScorePending": "Open answers still wait for the teacher.",
     "problem": {

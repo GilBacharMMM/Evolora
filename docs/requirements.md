@@ -320,6 +320,7 @@ A creator can divide a lesson into **topics** (for example, in the circles lesso
 - The **teacher** can change it when assigning the lesson (REQ-5.9).
 
 *Acceptance criteria:*
+- [ ] During a topic, the student sees "Correct answers in this topic: 1 of 2 needed", so it is clear how many are still needed (Gil, 2026-12-02, from the QA review).
 - [ ] A creator can group blocks into topics and give each topic a name.
 - [ ] A creator can set the lesson's default minimum number of questions per topic.
 - [ ] When assigning the circles lesson, the teacher sees 3 as the minimum and can change it.
