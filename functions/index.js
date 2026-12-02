@@ -89,12 +89,19 @@ async function levelFor(uid, classIds) {
 
 // May this person take this lesson? Teachers may take any lesson; students only lessons open to
 // one of their classes (REQ-3.4). Returns the class IDs the lesson is open to for this student.
-async function access(auth, lesson) {
+async function access(auth, lesson, lessonId) {
   if (!auth) throw new HttpsError('unauthenticated', 'Sign in first.')
   const membership = await db.doc(`memberships/${auth.uid}`).get()
   const mine = membership.exists ? membership.data().classIds || [] : []
   const shared = (lesson.classIds || []).filter((c) => mine.includes(c))
-  if (shared.length) return shared
+  // Only the classes whose assignments give the lesson to this student: the whole class, or chosen
+  // students including them (REQ-5.7, D-96).
+  const given = []
+  for (const c of shared) {
+    const snap = await db.collection(`classes/${c}/assignments`).where('lessonIds', 'array-contains', lessonId).get()
+    if (snap.docs.some((d) => d.data().everyone || (d.data().studentIds || []).includes(auth.uid))) given.push(c)
+  }
+  if (given.length) return given
   const email = auth.token.email
   if (email && auth.token.email_verified) {
     const staff = await db.doc(`staff/${email.toLowerCase()}`).get()
@@ -126,7 +133,7 @@ export const answer = onCallAgreed({ enforceAppCheck: false }, async (request) =
   const lessonSnap = await lessonRef.get()
   if (!lessonSnap.exists) throw new HttpsError('not-found', 'No such lesson.')
   const lesson = lessonSnap.data()
-  const classIds = await access(request.auth, lesson)
+  const classIds = await access(request.auth, lesson, lessonId)
   const uid = request.auth.uid
   const maxLevel = await levelFor(uid, classIds)
   const baseMinimum = await minimumFor(uid, classIds, lessonId, lesson)
@@ -238,7 +245,7 @@ export const openTip = onCallAgreed(async (request) => {
   if (typeof lessonId !== 'string' || typeof questionId !== 'string' || !Number.isInteger(tip)) throw new HttpsError('invalid-argument', 'Missing details.')
   const lessonSnap = await db.doc(`lessons/${lessonId}`).get()
   if (!lessonSnap.exists) throw new HttpsError('not-found', 'No such lesson.')
-  await access(request.auth, lessonSnap.data())
+  await access(request.auth, lessonSnap.data(), lessonId)
   const ref = db.doc(`progress/${progressId(request.auth.uid, lessonId)}`)
   await ref.set(
     { uid: request.auth.uid, lessonId, tipsOpened: { [questionId]: FieldValue.increment(1) }, updatedAt: FieldValue.serverTimestamp() },
@@ -256,7 +263,7 @@ export const finishLesson = onCallAgreed(async (request) => {
   const lessonSnap = await lessonRef.get()
   if (!lessonSnap.exists) throw new HttpsError('not-found', 'No such lesson.')
   const lesson = lessonSnap.data()
-  const classIds = await access(request.auth, lesson)
+  const classIds = await access(request.auth, lesson, lessonId)
   const ref = db.doc(`progress/${progressId(request.auth.uid, lessonId)}`)
   const snap = await ref.get()
   const progress = snap.exists ? snap.data() : null
@@ -982,6 +989,8 @@ export const studentDetails = onCallAgreed(async (request) => {
   const { classId, studentId } = request.data || {}
   const { ref } = await requireClassTeacher(request.auth, classId)
   if (!validId(studentId)) throw new HttpsError('invalid-argument', 'Missing student.')
+  // Only students of this class, removed ones included (their page stays open, REQ-5.4) (D-96).
+  if (!(await ref.collection('students').doc(studentId).get()).exists) throw new HttpsError('not-found', 'Not in this class.')
   const [work, notesSnap, flagSnap] = await Promise.all([
     classWork(ref),
     ref.collection('notes').where('studentId', '==', studentId).get(),
@@ -1033,7 +1042,7 @@ export const lessonView = onCallAgreed(async (request) => {
   const lessonSnap = await lessonRef.get()
   if (!lessonSnap.exists) throw new HttpsError('not-found', 'No such lesson.')
   const lesson = lessonSnap.data()
-  const classIds = await access(request.auth, lesson)
+  const classIds = await access(request.auth, lesson, lessonId)
   const maxLevel = await levelFor(request.auth.uid, classIds)
   // Levels don't apply in exams: everyone gets the same questions (REQ-4.26).
   const minimum = await minimumFor(request.auth.uid, classIds, lessonId, lesson)
@@ -1195,7 +1204,7 @@ export const startRedo = onCallAgreed(async (request) => {
   if (!validId(lessonId)) throw new HttpsError('invalid-argument', 'Missing lesson.')
   const lessonSnap = await db.doc(`lessons/${lessonId}`).get()
   if (!lessonSnap.exists) throw new HttpsError('not-found', 'No such lesson.')
-  const classIds = await access(request.auth, lessonSnap.data())
+  const classIds = await access(request.auth, lessonSnap.data(), lessonId)
   const uid = request.auth.uid
   let counts = false
   for (const c of classIds) {
@@ -1257,6 +1266,24 @@ async function examWindow(uid, classIds, lessonId, now = Date.now()) {
   return { open, end }
 }
 
+// An exam's questions for a student (REQ-4.26, D-96): only once the exam is open for them (opened
+// early or inside its time window), or after they submitted it. The database rules don't let
+// students read exam questions directly, so nobody can see them before the exam.
+export const examVersion = onCallAgreed(async (request) => {
+  const { lessonId } = request.data || {}
+  if (!validId(lessonId)) throw new HttpsError('invalid-argument', 'Missing lesson.')
+  const lessonRef = db.doc(`lessons/${lessonId}`)
+  const lesson = (await lessonRef.get()).data()
+  if (!lesson || lesson.type !== 'exam') throw new HttpsError('not-found', 'No such exam.')
+  const classIds = await access(request.auth, lesson, lessonId)
+  const p = (await db.doc(`progress/${progressId(request.auth.uid, lessonId)}`).get()).data()
+  const teacher = !classIds.length
+  if (!teacher && !p?.submitted && !(await examWindow(request.auth.uid, classIds, lessonId)).open) throw new HttpsError('failed-precondition', 'closed')
+  const v = await lessonRef.collection('versions').doc(String(p?.version || lesson.currentVersion)).get()
+  if (!v.exists) throw new HttpsError('not-found', 'No such version.')
+  return { version: v.data() }
+})
+
 function examValue(q, value) {
   if (q.kind === 'blanks') return validBlanks(q, value, { allowEmpty: true }) ? value.map((v) => String(v).slice(0, 200)) : null
   if (q.kind === 'choice') return Array.isArray(value) && value.every((v) => typeof v === 'string') ? value.slice(0, 20) : null
@@ -1270,7 +1297,7 @@ export const examSave = onCallAgreed(async (request) => {
   const lessonRef = db.doc(`lessons/${lessonId}`)
   const lesson = (await lessonRef.get()).data()
   if (!lesson || lesson.type !== 'exam') throw new HttpsError('not-found', 'No such exam.')
-  const classIds = await access(request.auth, lesson)
+  const classIds = await access(request.auth, lesson, lessonId)
   const uid = request.auth.uid
   const ref = db.doc(`progress/${progressId(uid, lessonId)}`)
   const p = (await ref.get()).data()
@@ -1344,7 +1371,7 @@ export const examSubmit = onCallAgreed(async (request) => {
   if (!validId(lessonId)) throw new HttpsError('invalid-argument', 'Missing lesson.')
   const lesson = (await db.doc(`lessons/${lessonId}`).get()).data()
   if (!lesson || lesson.type !== 'exam') throw new HttpsError('not-found', 'No such exam.')
-  const classIds = await access(request.auth, lesson)
+  const classIds = await access(request.auth, lesson, lessonId)
   const p = (await db.doc(`progress/${progressId(request.auth.uid, lessonId)}`).get()).data()
   if (!p && !(await examWindow(request.auth.uid, classIds, lessonId)).open) throw new HttpsError('failed-precondition', 'closed')
   await submitExam(request.auth.uid, lessonId, lesson, classIds, await personName(request.auth))
@@ -1494,7 +1521,7 @@ export const lessonTime = onCallAgreed(async (request) => {
   const lessonSnap = await db.doc(`lessons/${lessonId}`).get()
   if (!lessonSnap.exists) throw new HttpsError('not-found', 'No such lesson.')
   const lesson = lessonSnap.data()
-  const classIds = await access(request.auth, lesson)
+  const classIds = await access(request.auth, lesson, lessonId)
   if (!classIds.length) return { counted: false }
   const uid = request.auth.uid
   const id = progressId(uid, lessonId)

@@ -1074,3 +1074,17 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Decision:** the second option (Gil approved, with one change: deleting a picture or recording is final, and it cannot be brought back; Google's soft delete for files is off, and a deleted file is gone from the weekly copies, kept 2 weeks each, when they expire), on the real site, from the day its database is created. Costs are expected to be small at pilot size (storage of the backups and copies; not yet checked).
 **Reason:** a backup is only useful if it exists, can be restored, and is kept apart from what it protects.
 **Affects:** REQ-10.4; docs/setup-google-cloud.md (real project); docs/system-design.md 3.3
+
+### D-96: Fixes from the security review of the database rules and the checking service
+**Date:** 2026-12-02 · **Status:** Decided · **Decided by:** Gil ("Fix all"), on Claude's review
+**Context:** Gil asked for a code review. Claude reviewed who can read and change what (the database rules and the checking service) and found these gaps, all there for a while.
+**Decisions:**
+1. **The student page** (REQ-5.28) opens only for students of the teacher's class, current or removed. Before, a teacher could ask for the "not yet mastered" list of a student of another class.
+2. **Exam questions** (REQ-4.26) can't be read by students directly; the checking service gives them only once the exam is open for the student, or after they submitted it. Before, a student who knew how could read the questions as soon as the exam was given, days before it opened.
+3. **Lessons given to chosen students** (REQ-5.7): only those students can answer them. Before, other students of the class could, by going around the website.
+4. **Work in two classes:** the teachers of each class the work belongs to can read it (up to three classes). Before, only the first class's teachers could read it directly; the website wasn't affected.
+**Not changed:** a removed student can still join again with the class code while joining is on, as decided in D-57 (point 2). The review had listed it as a gap; it is Gil's decision.
+**Not done yet:** the course order (REQ-5.8) is checked by the website only, so a student who goes around the website could answer a later lesson of a course early. The harm is small (they only work ahead); it needs the course-order rules copied into the checking service, a bigger job.
+**Reason:** children's work and exams must be protected even from someone who goes around the website (REQ-3.4, REQ-10.1).
+**Affects:** REQ-4.26, REQ-5.7, REQ-5.28 (new acceptance criteria), system design 4.3, the checking service, the database rules, tools/test-security.mjs
+
