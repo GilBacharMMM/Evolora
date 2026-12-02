@@ -19,8 +19,10 @@ marked.setOptions({ gfm: true, breaks: false })
 // left-to-right, even inside a Hebrew or Arabic sentence (REQ-4.3, 9.3). Each run of math
 // (Latin letters, digits, π and math signs, with at least one sign like = × ÷ ≈ or a power)
 // is wrapped in a left-to-right island, so it doesn't break the sentence around it.
-const MATH_RUN = /[A-Za-z0-9π(][A-Za-z0-9π²³⅐.,()\s×÷·+\-−=≈/<>≤≥]*[A-Za-z0-9π²³)]/g
-const MATH_SIGN = /[=×÷≈·²³≤≥]|\d\s*[+\-−]\s*\d/
+// It may start with a minus sign ("−3² = −9"), but not with the hyphen after a Hebrew or Arabic
+// letter ("ל-3"), and it includes every superscript power (2⁵, 10⁴, (−1)¹⁰¹) and roots (√36).
+const MATH_RUN = /(?:(?<![֐-׿؀-ۿ])[−-])?[A-Za-z0-9π(√][A-Za-z0-9π⁰¹²³⁴⁵⁶⁷⁸⁹⅐⅓⅙¼½.,()\s×÷·+\-−=≈/<>≤≥√]*[A-Za-z0-9π⁰¹²³⁴⁵⁶⁷⁸⁹)]/g
+const MATH_SIGN = /[=×÷≈·⁰¹²³⁴⁵⁶⁷⁸⁹≤≥√]|\d\s*[+\-−]\s*\d/
 
 function wrapMathRuns(root: Node) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
