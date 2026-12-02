@@ -397,6 +397,7 @@ Decided with Gil (Q-30):
 - [ ] A level 1 test student and a level 3 test student get exactly the same exam questions.
 - [ ] Two test students see the choices of the same question in different orders.
 - [ ] An exam inside a course stays locked until the teacher opens it or its time window starts.
+- [ ] Before the exam opens, a student can't see its questions in any way, not even by going around the website (D-96).
 - [ ] During an exam, the help line and tips don't appear.
 
 **REQ-4.11: Import from Google Docs and Word** (Priority: Later)
@@ -582,6 +583,7 @@ A teacher can assign a single lesson, a course, or any selection of lessons, to 
 *Acceptance criteria:*
 - [ ] A teacher assigns a lesson to the whole class; every student in the class sees it.
 - [ ] A teacher assigns a lesson to 3 students only; only those 3 see it.
+- [ ] Another student of the class can't answer that lesson, not even by typing its address or going around the website (D-96).
 - [ ] A student who joins the class later also receives assignments given to the whole class.
 
 **REQ-5.8: Course order** (Priority 2: should have; until then, lessons open one after another)
@@ -829,6 +831,7 @@ For one student in one class, the teacher sees (Gil, Q-34):
 
 *Acceptance criteria:*
 - [ ] A teacher writes a teacher note; a co-teacher of the class sees it; the student can't see it anywhere.
+- [ ] A teacher can open the student page only for students of their own class (current or removed), never for a student of another class (D-96).
 - [ ] A teacher changes the student's level with − or + on this page, and the class dashboard shows the new level.
 - [ ] A teacher sends a message from this page, and the student sees it in their messages.
 

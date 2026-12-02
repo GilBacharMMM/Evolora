@@ -188,6 +188,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
     }
   }, [role, user, classIds, lessonId])
   const [currentVersion, setCurrentVersion] = useState<number | null>(null)
+  const [lessonType, setLessonType] = useState<string | null>(null)
   const [lessonMinimum, setMinimum] = useState(0)
   const minimum = minimumOverride ?? lessonMinimum
   // A teacher who opened the lesson from a class's courses tab can remove questions for that class (REQ-5.35, 5.36).
@@ -213,6 +214,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
       .then((s) => {
         if (!live) return
         if (!s.exists()) return setProblem('notFound')
+        setLessonType(s.data().type || 'teaching')
         setCurrentVersion(s.data().currentVersion)
         setMinimum(s.data().minimumPerTopic || 0)
       })
@@ -234,19 +236,25 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
   // The version the student started stays theirs (REQ-4.7).
   const versionNumber = progress === null || currentVersion === null ? null : progress.version || currentVersion
   useEffect(() => {
-    if (versionNumber === null) return
+    if (versionNumber === null || lessonType === null) return
     let live = true
-    getDoc(doc(db, 'lessons', lessonId, 'versions', String(versionNumber)))
+    // A student gets an exam's questions from the checking service, only once the exam is open
+    // for them (REQ-4.26, D-96); the database doesn't let students read them directly.
+    const load: Promise<LessonVersion | null> =
+      role === 'student' && lessonType === 'exam'
+        ? httpsCallable<{ lessonId: string }, { version: LessonVersion }>(functions, 'examVersion')({ lessonId }).then((r) => r.data.version)
+        : getDoc(doc(db, 'lessons', lessonId, 'versions', String(versionNumber))).then((v) => (v.exists() ? (v.data() as LessonVersion) : null))
+    load
       .then((v) => {
         if (!live) return
-        if (!v.exists()) return setProblem('notFound')
-        setLesson(v.data() as LessonVersion)
+        if (!v) return setProblem('notFound')
+        setLesson(v)
       })
       .catch(() => live && setProblem('notAllowed'))
     return () => {
       live = false
     }
-  }, [lessonId, versionNumber])
+  }, [lessonId, versionNumber, lessonType, role])
 
   const states = useMemo(() => ({ ...(progress?.questions || {}), ...local }), [progress, local])
   // The grade that counts (REQ-6.5): kept from before a redo, or the latest.

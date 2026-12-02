@@ -55,6 +55,9 @@ const conn = await connect('test')
 const ldb = conn.db
 await loadAll(conn, ['tools/fixtures/removal-test-teaching-1', 'tools/fixtures/removal-test-exam-1'], { log: () => {} })
 for (const l of [LESSON, EXAM]) await updateDoc(doc(ldb, 'lessons', l), { classIds: arrayUnion(CLASS) })
+// Students open only lessons an assignment gives them (REQ-5.7, D-96).
+const testAssignment = doc(ldb, 'classes', CLASS, 'assignments', 'test-assignment-' + LESSON)
+await setDoc(testAssignment, { kind: 'lessons', courseId: null, lessonIds: [LESSON, EXAM], everyone: true, studentIds: [], grades: 'usual', order: 'any', due: null, extensions: {}, createdBy: 'test', createdAt: new Date() })
 
 const lesson = (await getDoc(doc(ldb, 'lessons', LESSON))).data()
 const vRef = doc(ldb, 'lessons', LESSON, 'versions', String(lesson.currentVersion))
@@ -191,6 +194,7 @@ try {
   check('the test ran to the end', false, e.message)
 } finally {
   await cleanUp()
+  await deleteDoc(testAssignment)
   await removeLessons()
 }
 console.log(`\n${count - failures} of ${count} question removal tests passed.`)

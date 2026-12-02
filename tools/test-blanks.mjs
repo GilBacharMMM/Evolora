@@ -10,7 +10,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { deleteApp, initializeApp, setLogLevel } from 'firebase/app'
 import { getAuth, signInWithEmailAndPassword } from 'firebase/auth'
-import { arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, initializeFirestore, query, updateDoc, where } from 'firebase/firestore'
+import { arrayUnion, collection, setDoc, deleteDoc, doc, getDoc, getDocs, initializeFirestore, query, updateDoc, where } from 'firebase/firestore'
 import { getFunctions, httpsCallable } from 'firebase/functions'
 import { ROOT, connect, finish, siteConfig, testPassword } from './lib/connect.mjs'
 import { loadAll } from './load.mjs'
@@ -41,6 +41,9 @@ const ldb = conn.db
 // The test-only lesson: loaded fresh, and opened to the test class so its students can answer it.
 await loadAll(conn, ['tools/fixtures/blanks-test-teaching-1'], { log: () => {} })
 await updateDoc(doc(ldb, 'lessons', LESSON), { classIds: arrayUnion('test-class') })
+// Students open only lessons an assignment gives them (REQ-5.7, D-96).
+const testAssignment = doc(ldb, 'classes', 'test-class', 'assignments', 'test-assignment-' + LESSON)
+await setDoc(testAssignment, { kind: 'lessons', courseId: null, lessonIds: [LESSON], everyone: true, studentIds: [], grades: 'usual', order: 'any', due: null, extensions: {}, createdBy: 'test', createdAt: new Date() })
 const lesson = (await getDoc(doc(ldb, 'lessons', LESSON))).data()
 const v = String(lesson.currentVersion)
 const version = (await getDoc(doc(ldb, 'lessons', LESSON, 'versions', v))).data()
@@ -109,6 +112,7 @@ try {
   check('the test ran to the end', false, e.message)
 } finally {
   await cleanUp()
+  await deleteDoc(testAssignment)
   await removeLesson()
 }
 console.log(`\n${count - failures} of ${count} fill-in-the-blanks tests passed.`)

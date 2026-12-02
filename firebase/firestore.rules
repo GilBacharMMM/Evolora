@@ -189,9 +189,12 @@ service cloud.firestore {
 
     // Lessons: details, versions, and the protected answers
     match /lessons/{lessonId} {
+      // Students never read an exam's questions directly: they get them from the checking service
+      // once the exam is open for them (REQ-4.26, D-96).
       function lessonOpenToMe() {
+        let lesson = get(/databases/$(database)/documents/lessons/$(lessonId)).data;
         return isTeacher() || isLoader()
-          || inAnyOf(get(/databases/$(database)/documents/lessons/$(lessonId)).data.classIds);
+          || (inAnyOf(lesson.classIds) && lesson.get('type', '') != 'exam');
       }
 
       allow read: if isTeacher() || isLoader() || inAnyOf(resource.data.classIds);
@@ -219,9 +222,15 @@ service cloud.firestore {
     // Student work: answers, attempts, scores and place in the lesson (REQ-6.2, 6.3).
     // Written only by the checking service, never by students (system-design 4.3).
     // Read by the student, and by the teachers of the classes the work belongs to.
+    // Any of the first three classes the work belongs to (a student shares a lesson with very few classes).
+    function teachesClass(classId) {
+      return request.auth.uid in get(/databases/$(database)/documents/classes/$(classId)).data.teacherIds;
+    }
     function teachesAnyOf(classIds) {
-      return isTeacher() && classIds.size() > 0 && request.auth.uid in
-        get(/databases/$(database)/documents/classes/$(classIds[0])).data.teacherIds;
+      return isTeacher() && (
+        (classIds.size() > 0 && teachesClass(classIds[0]))
+        || (classIds.size() > 1 && teachesClass(classIds[1]))
+        || (classIds.size() > 2 && teachesClass(classIds[2])));
     }
 
     match /progress/{id} {
