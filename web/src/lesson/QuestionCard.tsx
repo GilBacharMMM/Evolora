@@ -92,7 +92,7 @@ function AnswerForm({
   return (
     <form className="answer-form" onSubmit={submit}>
       {kind === 'choice' ? (
-        <fieldset className="choices" disabled={finished || busy}>
+        <fieldset className="choices" disabled={finished || busy} aria-label={t('lesson.chooseAnswer')}>
           <legend className="visually-hidden">{t('lesson.chooseAnswer')}</legend>
           {multiple && (
             <p className="hint-line">
