@@ -66,6 +66,8 @@ async function cleanUp() {
 }
 
 const restoreTeachers = await soloTeacher(ldb, CLASS)
+// Everyone in the class now, not only the 6 test students (Gil adds students on the test site).
+const classSize = (await getDocs(collection(ldb, 'classes', CLASS, 'students'))).docs.filter((d) => !d.data().removed).length
 await cleanUp()
 const circles = await lessonData('circles-teaching-1')
 let openLesson = null
@@ -112,17 +114,21 @@ try {
   await as('test-teacher-1', async ({ call }) => {
     const o = await call('classOverview', { classId: CLASS })
     const row = (uid) => o.students.find((s) => s.id === uid)
-    check('every student in the class has a row with a status', o.students.length === 6 && o.students.every((s) => ['red', 'orange', 'yellow', 'green'].includes(s.status)))
+    check('every student in the class has a row with a status', o.students.length === classSize && o.students.every((s) => ['red', 'orange', 'yellow', 'green'].includes(s.status)))
     check('the student with an open red flag shows red', row('test-student-2').status === 'red' && row('test-student-2').openFlags === 1)
     check('the flag says which question caused it', o.flags.some((f) => f.uid === 'test-student-2' && f.questionId === choiceQ.id && f.open))
+    // The course's order as it is now (Gil puts new lessons into the math course), so the progress
+    // map's "next" is the first lesson of the course the student hasn't finished.
+    const order = o.courses.find((c) => c.courseId === 'circles-demo').order
     const p4 = row('test-student-4').positions['circles-demo']
-    check('the progress map shows Test Student 4 finished the first circles lesson', p4 && p4.done === 1 && p4.current === 'circles-practice-1', JSON.stringify(p4))
+    check('the progress map shows Test Student 4 finished the first circles lesson', p4 && p4.done === 1 && p4.current === order.find((l) => l !== 'circles-teaching-1'), JSON.stringify(p4))
     const p2 = row('test-student-2').positions['circles-demo']
-    check('and Test Student 2 still working on it', p2.done === 0 && p2.current === 'circles-teaching-1' && p2.working === true)
+    const c2 = row('test-student-2').cells['circles-teaching-1']
+    check('and Test Student 2 still working on it', p2.done === 0 && c2.started && c2.kind !== 'grade', JSON.stringify({ p2, c2 }))
     check('a lesson not finished shows "not done" (0)', row('test-student-1').cells['circles-teaching-1'].kind === 'notDone')
     check('an answer waiting for the teacher shows as pending, not 0', ['pending', 'notDone'].includes(row('test-student-3').cells[openLesson.lessonId].kind) && row('test-student-3').cells[openLesson.lessonId].waiting === 1)
     const lines = o.csv.replace(/^﻿/, '').trim().split('\r\n')
-    check('the CSV file has a header and a row per student, a column per lesson', lines.length === 7 && lines[0].match(/("[^"]*"|[^,]+)/g).length === 3 + o.columns.length && o.columns.length === o.courses.reduce((n, c) => n + c.order.length, 0), `${lines.length} lines, ${o.columns.length} columns`)
+    check('the CSV file has a header and a row per student, a column per lesson', lines.length === classSize + 1 && lines[0].match(/("[^"]*"|[^,]+)/g).length === 3 + o.columns.length && o.columns.length === o.courses.reduce((n, c) => n + c.order.length, 0), `${lines.length} lines, ${o.columns.length} columns`)
   })
   check("Test Teacher 2 cannot see Test Teacher 1's class", await as('test-teacher-2', ({ call }) => refused(() => call('classOverview', { classId: CLASS }))))
   check('a student cannot see the class dashboard', await as('test-student-1', ({ call }) => refused(() => call('classOverview', { classId: CLASS }))))

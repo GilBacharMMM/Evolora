@@ -44,10 +44,14 @@ const v = String(lesson.currentVersion)
 const version = (await getDoc(doc(ldb, 'lessons', LESSON, 'versions', v))).data()
 const secret = (await getDoc(doc(ldb, 'lessons', LESSON, 'versions', v, 'secret', 'answers'))).data().questions
 const q = version.topics.flatMap((t) => t.blocks).find((b) => b.type === 'question' && b.kind === 'choice' && (b.level ?? 1) === 1)
+// Test Teacher 2's name and the class's students as they are on the test site now (Gil renames
+// test users and adds students, so the test reads them instead of expecting fixed values).
+const teacher2Name = (await getDoc(doc(ldb, 'users', 'test-teacher-2'))).data()?.name || 'teacher2@evolora.test'
+const classSize = (await getDocs(collection(ldb, 'classes', CLASS, 'students'))).docs.filter((d) => !d.data().removed).length
 
 async function cleanUp() {
   for (const a of (await getDocs(collection(ldb, 'classes', CLASS, 'assignments'))).docs) if (a.data().createdBy !== 'evolora-loader') await deleteDoc(a.ref)
-  await updateDoc(doc(ldb, 'classes', CLASS), { teacherIds: arrayRemove('test-teacher-2'), teacherNames: arrayRemove('Test Teacher 2') })
+  await updateDoc(doc(ldb, 'classes', CLASS), { teacherIds: arrayRemove('test-teacher-2'), teacherNames: arrayRemove(teacher2Name) })
   await deleteDoc(doc(ldb, 'progress', `test-student-2__${LESSON}`))
   for (const a of (await getDocs(query(collection(ldb, 'classes', CLASS, 'assignments'), where('courseId', '==', 'circles-demo')))).docs) await updateDoc(a.ref, { archived: deleteField() })
   await setDoc(doc(ldb, 'users', 'test-student-1'), { language: deleteField() }, { merge: true })
@@ -66,10 +70,10 @@ try {
     await updateDoc(doc(ldb, 'staff', 'teacher2@evolora.test'), { schoolId: 'test-school' })
     check('a teacher from another school cannot be added (D-69)', other.result === 'otherSchool', JSON.stringify(other))
     const r = await call('addTeacher', { classId: CLASS, email: 'Teacher2@evolora.test' })
-    check('Test Teacher 1 adds Test Teacher 2 to the class', r.result === 'added' && r.name === 'Test Teacher 2', JSON.stringify(r))
+    check('Test Teacher 1 adds Test Teacher 2 to the class', r.result === 'added' && r.name === teacher2Name, JSON.stringify(r))
   })
   await as('test-teacher-2', async ({ db, call }) => {
-    check('Test Teacher 2 sees the class and its students', (await call('classOverview', { classId: CLASS })).students.length === 6)
+    check('Test Teacher 2 sees the class and its students', (await call('classOverview', { classId: CLASS })).students.length === classSize)
     check('and can read it directly too', (await getDoc(doc(db, 'classes', CLASS))).exists())
   })
   await as('test-student-2', ({ call }) => call('answer', { lessonId: LESSON, questionId: q.id, value: secret[q.id].correct }))
