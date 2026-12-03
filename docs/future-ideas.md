@@ -152,6 +152,19 @@
 
 ---
 
+## 9. Connecting to Google Classroom (moved from D-11; Gil, 2026-12-03)
+
+**Description:**
+- For the pilot, students join with a class code (REQ-5.2); there is no connection to Google Classroom.
+- Later: import class lists from Classroom, and maybe send assignments and grades back to it (REQ-5.17).
+- Needs the school's Google admin to allow Evolora's access (see docs/moe-approval-steps.he.md).
+
+**Open questions:**
+1. Only importing class lists, or also sending assignments and grades back to Classroom?
+2. When: after the pilot, or once the Ministry approval steps are done?
+
+---
+
 ## General questions
 1. Priority order among the six topics?
 2. Dependencies between topics (e.g. levels → tags → search)?

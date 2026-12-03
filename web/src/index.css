@@ -3122,3 +3122,10 @@ details.image-source summary {
   margin: 0;
   white-space: pre-wrap;
 }
+
+/* Why a level change is suggested (REQ-5.18, D-98) */
+.suggestion-why {
+  display: block;
+  font-weight: 400;
+  max-width: 22em;
+}

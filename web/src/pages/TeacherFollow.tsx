@@ -57,20 +57,34 @@ interface StudentRow {
   lastWorked: number | null
   status: 'red' | 'orange' | 'yellow' | 'green'
   star: boolean
-  // A suggested level (REQ-5.18), or null.
+  // A suggested level (REQ-5.18), or null, with the reasons for it (D-98).
   suggestion?: number | null
+  suggestionReasons?: LevelReason[] | null
+}
+
+// Why Evolora suggests a level change (REQ-5.18, D-98).
+export type LevelReason = { why: 'gradesTop' | 'gradesBottom' | 'ahead' | 'behind' | 'flags'; average?: number; courseId?: string; courseTitle?: string; by?: number; count?: number }
+
+export function reasonText(r: LevelReason, t: (k: string, o?: Record<string, unknown>) => string) {
+  if (r.why === 'gradesTop') return t('follow.reasonTop', { average: r.average })
+  if (r.why === 'gradesBottom') return t('follow.reasonBottom', { average: r.average })
+  if (r.why === 'ahead') return t('follow.reasonAhead', { by: r.by, course: r.courseTitle || r.courseId })
+  if (r.why === 'behind') return t('follow.reasonBehind', { by: r.by, course: r.courseTitle || r.courseId })
+  return t('follow.reasonFlags', { count: r.count })
 }
 
 export interface Flag {
   id: string
   uid: string
   studentName: string
-  lessonId: string
-  lessonTitle: string
+  lessonId: string | null
+  lessonTitle: string | null
   questionId: string
   topicName: string | null
-  kind: 'checkAgainWrong' | 'minimumNotReached' | 'examWrong' | 'awayALot' | 'dragWrong' | 'blanksWrong'
+  kind: 'checkAgainWrong' | 'minimumNotReached' | 'examWrong' | 'awayALot' | 'dragWrong' | 'blanksWrong' | 'levelMixed'
   awayCount?: number | null
+  // For 'levelMixed': the reasons that disagree (D-98).
+  reasons?: LevelReason[] | null
   alsoMinimum: boolean
   open: boolean
   createdAt: number | null
@@ -253,7 +267,7 @@ export function ClassDashboard({ classId }: { classId: string }) {
                   </td>
                   <td>
                     <LevelControl classId={classId} studentId={s.id} level={s.level} name={s.name} onChange={reload} />
-                    {s.suggestion && <Suggestion classId={classId} studentId={s.id} level={s.suggestion} onAccepted={reload} />}
+                    {s.suggestion && <Suggestion classId={classId} studentId={s.id} level={s.suggestion} reasons={s.suggestionReasons || []} onAccepted={reload} />}
                   </td>
                   {data.courses.filter((c) => !c.archived).map((c) => (
                     <td key={c.courseId}>
@@ -350,7 +364,7 @@ function ProgressMap({ course, student, lessons }: { course: CourseInfo; student
 }
 
 // A suggested level (REQ-5.18): accepted with one click, or simply ignored.
-function Suggestion({ classId, studentId, level, onAccepted }: { classId: string; studentId: string; level: number; onAccepted: () => Promise<void> }) {
+function Suggestion({ classId, studentId, level, reasons, onAccepted }: { classId: string; studentId: string; level: number; reasons: LevelReason[]; onAccepted: () => Promise<void> }) {
   const { t } = useTranslation()
   const [busy, setBusy] = useState(false)
   return (
@@ -372,6 +386,11 @@ function Suggestion({ classId, studentId, level, onAccepted }: { classId: string
       >
         {t('follow.accept')}
       </button>
+      {reasons.length > 0 && (
+        <span className="muted small-note suggestion-why">
+          {t('follow.why')} {reasons.map((r) => reasonText(r, t)).join('; ')}
+        </span>
+      )}
     </span>
   )
 }
@@ -413,6 +432,7 @@ function flagText(f: Flag, t: (k: string, o?: Record<string, unknown>) => string
   if (f.kind === 'blanksWrong') return t('follow.flagBlanks', { question: f.questionId })
   if (f.kind === 'dragWrong') return t('follow.flagDrag', { question: f.questionId })
   if (f.kind === 'awayALot') return t('follow.flagAway', { count: f.awayCount ?? 0 })
+  if (f.kind === 'levelMixed') return t('follow.flagLevelMixed', { reasons: (f.reasons || []).map((r) => reasonText(r, t)).join('; ') })
   return f.kind === 'checkAgainWrong' ? t('follow.flagCheckAgain', { question: f.questionId }) : t('follow.flagMinimum', { topic: f.topicName || '' })
 }
 
@@ -436,7 +456,12 @@ export function OpenFlags({ classId, flags, onCleared, showStudent = true }: { c
                 </button>
               )}
               <span>
-                <bdi>{f.lessonTitle}</bdi>: {flagText(f, t)}
+                {f.lessonTitle && (
+                  <>
+                    <bdi>{f.lessonTitle}</bdi>:{' '}
+                  </>
+                )}
+                {flagText(f, t)}
               </span>
               <span className="muted small-note">{when(f.createdAt, i18n.language)}</span>
             </span>
@@ -741,7 +766,12 @@ export function StudentPage({ classId, studentId }: { classId: string; studentId
               <span className="badge badge-cleared">{t('follow.cleared')}</span>
               <span className="flag-text">
                 <span>
-                  <bdi>{f.lessonTitle}</bdi>: {flagText(f, t)}
+                  {f.lessonTitle && (
+                  <>
+                    <bdi>{f.lessonTitle}</bdi>:{' '}
+                  </>
+                )}
+                {flagText(f, t)}
                 </span>
                 <span className="muted small-note">
                   {t('follow.clearedOn', { date: when(f.clearedAt, i18n.language) })}

@@ -101,26 +101,71 @@ export function lateGrade(percent, rule, due, finishedAt) {
   return Math.max(0, percent - (rule.reduceBy || 0))
 }
 
-// Level suggestions (REQ-5.18): from each student's average over lessons finished and graded in the
-// class in the last 4 weeks, once they have at least 5 such lessons. The weakest 10% of those
-// students are suggested level 1, the strongest 10% level 3 (only when it is a change). Nothing
-// changes until the teacher accepts. `students`: [{ id, level, graded: [{ percent, finishedAt }] }].
-export const SUGGEST_MIN_LESSONS = 5
-export const SUGGEST_WINDOW_MS = 28 * 24 * 3600 * 1000
+// Level suggestions (REQ-5.18, D-98). Always one level up or down, never by itself, with the reasons.
+//  - grades: the average of the last 4 graded lessons is in the top or bottom 10% of the students
+//    who have 4 graded lessons in the class;
+//  - pace: 2 or more lessons ahead of or behind the class average in a course (not archived);
+//  - red flags: the 10% of the class with the most red flags in the last 4 weeks (down only).
+// Reasons that disagree give no suggestion but `mixed` (the caller raises a red flag).
+// `students`: [{ id, level, graded: [{ percent, finishedAt }], done: { courseId: n }, flags: n }]
+// `courses`: [{ courseId, average }] (the class average of finished lessons, archived courses left out).
+// Returns { [id]: { level, reasons } | { mixed: reasons } }; a reason is
+// { why: 'gradesTop'|'gradesBottom'|'ahead'|'behind'|'flags', average?, courseId?, by?, count? }.
+export const SUGGEST_LAST_LESSONS = 4
+export const SUGGEST_AHEAD_BY = 2
+export const SUGGEST_FLAGS_WINDOW_MS = 28 * 24 * 3600 * 1000
 
-export function levelSuggestions(students, now) {
-  const eligible = students
-    .map((s) => {
-      const recent = s.graded.filter((g) => g.percent != null && g.finishedAt && now - g.finishedAt <= SUGGEST_WINDOW_MS)
-      return { id: s.id, level: s.level, count: recent.length, average: recent.length ? recent.reduce((a, g) => a + g.percent, 0) / recent.length : null }
-    })
-    .filter((s) => s.count >= SUGGEST_MIN_LESSONS)
-    .sort((a, b) => a.average - b.average)
+const tenthOf = (n) => Math.max(1, Math.round(n * 0.1))
+
+export function levelSuggestions(students, courses) {
+  const reasons = Object.fromEntries(students.map((s) => [s.id, []]))
+  const lastAverage = (s) => {
+    const graded = s.graded.filter((g) => g.percent != null).sort((x, y) => (y.finishedAt || 0) - (x.finishedAt || 0)).slice(0, SUGGEST_LAST_LESSONS)
+    return graded.length < SUGGEST_LAST_LESSONS ? null : Math.round(graded.reduce((a, g) => a + g.percent, 0) / graded.length)
+  }
+  const averages = Object.fromEntries(students.map((s) => [s.id, lastAverage(s)]))
+
+  // Grades.
+  const ranked = students.filter((s) => averages[s.id] != null).sort((x, y) => averages[x.id] - averages[y.id])
+  if (ranked.length) {
+    const tenth = tenthOf(ranked.length)
+    const bottom = ranked.slice(0, tenth)
+    const top = ranked.slice(-tenth).filter((s) => !bottom.includes(s))
+    for (const s of bottom) reasons[s.id].push({ why: 'gradesBottom', average: averages[s.id] })
+    for (const s of top) reasons[s.id].push({ why: 'gradesTop', average: averages[s.id] })
+  }
+
+  // Pace in each course.
+  for (const c of courses) {
+    if (c.average == null) continue
+    for (const s of students) {
+      const done = s.done?.[c.courseId]
+      if (done == null) continue
+      const by = Math.round((done - c.average) * 10) / 10
+      if (by >= SUGGEST_AHEAD_BY) reasons[s.id].push({ why: 'ahead', courseId: c.courseId, by })
+      else if (by <= -SUGGEST_AHEAD_BY) reasons[s.id].push({ why: 'behind', courseId: c.courseId, by: -by })
+    }
+  }
+
+  // Red flags: ties go to the lower grade average first (no average counts as lowest).
+  const flagged = students
+    .filter((s) => (s.flags || 0) > 0)
+    .sort((x, y) => y.flags - x.flags || (averages[x.id] ?? -1) - (averages[y.id] ?? -1))
+    .slice(0, tenthOf(students.length))
+  for (const s of flagged) reasons[s.id].push({ why: 'flags', count: s.flags })
+
   const out = {}
-  if (!eligible.length) return out
-  const tenth = Math.max(1, Math.round(eligible.length * 0.1))
-  for (const s of eligible.slice(0, tenth)) if (s.level !== 1) out[s.id] = 1
-  for (const s of eligible.slice(-tenth)) if (s.level !== 3 && !(s.id in out)) out[s.id] = 3
+  for (const s of students) {
+    const r = reasons[s.id]
+    if (!r.length) continue
+    const up = r.some((x) => x.why === 'gradesTop' || x.why === 'ahead')
+    const down = r.some((x) => x.why === 'gradesBottom' || x.why === 'behind' || x.why === 'flags')
+    if (up && down) out[s.id] = { mixed: r }
+    else {
+      const level = (s.level || 2) + (up ? 1 : -1)
+      if (level >= 1 && level <= 3) out[s.id] = { level, reasons: r }
+    }
+  }
   return out
 }
 
