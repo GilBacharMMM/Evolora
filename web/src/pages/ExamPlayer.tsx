@@ -62,7 +62,9 @@ export function ExamPlayer({
   }, [submitted, uid, lessonId])
 
   // The timer, and submitting by itself when the window ends (REQ-5.23).
-  const end = exam?.end ?? null
+  // A new end from the server when the exam is still open in another class (D-102).
+  const [newEnd, setNewEnd] = useState<number | null | undefined>(undefined)
+  const end = newEnd !== undefined ? newEnd : exam?.end ?? null
   useEffect(() => {
     if (submitted || !end) return
     const id = window.setInterval(() => setNow(Date.now()), 1000)
@@ -75,7 +77,15 @@ export function ExamPlayer({
       // With the answers on the screen, including any still waiting to be sent (D-99).
       for (const id of Object.keys(waiting.current)) window.clearTimeout(timers.current[id])
       waiting.current = {}
-      submit({ lessonId, answers: answersRef.current }).catch(() => setSending(false))
+      submit({ lessonId, answers: answersRef.current, auto: true })
+        .then((r) => {
+          const d = r.data as { submitted?: boolean; end?: number | null }
+          if (d.submitted === false) {
+            setNewEnd(d.end ?? null)
+            setSending(false)
+          }
+        })
+        .catch(() => setSending(false))
     }
   }, [left, submitted, sending, lessonId])
 
