@@ -51,6 +51,8 @@ Extra lines for questions (REQ-4.16 to 4.18):
 
 **Formulas in text** (Gil, D-53): don't mix Hebrew and math on one line. When text needs a formula, write it on a line of its own. Keep units out of the formula line: write the result with its unit in a Hebrew sentence after it, for example `כלומר 18.84 ס"מ.` (The lesson player also does this by itself for formulas found inside a Hebrew sentence.)
 
+**Calculations and arrows** (Gil, D-97): every calculation goes on its own line, never in the middle of a sentence. In one-line parts (hints, solutions, "why it's right", tips), write it as a whole formula with "=" (`למשל: 5² = 5 × 5`), and don't put "ו-" or "ש-" right before it. In Hebrew and Arabic sentences, arrows point right to left (`מעריך זוגי ← תוצאה חיובית`); in math they point left to right (`2→4→8`). The lesson player always shows math left to right, minus signs, powers and comparisons included; the lesson check warns about a → between Hebrew or Arabic words.
+
 ## Course files
 
 A course is written as a **course file** (REQ-4.10), in the `courses` folder, for example `courses/circles-demo.md`. It lists the course's teaching lessons in order, each with its practice lessons (zero or more), by the names of their lesson folders:

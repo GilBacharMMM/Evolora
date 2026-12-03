@@ -1088,3 +1088,17 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Reason:** children's work and exams must be protected even from someone who goes around the website (REQ-3.4, REQ-10.1).
 **Affects:** REQ-4.26, REQ-5.7, REQ-5.28 (new acceptance criteria), system design 4.3, the checking service, the database rules, tools/test-security.mjs
 
+### D-97: How math is shown in Hebrew, Arabic and English lessons
+**Date:** 2026-12-03 · **Status:** Decided · **Decided by:** Gil (with the powers and roots lesson, 2026-12-02 and 2026-12-03)
+**Context:** In the powers and roots lesson, math inside Hebrew text came out scrambled: a minus sign jumped to the other end of the line, powers like ⁴ appeared before their base, comparisons like 49 < 50 < 64 were reversed, and arrows in Hebrew sentences pointed the wrong way. Gil also asked that every calculation be on its own line. This adds to D-53.
+**Options considered:** fix only this lesson's text; fix the lesson player so every lesson is shown right; both. Chosen: both.
+**Decision:**
+1. **Every calculation on its own line** (Gil): never in the middle of a Hebrew or Arabic sentence. In lesson text and solved examples, the calculation is a separate line, under the sentence that explains it. In one-line parts (hints, solutions, "why it's right", tips), it is written as a whole formula with "=" (for example `למשל: 5² = 5 × 5`), and the lesson player puts it on its own line. Words like "ו-" or "ש-" are not written right before a formula, because they would be left alone at the end of the line.
+2. **Arrows** (Gil): in a Hebrew or Arabic sentence they point right to left (`מעריך זוגי ← תוצאה חיובית`); in math (formulas, and chains of numbers like 2→4→8) they point left to right.
+3. **Math always runs left to right**, also inside Hebrew or Arabic text: a minus sign at the start (−3² = −9), a negative number on its own (an answer choice like −8), a negative number in brackets ((−4)), every superscript power (2⁵, (−1)¹⁰¹), roots (√50) and comparisons (49 < 50 < 64). A piece of math never runs across a line break, and the hyphen after a Hebrew or Arabic letter (ל-3) is not a minus sign.
+4. **A line made only of math** stays at the right edge of a Hebrew or Arabic lesson, like the text around it; only its contents run left to right (Gil, 2026-12-03: "looks right").
+5. **English lessons** run left to right throughout, math and arrows included.
+6. **Arabic lessons** work exactly like Hebrew ones: words right to left, math left to right.
+**Reason:** Students read math the same way in every language; the lesson player now handles it in every lesson, and the lesson-writing rules make new lessons clear from the start.
+**Affects:** D-53, REQ-4.3, the lesson player, lessons/README.md, the lesson check, the teacher kit
+

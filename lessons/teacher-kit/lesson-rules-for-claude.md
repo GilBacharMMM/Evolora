@@ -195,6 +195,11 @@ Example:
 ### Formulas in text
 Don't mix Hebrew (or Arabic) and math on one line (Gil, D-53). In text, hints, solutions, "why it's right" lines and tips, write the sentence in words and put the formula after it, as its own short line, for example: `כדי למצוא את הרדיוס, מחלקים את הקוטר ב-2:` and then `R = D ÷ 2 = 14 ÷ 2 = 7`. Write units (ס"מ, גרם) in the Hebrew sentence, not in the formula, for example: `כלומר 7 ס"מ.` The lesson player moves any formula it finds inside a Hebrew sentence to its own line, but writing it that way from the start reads better.
 
+- **Every calculation on its own line** (Gil, D-97), never in the middle of a sentence. In hints, solutions, "why it's right" lines and tips, which are one line each, write the calculation as a whole formula with "=", for example `- Tip: ... למשל: 5² = 5 × 5.`, not `5² פירושו 5 × 5`. Don't write "ו-" or "ש-" right before a formula.
+- **Arrows:** in a Hebrew or Arabic sentence, use ← (`מעריך זוגי ← תוצאה חיובית`). In math, use → (`2→4→8`, and formulas).
+- **Minus signs:** use the real minus sign − (not the hyphen -) for negative numbers, for example `(−3)² = 9` and `−3² = −9`.
+- English lessons are left to right throughout; Arabic lessons work like Hebrew ones.
+
 ### Rules for good questions
 - **Questions throughout the lesson**, not only at the end. Put a question right after each video, simulation or important explanation, asking about it.
 - **Calculations use number questions**, not multiple choice. A number answer is accepted if it is correct to one digit after the decimal point.
