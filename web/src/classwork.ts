@@ -172,7 +172,8 @@ export async function loadClasswork(uid: string, classIds: string[]): Promise<Cl
         // latest one that includes it (D-99).
         const ruleFor = (lessonId: string, fallback: Assignment): DueRule => {
           const mine = assignments.filter((x) => (x.lessonIds || []).includes(lessonId)).reverse()
-          const r = mine.find((x) => x.due || Object.keys(x.extensions || {}).length) || mine[0] || fallback
+          // An extension counts only for the student it was given to (D-60, D-101).
+          const r = mine.find((x) => x.due || x.extensions?.[uid] != null) || mine[0] || fallback
           return { due: r.due ?? null, afterDue: r.afterDue || 'reduce', reduceBy: r.reduceBy ?? 0, extensions: r.extensions }
         }
         for (const a of assignments) {
@@ -369,7 +370,12 @@ export function lessonAccess(
   const mine = allLessons(classes).filter((l) => l.lessonId === lessonId)
   if (!mine.length) return { access: 'notGiven', showGrades: false, lockedByNotes: false, lockedByDue: false }
   const showGrades = mine.some((l) => l.showGrades)
-  const exam = mine.find((l) => l.exam)?.exam
+  // The same exam in several classes (REQ-5.23, D-101): the timer counts down to the latest end
+  // among the windows open now, since the student keeps working until then.
+  const now = Date.now()
+  const exams = mine.flatMap((l) => (l.exam ? [l.exam] : []))
+  const openNow = exams.filter((e) => e.start != null && e.end != null && now >= e.start && now < e.end).sort((a, b) => (b.end ?? 0) - (a.end ?? 0))
+  const exam = openNow[0] ?? exams[0]
   if (mine.some((l) => l.status !== 'locked')) return { access: 'open', showGrades, lockedByNotes: false, lockedByDue: false, exam }
   return { access: 'locked', showGrades, lockedByNotes: mine.every((l) => l.lockedByNotes), lockedByDue: mine.every((l) => l.lockedByDue), lockedByExam: mine.every((l) => l.lockedByExam), exam }
 }

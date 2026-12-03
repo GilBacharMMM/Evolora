@@ -1134,3 +1134,13 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Reason:** a student shouldn't do the same lesson twice, and every teacher who gives it should be able to follow it.
 **Affects:** REQ-5.6, system-design 4.3, D-96
 
+### D-101: Fixes from ChatGPT's second look at the code
+**Date:** 2026-12-03 · **Status:** Decided (completes D-99, which Gil approved) · **Decided by:** Claude, from ChatGPT's re-test
+**Context:** ChatGPT checked the D-99 fixes again and found 4 problems; Claude checked them against the code.
+**Decision (fixed):**
+1. **An unopened retake:** a retake the teacher allowed after the window ended was still submitted, empty, if the teacher opened the dashboard before the student opened the retake. Now the retake's time is kept, and an earlier window never submits it.
+2. **The same exam in two classes:** the exam's countdown now goes to the latest end among the windows open now, as the server does, instead of the first class's end.
+3. **Extensions:** an extension given to one student made the whole assignment count as the one with the due date, which could take away another student's due date and lateness. Now an extension counts only for the student it was given to (D-60), on the student's pages and on the teacher's dashboard.
+**Not fixed:** a teacher removing an exam question in the same split second that the first student opens the exam could still remove it. Very unlikely, and the worst case is that the student's answer to that one question is refused.
+**Affects:** REQ-5.9, REQ-5.23, D-60, D-99
+

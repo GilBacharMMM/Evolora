@@ -129,6 +129,10 @@ try {
   check('after "Allow a retake", the student starts again with no answers', p1.submitted === false && !p1.examAnswers)
   const r1 = (await getDoc(doc(ldb, 'examResults', `test-student-1__${EXAM}`))).data()
   check('the earlier attempt is kept for the teacher', r1.previous?.length === 1)
+  // The teacher opens the dashboard before the student opens the retake (D-101).
+  await as('test-teacher-1', ({ call }) => call('classOverview', { classId: CLASS }))
+  const p1a = (await getDoc(doc(ldb, 'progress', `test-student-1__${EXAM}`))).data()
+  check('a retake not yet opened is not submitted by the window that ended (D-101)', p1a.submitted === false, JSON.stringify({ submitted: p1a.submitted }))
   // The retake, after the window ended, opened by the teacher (D-99).
   await as('test-teacher-1', ({ call }) => call('openEarly', { classId: CLASS, lessonId: EXAM, studentIds: ['test-student-1'] }))
   await as('test-student-1', ({ call }) => call('examVersion', { lessonId: EXAM }))
