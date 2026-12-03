@@ -72,6 +72,11 @@ try {
   console.log('Taking the exam (REQ-4.26)')
   await as('test-student-1', async ({ db, call }) => {
     check('the exam can\'t be answered like a lesson (no hints, no second attempt)', await fails(() => call('answer', { lessonId: EXAM, questionId: questions[0].id, value: right(questions[0]) }), 'functions/failed-precondition'))
+    // The screen's timer ran out but the exam is still open for the student (another class's window,
+    // D-102): nothing is submitted, the answer is saved, and the screen gets the end.
+    const still = await call('examSubmit', { lessonId: EXAM, answers: { [questions[0].id]: right(questions[0]) }, auto: true })
+    const pStill = (await getDoc(doc(db, 'progress', `test-student-1__${EXAM}`))).data()
+    check('a timer that runs out while the exam is still open saves the answers and doesn\'t submit (D-102)', still.submitted === false && still.end > Date.now() && !pStill.submitted && pStill.examAnswers?.[questions[0].id] !== undefined, JSON.stringify(still))
     const wrongNumber = questions.find((q) => q.kind === 'number')
     await call('examSave', { lessonId: EXAM, questionId: wrongNumber.id, value: '1' })
     await call('examSave', { lessonId: EXAM, questionId: wrongNumber.id, value: '2' })

@@ -1459,6 +1459,15 @@ export const examSubmit = onCallAgreed(async (request) => {
   // The answers on the screen are taken while the exam is open, and up to a minute after its end,
   // so a submit that leaves the computer as time runs out still counts them (D-99).
   const raw = request.data?.answers
+  // The timer ran out on the student's screen, but the exam may still be open for them in another
+  // class (REQ-5.23, D-102): then the answers are saved, and the screen gets the new end.
+  if (request.data?.auto === true) {
+    const w = await examWindow(uid, classIds, lessonId)
+    if (w.open) {
+      if (raw && typeof raw === 'object' && !Array.isArray(raw) && Object.keys(raw).length <= 300) await saveExamAnswers(uid, lessonId, lesson, classIds, raw)
+      return { submitted: false, end: w.end }
+    }
+  }
   const late = await examWindow(uid, classIds, lessonId, Date.now() - EXAM_GRACE_MS)
   const finalAnswers = raw && typeof raw === 'object' && !Array.isArray(raw) && Object.keys(raw).length <= 300 && (late.open || (await examWindow(uid, classIds, lessonId)).open) ? raw : null
   await submitExam(uid, lessonId, lesson, classIds, await personName(request.auth), finalAnswers)
@@ -1466,6 +1475,25 @@ export const examSubmit = onCallAgreed(async (request) => {
 })
 
 const EXAM_GRACE_MS = 60 * 1000
+
+// Saves the answers on the student's screen while the exam stays open (D-102).
+async function saveExamAnswers(uid, lessonId, lesson, classIds, answers) {
+  const ref = db.doc(`progress/${progressId(uid, lessonId)}`)
+  const removed = (await removalsFor(classIds, lessonId)).questions
+  await db.runTransaction(async (tx) => {
+    const p = (await tx.get(ref)).data() || {}
+    if (p.submitted) return
+    const version = p.version || lesson.currentVersion
+    const v = (await tx.get(db.doc(`lessons/${lessonId}/versions/${version}`))).data()
+    const clean = {}
+    for (const [id, value] of Object.entries(answers)) {
+      const found = findQuestion(v, id)
+      const c = found && !removed.has(id) ? examValue(found.q, value) : null
+      if (c !== null && c !== undefined) clean[id] = c
+    }
+    if (Object.keys(clean).length) tx.set(ref, { examAnswers: clean, updatedAt: FieldValue.serverTimestamp() }, { merge: true })
+  })
+}
 
 // When an exam's time window has ended, answers not yet submitted are submitted (REQ-5.23), unless
 // the exam is still open for the student: in another class, opened again by the teacher, or a
@@ -1487,6 +1515,12 @@ async function submitExpired(classId, work, students) {
         if (started && started >= a.examEnd) continue
         // A retake allowed after this window ended, even before the student opens it (D-101).
         if (p.retakeAt && p.retakeAt >= a.examEnd) continue
+        // A retake allowed before the retake's time was kept (before D-101), not yet opened: its
+        // result record holds the earlier attempt and nothing new (D-102).
+        if (!started && !p.retakeAt) {
+          const r = (await db.doc(`examResults/${progressId(s.id, l)}`).get()).data()
+          if (r && r.finished === false && (r.previous || []).length) continue
+        }
         if ((await examWindow(s.id, p.classIds || [classId], l, now, { openings: false })).open) continue
         await submitExam(s.id, l, lesson, p.classIds || [classId], s.name)
       }

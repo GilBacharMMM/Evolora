@@ -1144,3 +1144,11 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Not fixed:** a teacher removing an exam question in the same split second that the first student opens the exam could still remove it. Very unlikely, and the worst case is that the student's answer to that one question is refused.
 **Affects:** REQ-5.9, REQ-5.23, D-60, D-99
 
+### D-102: The last two exam cases from ChatGPT's re-tests
+**Date:** 2026-12-03 · **Status:** Decided (completes D-99 and D-101) · **Decided by:** Claude, from ChatGPT's third and fourth re-tests
+**Context:** After D-101, two exam cases still went wrong in ChatGPT's tests.
+**Decision (fixed):**
+1. **A second class's window opens during the exam:** the countdown on the screen goes to the end known when the student opened the exam. Now, when it runs out, the screen asks the checking service first. If the exam is still open for the student in another class, their answers are saved, nothing is submitted, and the countdown goes on to the new end.
+2. **Retakes allowed before D-101, not yet opened:** they had no retake time, so an ended window could still submit them empty. Now they are recognized by their result record (an earlier attempt kept and no new one), and are not submitted.
+**Affects:** REQ-5.23, D-101
+
