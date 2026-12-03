@@ -592,15 +592,31 @@ async function classStudents(classRef) {
 
 // Students' work, as the teacher sees it. For exams, the graded results (kept apart until they
 // are released, REQ-4.26) are laid over the student's saved answers.
-async function progressMap(pairs, examLessons = new Set()) {
+// With `linkClass`: work the student did for another class on a lesson this class gives them too
+// counts for this class as well (Q-49, Gil): the class is added to the work's classes, so this
+// class's teachers can see it, grade it and send it back like their own (D-100).
+async function progressMap(pairs, examLessons = new Set(), linkClass = null) {
   if (!pairs.length) return {}
   const snaps = await db.getAll(...pairs.map(([uid, l]) => db.doc(`progress/${progressId(uid, l)}`)))
   const out = Object.fromEntries(snaps.filter((s) => s.exists).map((s) => [s.id, s.data()]))
+  const batch = db.batch()
+  let links = 0
+  const link = (snap) => {
+    if (!linkClass || !snap.exists || (snap.data().classIds || []).includes(linkClass)) return false
+    batch.update(snap.ref, { classIds: FieldValue.arrayUnion(linkClass) })
+    links++
+    return true
+  }
+  for (const s of snaps) if (link(s)) out[s.id] = { ...out[s.id], classIds: [...(out[s.id].classIds || []), linkClass] }
   const examPairs = pairs.filter(([, l]) => examLessons.has(l))
   if (examPairs.length) {
     const results = await db.getAll(...examPairs.map(([uid, l]) => db.doc(`examResults/${progressId(uid, l)}`)))
-    for (const r of results) if (r.exists && r.data().finished && out[r.id]) out[r.id] = { ...out[r.id], ...r.data(), updatedAt: out[r.id].updatedAt }
+    for (const r of results) {
+      link(r)
+      if (r.exists && r.data().finished && out[r.id]) out[r.id] = { ...out[r.id], ...r.data(), classIds: out[r.id].classIds, updatedAt: out[r.id].updatedAt }
+    }
   }
+  if (links) await batch.commit()
   return out
 }
 
@@ -615,7 +631,7 @@ export const classOverview = onCallAgreed(async (request) => {
   // Removed students too: their page stays open to the teacher, with their work (REQ-5.4).
   const given = Object.fromEntries(students.map((s) => [s.id, work.givenTo(s.id)]))
   const exams = new Set(Object.keys(work.lessons).filter((l) => work.lessons[l].type === 'exam'))
-  const progress = await progressMap(students.flatMap((s) => given[s.id].lessonIds.map((l) => [s.id, l])), exams)
+  const progress = await progressMap(students.flatMap((s) => given[s.id].lessonIds.map((l) => [s.id, l])), exams, classId)
   const p = (uid, l) => progress[progressId(uid, l)]
   // Time on each lesson (REQ-5.33).
   const timePairs = students.flatMap((s) => given[s.id].lessonIds.map((l) => progressId(s.id, l)))
@@ -832,7 +848,7 @@ export const lessonResults = onCallAgreed(async (request) => {
   const withLesson = students.filter((s) => !s.removed && work.givenTo(s.id).lessonIds.includes(lessonId))
   const isExam = lesson.type === 'exam'
   if (isExam) await submitExpired(classId, work, students)
-  const progress = await progressMap(withLesson.map((s) => [s.id, lessonId]), new Set(isExam ? [lessonId] : []))
+  const progress = await progressMap(withLesson.map((s) => [s.id, lessonId]), new Set(isExam ? [lessonId] : []), classId)
   // The questions of every version the students have, with the grading instructions (REQ-5.12).
   const versions = [...new Set([lesson.currentVersion, ...Object.values(progress).map((p) => p.version).filter(Boolean)])]
   const questions = []
@@ -1042,7 +1058,7 @@ export const studentDetails = onCallAgreed(async (request) => {
     db.collection('flags').where('classId', '==', classId).where('uid', '==', studentId).get(),
   ])
   const lessonIds = work.givenTo(studentId).lessonIds
-  const progress = await progressMap(lessonIds.map((l) => [studentId, l]))
+  const progress = await progressMap(lessonIds.map((l) => [studentId, l]), new Set(), classId)
   const flags = flagSnap.docs.map((d) => ({ id: d.id, ...d.data() }))
   const list = []
   for (const l of lessonIds) {

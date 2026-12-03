@@ -109,16 +109,21 @@ try {
     check('Test Student 2, chosen, can', !(await refused(() => call('lessonView', { lessonId: LESSON }))))
   })
 
-  console.log('4. Work that belongs to two classes (REQ-5.5, 5.6)')
-  await as('test-teacher-1', async ({ call }) => {
-    const r = await call('assign', { classId: MATH, lessonIds: [LESSON], studentIds: null })
-    made.push([MATH, r.assignmentId])
-  })
+  console.log('4. Work that belongs to two classes (REQ-5.5, 5.6, D-100)')
+  // Test Student 3 does the lesson while only the English class gives it to them...
   const lv = (await getDoc(doc(ldb, 'lessons', LESSON, 'versions', String((await getDoc(doc(ldb, 'lessons', LESSON))).data().currentVersion)))).data()
   const choice = lv.topics.flatMap((t) => t.blocks).find((b) => b.type === 'question' && b.kind === 'choice')
   await as('test-student-3', ({ call }) => call('answer', { lessonId: LESSON, questionId: choice.id, value: [choice.choices[0].id] }))
+  const first = (await getDoc(doc(ldb, 'progress', `test-student-3__${LESSON}`))).data()?.classIds || []
+  check('work done while only the English class gives the lesson belongs to the English class', first.includes(ENGLISH) && !first.includes(MATH), JSON.stringify(first))
+  // ...then the science class gives the same lesson, and its teacher opens the results.
+  await as('test-teacher-1', async ({ call }) => {
+    const r = await call('assign', { classId: MATH, lessonIds: [LESSON], studentIds: null })
+    made.push([MATH, r.assignmentId])
+    await call('lessonResults', { classId: MATH, lessonId: LESSON })
+  })
   const classIds = (await getDoc(doc(ldb, 'progress', `test-student-3__${LESSON}`))).data()?.classIds || []
-  check('the work belongs to both classes', classIds.includes(MATH) && classIds.includes(ENGLISH), JSON.stringify(classIds))
+  check('the work now counts for both classes (D-100)', classIds.includes(MATH) && classIds.includes(ENGLISH), JSON.stringify(classIds))
   for (const t of ['test-teacher-1', 'test-teacher-2']) {
     await as(t, async ({ db }) => {
       check(`${t} can read it`, !(await refused(() => getDoc(doc(db, 'progress', `test-student-3__${LESSON}`)))))
