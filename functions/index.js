@@ -675,7 +675,8 @@ export const classOverview = onCallAgreed(async (request) => {
   // that includes the lesson and has a due date; otherwise the latest one that includes it.
   const ruleFor = (uid, l) => {
     const mine = work.assignments.filter((a) => (a.everyone || (a.studentIds || []).includes(uid)) && (a.lessonIds || []).includes(l)).reverse()
-    return mine.find((a) => a.due || Object.keys(a.extensions || {}).length) || mine[0]
+    // An extension counts only for the student it was given to (D-60, D-101).
+    return mine.find((a) => a.due || a.extensions?.[uid] != null) || mine[0]
   }
   const allRows = students.map((s) => {
     const mine = given[s.id]
@@ -1484,6 +1485,8 @@ async function submitExpired(classId, work, students) {
         // window for the same exam is still open.
         const started = toMillis(p.startedAt)
         if (started && started >= a.examEnd) continue
+        // A retake allowed after this window ended, even before the student opens it (D-101).
+        if (p.retakeAt && p.retakeAt >= a.examEnd) continue
         if ((await examWindow(s.id, p.classIds || [classId], l, now, { openings: false })).open) continue
         await submitExam(s.id, l, lesson, p.classIds || [classId], s.name)
       }
@@ -1519,7 +1522,7 @@ export const allowRetake = onCallAgreed(async (request) => {
   const batch = db.batch()
   batch.set(resultRef, { uid: studentId, lessonId, classIds: last.classIds, previous: [...previous, last], finished: false, released: false, questions: {}, grade: lessonGrade({}) })
   // The retake starts again when the student opens it (D-99).
-  batch.update(db.doc(`progress/${progressId(studentId, lessonId)}`), { submitted: false, finished: false, examAnswers: FieldValue.delete(), startedAt: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() })
+  batch.update(db.doc(`progress/${progressId(studentId, lessonId)}`), { submitted: false, finished: false, examAnswers: FieldValue.delete(), startedAt: FieldValue.delete(), retakeAt: Date.now(), updatedAt: FieldValue.serverTimestamp() })
   await batch.commit()
   return { ok: true }
 })
