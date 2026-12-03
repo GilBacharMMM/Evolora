@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { httpsCallable } from 'firebase/functions'
+import { withRetryId } from '../lesson/retryId'
 import { functions } from '../site'
 import { Ui } from '../lesson/Blocks'
 import { Markdown } from '../lesson/Rich'
@@ -172,7 +173,8 @@ export function BlanksQuestion({ q, state: raw, lessonId, label, uid, trying, on
     if (values.some((v) => !v.trim())) return setProblem(t('blanks.fillAll'))
     setBusy(true)
     try {
-      const r = await httpsCallable<unknown, { state: QuestionState }>(functions, trying ? 'tryAnswer' : 'answer')({ lessonId, questionId: q.id, value: values, ...(trying ? { before: raw } : {}) })
+      const call = httpsCallable<unknown, { state: QuestionState }>(functions, trying ? 'tryAnswer' : 'answer')
+      const r = trying ? await call({ lessonId, questionId: q.id, value: values, before: raw }) : await withRetryId(`${lessonId}/${q.id}`, values, (requestId) => call({ lessonId, questionId: q.id, value: values, requestId }))
       onState(r.data.state)
     } catch {
       setProblem(t('q.problem.failed'))

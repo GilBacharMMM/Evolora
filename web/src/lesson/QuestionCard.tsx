@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { httpsCallable } from 'firebase/functions'
+import { withRetryId } from './retryId'
 import { functions } from '../site'
 import { Markdown } from './Rich'
 import { QuestionImage, Ui } from './Blocks'
@@ -188,7 +189,7 @@ export function QuestionCard({
   const [openText, setOpenText, clearOpenText] = useDraft(q.kind === 'open' && !state?.result ? `${lessonId}.${q.id}.open` : null)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<Problem>(null)
-  const answer = httpsCallable<{ lessonId: string; questionId: string; value: unknown; checkAgain?: boolean; before?: QuestionState }, { state: QuestionState }>(
+  const answer = httpsCallable<{ lessonId: string; questionId: string; value: unknown; checkAgain?: boolean; before?: QuestionState; requestId?: string }, { state: QuestionState }>(
     functions,
     trying ? 'tryAnswer' : 'answer',
   )
@@ -201,7 +202,9 @@ export function QuestionCard({
   const ca = st?.checkAgain
 
   async function send(value: unknown, checkAgain = false) {
-    const r = await answer({ lessonId, questionId: q.id, value, checkAgain, ...(trying ? { before: state } : {}) })
+    const r = trying
+      ? await answer({ lessonId, questionId: q.id, value, checkAgain, before: state })
+      : await withRetryId(`${lessonId}/${q.id}/${checkAgain}`, value, (requestId) => answer({ lessonId, questionId: q.id, value, checkAgain, requestId }))
     if (r.data.state) onState(r.data.state)
   }
 

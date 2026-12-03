@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getDownloadURL, ref } from 'firebase/storage'
 import { httpsCallable } from 'firebase/functions'
+import { withRetryId } from '../lesson/retryId'
 import { functions, storage } from '../site'
 import { Ui } from '../lesson/Blocks'
 import { Markdown } from '../lesson/Rich'
@@ -67,7 +68,8 @@ export function DragQuestion({ q, state: rawState, lessonId, label, uid, trying,
     if (placed.some((c) => !c)) return setProblem(t('drag.fillAll'))
     setBusy(true)
     try {
-      const r = await httpsCallable<unknown, { state: QuestionState }>(functions, trying ? 'tryAnswer' : 'answer')({ lessonId, questionId: q.id, value: placed, ...(trying ? { before: rawState } : {}) })
+      const call = httpsCallable<unknown, { state: QuestionState }>(functions, trying ? 'tryAnswer' : 'answer')
+      const r = trying ? await call({ lessonId, questionId: q.id, value: placed, before: rawState }) : await withRetryId(`${lessonId}/${q.id}`, placed, (requestId) => call({ lessonId, questionId: q.id, value: placed, requestId }))
       onState(r.data.state)
     } catch {
       setProblem(t('q.problem.failed'))

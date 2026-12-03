@@ -167,14 +167,22 @@ export async function loadClasswork(uid: string, classIds: string[]): Promise<Cl
         const seenCourses = new Set<string>()
         const seenLessons = new Set<string>()
         const now = Date.now()
+        // The assignment whose due date counts for a lesson (D-60), as on the teacher's dashboard: the
+        // latest one given to the student that includes the lesson and has a due date; otherwise the
+        // latest one that includes it (D-99).
+        const ruleFor = (lessonId: string, fallback: Assignment): DueRule => {
+          const mine = assignments.filter((x) => (x.lessonIds || []).includes(lessonId)).reverse()
+          const r = mine.find((x) => x.due || Object.keys(x.extensions || {}).length) || mine[0] || fallback
+          return { due: r.due ?? null, afterDue: r.afterDue || 'reduce', reduceBy: r.reduceBy ?? 0, extensions: r.extensions }
+        }
         for (const a of assignments) {
           const givenAt = a.createdAt?.toMillis() ?? 0
-          const rule: DueRule = { due: a.due ?? null, afterDue: a.afterDue || 'reduce', reduceBy: a.reduceBy ?? 0, extensions: a.extensions }
-          const due = dueFor(rule, uid)
           // One lesson's details for the student: status by the course order (REQ-5.8), the due
           // date and lateness (REQ-5.9), and its grade when they may see it (REQ-5.22).
           const describe = (e: { lessonId: string; title: string; type: LessonType }, p: P, status: Status): WorkLesson => {
             const show = gradesShown(a.grades, e.type)
+            const rule = ruleFor(e.lessonId, a)
+            const due = dueFor(rule, uid)
             const byDue = lockedByDue(rule, due, p.finished, now) && !p.notes
             // Exams (REQ-4.26, 5.23): open only when the teacher opens them or inside their time window,
             // whatever the course order; done once submitted.

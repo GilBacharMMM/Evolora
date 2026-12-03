@@ -43,6 +43,9 @@ export function ExamPlayer({
 }) {
   const { t } = useTranslation()
   const [answers, setAnswers] = useState<Record<string, unknown>>(saved)
+  const answersRef = useRef(answers)
+  answersRef.current = answers
+  // The message's key, translated when shown, so it follows a change of language (REQ-9.1).
   const [problem, setProblem] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [result, setResult] = useState<ExamResult | null | 'hidden'>(null)
@@ -69,7 +72,10 @@ export function ExamPlayer({
   useEffect(() => {
     if (!submitted && left !== null && left <= 0 && !sending) {
       setSending(true)
-      submit({ lessonId }).catch(() => setSending(false))
+      // With the answers on the screen, including any still waiting to be sent (D-99).
+      for (const id of Object.keys(waiting.current)) window.clearTimeout(timers.current[id])
+      waiting.current = {}
+      submit({ lessonId, answers: answersRef.current }).catch(() => setSending(false))
     }
   }, [left, submitted, sending, lessonId])
 
@@ -86,7 +92,7 @@ export function ExamPlayer({
       delete waiting.current[q.id]
       return save({ lessonId, questionId: q.id, value })
         .then(() => setProblem(null))
-        .catch((e: { message?: string }) => setProblem(e.message === 'closed' ? t('exam.closed') : t('exam.notSaved')))
+        .catch((e: { message?: string }) => setProblem(e.message === 'closed' ? 'exam.closed' : 'exam.notSaved'))
     }
     if (now) void send()
     else {
@@ -107,7 +113,7 @@ export function ExamPlayer({
       <div className="player-top">
         <BackButton />
         {!submitted && exam?.timer && left !== null && (
-          <div className={`exam-timer${left <= 5 * 60_000 ? ' ending' : ''}`} aria-live="polite">
+          <div className={`exam-timer${left <= 5 * 60_000 ? ' ending' : ''}`}>
             {t('exam.timeLeft', { time: mmss(left) })}
           </div>
         )}
@@ -157,7 +163,7 @@ export function ExamPlayer({
         <footer className="lesson-end">
           {problem && (
             <p className="notice" role="alert">
-              <Ui>{problem}</Ui>
+              <Ui>{t(problem)}</Ui>
             </p>
           )}
           {!submitted ? (
@@ -169,10 +175,12 @@ export function ExamPlayer({
                 if (!window.confirm(t('exam.submitConfirm'))) return
                 setSending(true)
                 try {
-                  await Promise.all(Object.entries(answers).map(([questionId, value]) => save({ lessonId, questionId, value }).catch(() => {})))
-                  await submit({ lessonId })
+                  // The answers on the screen go with the submit, in one step (D-99).
+                  for (const id of Object.keys(waiting.current)) window.clearTimeout(timers.current[id])
+                  waiting.current = {}
+                  await submit({ lessonId, answers })
                 } catch {
-                  setProblem(t('exam.notSubmitted'))
+                  setProblem('exam.notSubmitted')
                   setSending(false)
                 }
               }}
