@@ -398,7 +398,6 @@
     "notMasteredExplain": "Level 1 questions the student got wrong (also on the check-again question). A question leaves the list when you clear its red flag.",
     "allMastered": "Nothing here: no level 1 questions left wrong.",
     "progressAndGrades": "Progress and grades",
-    "singleLessons": "Single lessons",
     "notesTitle": "Teacher notes",
     "notesExplain": "Private notes about the student. Only the teachers of this class see them, never the student.",
     "addNote": "Add the note",
@@ -458,7 +457,14 @@
     "previousComment": "Comment",
     "newAnswer": "The new answer, to mark up and grade:",
     "partBlanks": "of the blanks right",
-    "flagBlanks": "Fill-in-the-blanks question {{question}}: every attempt failed"
+    "flagBlanks": "Fill-in-the-blanks question {{question}}: every attempt failed",
+    "why": "Why:",
+    "reasonTop": "average of the last 4 lessons in the top 10% of the class ({{average}})",
+    "reasonBottom": "average of the last 4 lessons in the bottom 10% of the class ({{average}})",
+    "reasonAhead": "{{by}} lessons ahead of the class average in the course {{course}}",
+    "reasonBehind": "{{by}} lessons behind the class average in the course {{course}}",
+    "reasonFlags": "among the 10% of the class with the most red flags in the last 4 weeks ({{count}})",
+    "flagLevelMixed": "the signs for a level change disagree, so there is no suggestion: {{reasons}}"
   },
   "library": {
     "search": "Search by title",

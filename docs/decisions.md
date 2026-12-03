@@ -133,7 +133,7 @@ Entry format:
 **Affects:** REQ-10.4, 11.2; OPEN Q-8
 
 ### D-11: Google Classroom connection later
-**Date:** 2026-11-20 · **Status:** Proposed · **Decided by:** awaiting Gil
+**Date:** 2026-11-20 · **Status:** Decided: no connection for now; moved to docs/future-ideas.md, idea 9 (Gil, 2026-12-03) · **Decided by:** Gil
 **Context:** Whether to connect to Google Classroom in the first version.
 **Options considered:**
 1. No connection in the MVP; students join with a class code or invite.
@@ -690,7 +690,7 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Affects:** REQ-5.8, REQ-5.9, REQ-5.10, REQ-6.1, D-55, D-57
 
 ### D-61: Points the requirements leave open in levels, random order and trying lessons
-**Date:** 2026-11-23 · **Status:** Points 1, 2, 4, 5 and 6 approved by Gil (2026-11-25); point 3 to be decided later (Gil: TBD); the 10% rule stays as built until then · **Decided by:** Claude, while building REQ-4.18, 5.18, 6.10, 4.19, 4.15 and 5.32
+**Date:** 2026-11-23 · **Status:** Points 1, 2, 4, 5 and 6 approved by Gil (2026-11-25); point 3 replaced by D-98 (Gil, 2026-12-03) · **Decided by:** Claude, while building REQ-4.18, 5.18, 6.10, 4.19, 4.15 and 5.32
 **Decision:**
 1. **A question without a level counts as level 1**; a student without a level set is at level 2 (REQ-5.18). A student in two classes that both have the lesson gets their higher level.
 2. **Lowering a student's level** doesn't take away questions they already answered; it applies from the next question (REQ-5.18).
@@ -1102,3 +1102,10 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Reason:** Students read math the same way in every language; the lesson player now handles it in every lesson, and the lesson-writing rules make new lessons clear from the start.
 **Affects:** D-53, REQ-4.3, the lesson player, lessons/README.md, the lesson check, the teacher kit
 
+### D-98: When Evolora suggests a level change
+**Date:** 2026-12-03 · **Status:** Decided · **Decided by:** Gil (answers Q-47 and D-61 point 3)
+**Context:** REQ-5.18 suggested level changes only by the 10% rule (average of the last 4 weeks, after 5 graded lessons, straight to level 1 or 3). "Well above or below what fits the level" was never defined.
+**Options considered:** how far a suggestion moves (one level, or straight to 1 or 3); which red flags count (last 4 weeks, only open ones, all time); what to do when the reasons disagree (suggest nothing and explain, going down wins, going up wins, or a red flag).
+**Decision:** one level at a time, never by itself, always with the reasons written next to it. Three reasons: the average of the last 4 graded lessons in the top or bottom 10% of the class; 2 or more lessons ahead of or behind the class average in a course; the 10% of the class with the most red flags in the last 4 weeks, cleared or not (down only). Reasons that disagree give no suggestion but a red flag listing them (Gil). Claude's choices for the details: 10% is rounded to the nearest student and is at least one; only students with 4 graded lessons are compared by grades; archived courses don't count for pace; ties in red flags go to the lower grade average first; the "reasons disagree" flag doesn't count as a red flag for the red-flags reason, and isn't raised again while open or within 4 weeks of the last one; suggestions are worked out whenever the class dashboard is opened.
+**Reason:** Gil's rules; the teacher stays in charge of levels, and a student who looks strong in one way and weak in another needs the teacher's attention.
+**Affects:** REQ-5.18, Q-47, D-61

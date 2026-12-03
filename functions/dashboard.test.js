@@ -128,18 +128,44 @@ test('server due-date rules match the website ones (REQ-5.9)', async () => {
   for (const [p, f] of [[80, 900], [80, 1100], [null, 1100], [5, 2000]]) assert.equal(server.lateGrade(p, rule, 1000, f), web.lateGrade(p, rule, 1000, f))
 })
 
-test('level suggestions (REQ-5.18): weakest 10% to level 1, strongest to level 3, after 5 recent graded lessons', async () => {
+test('level suggestions (REQ-5.18, D-98): one level, with reasons; mixed reasons give no suggestion', async () => {
   const { levelSuggestions } = await import('./dashboard.js')
-  const now = 100 * 24 * 3600 * 1000
-  const lessons = (p, n = 5, ago = 1) => Array.from({ length: n }, () => ({ percent: p, finishedAt: now - ago * 24 * 3600 * 1000 }))
-  const students = Array.from({ length: 10 }, (_, i) => ({ id: `s${i}`, level: 2, graded: lessons(40 + i * 5) }))
-  assert.deepEqual(levelSuggestions(students, now), { s0: 1, s9: 3 })
-  students[0].level = 1
-  assert.deepEqual(levelSuggestions(students, now), { s9: 3 }, 'no suggestion when already at that level')
-  students[9].graded = lessons(95, 4)
-  assert.deepEqual(levelSuggestions(students, now), { s8: 3 }, 'fewer than 5 graded lessons: not counted')
-  students[8].graded = lessons(90, 5, 40)
-  assert.equal(levelSuggestions(students, now).s8, undefined, 'lessons older than 4 weeks do not count')
+  const lessons = (p, n = 4) => Array.from({ length: n }, (_, i) => ({ percent: p, finishedAt: 1000 + i }))
+  const make = () => Array.from({ length: 20 }, (_, i) => ({ id: `s${i}`, level: 2, graded: lessons(40 + i * 3), done: { c: 3 }, flags: 0 }))
+  const courses = [{ courseId: 'c', average: 3 }]
+  let students = make()
+  let out = levelSuggestions(students, courses)
+  assert.deepEqual(Object.keys(out).sort(), ['s0', 's1', 's18', 's19'], '10% of 20 is 2 at each end')
+  assert.equal(out.s0.level, 1)
+  assert.equal(out.s19.level, 3)
+  assert.deepEqual(out.s19.reasons, [{ why: 'gradesTop', average: 97 }])
+
+  students[19].level = 3
+  assert.equal(levelSuggestions(students, courses).s19, undefined, 'never above level 3')
+
+  students = make()
+  students[19].graded = [...lessons(60, 4), { percent: 100, finishedAt: 1 }]
+  assert.equal(levelSuggestions(students, courses).s19, undefined, 'only the last 4 lessons count, not an older one')
+
+  students = make()
+  students[5].graded = lessons(90, 3)
+  students[5].done = { c: 5 }
+  out = levelSuggestions(students, courses)
+  assert.deepEqual(out.s5, { level: 3, reasons: [{ why: 'ahead', courseId: 'c', by: 2 }] }, '2 lessons ahead, with too few lessons for grades')
+
+  students = make()
+  students[7].flags = 3
+  students[8].flags = 1
+  students[9].flags = 1
+  out = levelSuggestions(students, courses)
+  assert.equal(out.s7.level, 1)
+  assert.equal(out.s8.level, 1, 'tie: the lower grade average first')
+  assert.equal(out.s9, undefined)
+
+  students = make()
+  students[19].done = { c: 1 }
+  out = levelSuggestions(students, courses)
+  assert.deepEqual(out.s19, { mixed: [{ why: 'gradesTop', average: 97 }, { why: 'behind', courseId: 'c', by: 2 }] })
 })
 
 test('redo (REQ-6.5): the grade that counts', async () => {

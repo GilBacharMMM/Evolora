@@ -624,7 +624,7 @@ For each class, the teacher sees one table with a row per student (Gil, Q-33). T
   - **green**: everything else
 
   When more than one applies, the most serious shows, in this order: red, orange, yellow (Gil, Q-41). The rules are kept in one place so they can be changed after trying them. A small **star** marks students who are ahead of the class, so strong students are noticed too (REQ-1.2).
-- **level**, with **− and +** buttons to change it, and a **suggested change** when the student's average is well above or below their current level (REQ-5.18)
+- **level**, with **− and +** buttons to change it, and a **suggested change** of one level, with the reason (REQ-5.18)
 - **where they are** in each course (the progress map, REQ-5.24)
 - **average grade**, **open flags**, and **when they last worked**
 
@@ -730,12 +730,25 @@ Each student has one private conversation with the teachers of each class they a
 **REQ-5.18: Student levels (secret)** (Priority 2: should have)
 Each student has a **student level** from 1 to 3 **in each class** (Gil, Q-21): a student can be at level 3 in science and level 2 in English. Only the class's teachers can see it; the student and other students never do. Every student starts at level 2. Only a teacher can raise or lower a student's level, and the change stays until the teacher changes it again. A change made while a student is in the middle of a lesson applies from the next question.
 
-To help the teacher, Evolora **keeps suggesting** levels, based on average grades in the class: it suggests lowering the weakest 10% of the class to level 1, and raising the strongest 10% to level 3. It also suggests a change when a student's average is well above or below what fits their current level, for example a level 1 student who now does better than half the class (Gil, Q-33). The average is taken from the lessons finished in the class in the last 4 weeks, including lessons whose grades are hidden from students, and only after the student has at least 5 graded lessons, so one bad day doesn't move anyone (Gil, Q-38). The suggestions appear on the class dashboard all the time, and the teacher accepts or ignores each one; nothing changes without the teacher. The teacher sees every student's level on the class dashboard (REQ-5.10).
+To help the teacher, Evolora **keeps suggesting** level changes in each class (Gil, Q-47, 2026-12-03). A suggestion is always **one level** up or down (3→2, 2→1, 1→2, 2→3); a student at level 1 is never suggested lower, and one at level 3 never higher. There are three reasons for a suggestion:
+- **Grades:** the average of the student's **last 4 graded lessons** in the class (including lessons whose grades are hidden from students) is in the **top 10%** of the class (one level up) or the **bottom 10%** (one level down). Only students with at least 4 graded lessons in the class are compared.
+- **Pace:** in a course of the class, the student has finished **2 or more lessons more** than the class average (one level up), or **2 or more fewer** (one level down). Archived courses don't count.
+- **Red flags:** the **10% of the class with the most red flags** in the last 4 weeks (cleared or not) are suggested one level down. A student with no red flags is never in this group. When students are tied, the one with the lower grade average comes first.
+
+In every 10% group, 10% is rounded to the nearest whole student, and is at least one student. Next to each suggestion, Evolora writes **why** (for example, "average of the last 4 lessons in the top 10% of the class (94)" or "2 lessons ahead of the class average in the course Circles").
+
+If the reasons **disagree** (one says up, another says down), Evolora suggests nothing and instead raises a **red flag** for the teacher, listing the reasons, so the teacher can look into it (Gil, Q-47). Such a flag isn't raised again for the same student while it is open, nor in the 4 weeks after the last one, and it doesn't count in the red-flags reason.
+
+The suggestions are checked every time the class dashboard is opened, and appear there; the teacher accepts or ignores each one. **Evolora never changes a level by itself.** The teacher sees every student's level on the class dashboard (REQ-5.10).
 
 *Acceptance criteria:*
 - [ ] On the class list, a teacher sees each student's level and can change it.
 - [ ] A new student in the class is at level 2.
-- [ ] In a class of 20 test students, the dashboard suggests level 1 for the 2 lowest averages and level 3 for the 2 highest, and nothing changes until the teacher accepts.
+- [ ] In a class of 20 test students at level 2, each with 4 graded lessons, the dashboard suggests level 1 for the 2 lowest averages and level 3 for the 2 highest, each with the reason written next to it, and nothing changes until the teacher accepts.
+- [ ] A student 2 lessons ahead of the class average in a course is suggested one level up, with the course named in the reason.
+- [ ] A student among the 10% with the most red flags in the last 4 weeks is suggested one level down.
+- [ ] A student with top grades who is also 2 lessons behind gets no suggestion; the teacher gets a red flag listing both reasons.
+- [ ] A student at level 3 with top grades gets no suggestion.
 - [ ] A student moved to level 3 in one class is still at level 2 in another class.
 - [ ] The class dashboard shows each student's level.
 - [ ] Signed in as a student, you cannot see your level anywhere.
@@ -957,7 +970,7 @@ A teacher can remove questions of a lesson for one class, without changing the l
 - [ ] In an exam no student has started, remove a question: it's gone from the exam. After a student starts the exam, the checkboxes are locked.
 
 **REQ-5.17: Google Classroom connection** (Priority: Later)
-Import class lists from Google Classroom, and possibly post assignments and grades back to it. See the advice in the open questions summary.
+Import class lists from Google Classroom, and possibly post assignments and grades back to it. Not planned yet: see docs/future-ideas.md, idea 9 (D-11).
 
 *Acceptance criteria:* to be written when this requirement is planned in detail.
 
@@ -1474,8 +1487,13 @@ The test site can be filled with a standard set of test data with one command, b
 
 | # | Question | Notes |
 |---|---|---|
-| Q-47 | Suggested level changes (REQ-5.18): when is a student's average "well above or below what fits their level"? | Gil: to be decided later (D-61, point 3). Until then only the 10% rule is built: after 5 graded lessons in 4 weeks, the weakest 10% of the class are suggested level 1 and the strongest 10% level 3. |
 | Q-48 | Parents' letter (REQ-10.8): a notice, or a consent form? | Gil is asking the school (2026-11-26): did parents sign the Ministry's general consent for digital tools in the parents' portal, and how does the school treat a tool the Ministry hasn't approved? Voice recordings may need parents' consent (research, docs/moe-approval-steps.he.md section 7.1). |
+
+### Answered (2026-12-03)
+
+| # | Question | Answer |
+|---|---|---|
+| Q-47 | Suggested level changes: when? | One level at a time, for three reasons: the average of the last 4 lessons in the top or bottom 10% of the class; 2 lessons ahead of or behind the class average in a course; among the 10% with the most red flags in the last 4 weeks (down). Reasons that disagree give a red flag instead of a suggestion. Evolora writes the reasons and never changes a level by itself. (REQ-5.18, D-98) |
 
 ### Answered (2026-11-20)
 

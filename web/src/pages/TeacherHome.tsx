@@ -20,7 +20,7 @@ interface ClassCard {
 }
 
 type TodoItem =
-  | { kind: 'flag'; classId: string; className: string; flagId: string; studentId: string; studentName: string; lessonTitle: string; flagKind: string; topicName: string | null; at: number | null }
+  | { kind: 'flag'; classId: string; className: string; flagId: string; studentId: string; studentName: string; lessonTitle: string | null; flagKind: string; topicName: string | null; at: number | null }
   | { kind: 'message'; classId: string; className: string; studentId: string; studentName: string; at: number | null }
   | { kind: 'grade'; classId: string; className: string; lessonId: string; lessonTitle: string; count: number; at: number | null }
 
@@ -139,7 +139,7 @@ export function TeacherHome() {
                       </span>
                       <span className="muted row-note">
                         <bdi>{item.className}</bdi>
-                        {item.kind === 'flag' && (
+                        {item.kind === 'flag' && item.lessonTitle && (
                           <>
                             {' · '}
                             <bdi>{item.lessonTitle}</bdi>

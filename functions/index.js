@@ -18,7 +18,7 @@ import nodemailer from 'nodemailer'
 import { getStorage } from 'firebase-admin/storage'
 import { randomUUID } from 'node:crypto'
 import { answerCheckAgain, answerMain, checkAgainLeft, commonRemovals, isFinished, judge, lessonFinished, lessonGrade, NO_REMOVALS, readRemovals, receives, sendBackForCorrections, teacherScore, topicMinimum, examBlanks, validBlanks } from './check.js'
-import { averageGrade, coursePosition, dueFor, lateGrade, lessonCell, levelSuggestions, median, notMastered, sentBackLimit, sentBackTotals, studentStatus, toCsv, waitingAnswers } from './dashboard.js'
+import { averageGrade, coursePosition, dueFor, lateGrade, lessonCell, levelSuggestions, median, SUGGEST_FLAGS_WINDOW_MS, notMastered, sentBackLimit, sentBackTotals, studentStatus, toCsv, waitingAnswers } from './dashboard.js'
 import { applyTimeReport, awayALot, awayLimit, timeSummary, validReport } from './time.js'
 import { CLASS_COLORS, WAIT_MS, afterWrong, makeCode, normalizeCode, validateCode, waitLeft } from './classcode.js'
 
@@ -624,6 +624,7 @@ export const classOverview = onCallAgreed(async (request) => {
         topicName: f.topicName || null,
         kind: f.kind,
         awayCount: f.awayCount ?? null,
+        reasons: f.reasons || null,
         alsoMinimum: !!f.alsoMinimum,
         open: f.open !== false,
         createdAt: toMillis(f.createdAt),
@@ -693,12 +694,46 @@ export const classOverview = onCallAgreed(async (request) => {
   const rows = allRows.filter((r) => !r.removed)
   const removedRows = allRows.filter((r) => r.removed)
 
-  // Level suggestions (REQ-5.18), shown on the dashboard until the teacher accepts or ignores them.
+  // Level suggestions (REQ-5.18, D-98), shown on the dashboard until the teacher accepts or ignores them.
+  const activeCourses = work.courses.filter((c) => !c.archived)
+  const courseAverages = activeCourses.map((c) => {
+    const counts = rows.filter((r) => r.courseIds.includes(c.courseId)).map((r) => r.positions[c.courseId].done)
+    return { courseId: c.courseId, average: counts.length ? counts.reduce((a, b) => a + b, 0) / counts.length : null }
+  })
+  const flagsSince = now - SUGGEST_FLAGS_WINDOW_MS
   const suggestions = levelSuggestions(
-    rows.map((r) => ({ id: r.id, level: r.level, graded: Object.values(r.cells).filter((c) => c.kind === 'grade').map((c) => ({ percent: c.percent, finishedAt: c.finishedAt })) })),
-    now,
+    rows.map((r) => ({
+      id: r.id,
+      level: r.level,
+      graded: Object.values(r.cells).filter((c) => c.kind === 'grade').map((c) => ({ percent: c.percent, finishedAt: c.finishedAt })),
+      done: Object.fromEntries(activeCourses.filter((c) => r.courseIds.includes(c.courseId)).map((c) => [c.courseId, r.positions[c.courseId].done])),
+      flags: flags.filter((f) => f.uid === r.id && f.kind !== 'levelMixed' && (f.createdAt ?? now) >= flagsSince).length,
+    })),
+    courseAverages,
   )
-  for (const r of rows) r.suggestion = suggestions[r.id] ?? null
+  // The course's name goes with each pace reason, so the screens can write it.
+  const courseTitle = Object.fromEntries(work.courses.map((c) => [c.courseId, c.title || c.courseId]))
+  for (const sug of Object.values(suggestions)) for (const x of sug.reasons || sug.mixed) if (x.courseId) x.courseTitle = courseTitle[x.courseId]
+  for (const r of rows) {
+    const sug = suggestions[r.id]
+    r.suggestion = sug?.level ?? null
+    r.suggestionReasons = sug?.level ? sug.reasons : null
+  }
+  // Reasons that disagree: a red flag for the teacher instead of a suggestion, not while one is open
+  // and not within 4 weeks of the last one (D-98).
+  const mixedNew = rows.filter((r) => suggestions[r.id]?.mixed && !flags.some((f) => f.uid === r.id && f.kind === 'levelMixed' && (f.open || (f.createdAt ?? now) >= flagsSince)))
+  if (mixedNew.length) {
+    const batch = db.batch()
+    for (const r of mixedNew) {
+      const ref = db.collection('flags').doc()
+      const reasons = suggestions[r.id].mixed
+      batch.set(ref, { classId, uid: r.id, studentName: r.name || '', lessonId: null, lessonTitle: null, questionId: null, kind: 'levelMixed', reasons, open: true, createdAt: FieldValue.serverTimestamp() })
+      flags.unshift({ id: ref.id, uid: r.id, studentName: r.name || '', lessonId: null, lessonTitle: null, questionId: null, topicName: null, kind: 'levelMixed', reasons, awayCount: null, alsoMinimum: false, open: true, createdAt: now, clearedAt: null, clearNote: null })
+      r.openFlags += 1
+      r.status = 'red'
+    }
+    await batch.commit()
+  }
 
   // The grade table as a CSV file (REQ-5.11): a row per student, a column per lesson.
   const columns = [...work.courses.flatMap((c) => c.order), ...Object.keys(work.lessons)].filter((l, i, all) => all.indexOf(l) === i && work.lessons[l])
