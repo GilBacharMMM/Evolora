@@ -41,10 +41,12 @@ const loader = await connect('test')
 // Test Student 7 must have agreed to the terms of use to be served (D-76).
 const restoreTerms7 = await agreeForTest(loader.db, 'test-student-7')
 const ldb = loader.db
+// Test Teacher 2's name as it is on the test site now (Gil renames test users).
+const teacher2Name = (await getDoc(doc(ldb, 'users', 'test-teacher-2'))).data()?.name || 'teacher2@evolora.test'
 async function cleanUp() {
   for (const m of (await getDocs(collection(ldb, 'conversations', CONVO, 'messages'))).docs) await deleteDoc(m.ref)
   await deleteDoc(doc(ldb, 'conversations', CONVO))
-  await updateDoc(doc(ldb, 'classes', CLASS), { teacherIds: arrayRemove('test-teacher-2'), teacherNames: arrayRemove('Test Teacher 2') })
+  await updateDoc(doc(ldb, 'classes', CLASS), { teacherIds: arrayRemove('test-teacher-2'), teacherNames: arrayRemove(teacher2Name) })
 }
 
 // The class's teachers as Gil left them; the test changes them and puts them back at the end.

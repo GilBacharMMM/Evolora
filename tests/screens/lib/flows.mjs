@@ -87,41 +87,30 @@ export async function studentLesson({ page, lang, screens, step }) {
     expect(y > 300, `The page opened at the top (scrolled ${y} pixels), not at the last question the student reached (REQ-6.2)`, { goOn: true })
     await question(page, lang, 4).scrollIntoViewIfNeeded()
   })
-  await step('questions 4 to 6: fill in the blanks (typed, chosen, and words placed)', async () => {
+  // The lesson has one fill-in-the-blanks question, with a word to choose in each blank (Gil); typed
+  // blanks and words placed are tried in the blanks test's own test-only lesson (tools/test-blanks.mjs).
+  await step('question 4: fill in the blanks (a word chosen in each blank)', async () => {
     const words = ['זהב', 'משקל', 'צפיפות', 'נפח']
     const q4 = question(page, lang, 4)
-    const typed = q4.locator('input.blank-typed')
-    for (let i = 0; i < 4; i++) await typed.nth(i).fill(words[i])
+    await q4.scrollIntoViewIfNeeded()
+    const selects = q4.locator('select.blank-choice')
+    for (let i = 0; i < 4; i++) await selects.nth(i).selectOption({ label: words[i] })
+    await screens.check(page, F, 'blanks-chosen')
     await q4.locator('button.check-button').click()
     await waitForFeedback(q4, 'correct')
+  })
+  await step('questions 5 and 6: right', async () => {
     const q5 = question(page, lang, 5)
     await q5.scrollIntoViewIfNeeded()
-    const selects = q5.locator('select.blank-choice')
-    for (let i = 0; i < 4; i++) await selects.nth(i).selectOption({ label: words[i] })
-    await q5.locator('button.check-button').click()
+    await choose(q5, 'נפח הגוף שלו שהיה בתוך המים')
     await waitForFeedback(q5, 'correct')
     const q6 = question(page, lang, 6)
     await q6.scrollIntoViewIfNeeded()
-    await screens.check(page, F, 'blanks-words')
-    for (let i = 0; i < 4; i++) {
-      await q6.locator('.drag-card', { hasText: new RegExp(`^${words[i]}$`) }).click()
-      await q6.locator('.blank-slot').nth(i).click()
-    }
-    await q6.locator('button.check-button').click()
+    await choose(q6, 'הכתר מזויף: מעורבת בו מתכת שצפיפותה קטנה מזו של זהב')
     await waitForFeedback(q6, 'correct')
   })
-  await step('questions 7 and 8: right', async () => {
-    const q7 = question(page, lang, 7)
-    await q7.scrollIntoViewIfNeeded()
-    await choose(q7, 'נפח הגוף שלו שהיה בתוך המים')
-    await waitForFeedback(q7, 'correct')
-    const q8 = question(page, lang, 8)
-    await q8.scrollIntoViewIfNeeded()
-    await choose(q8, 'הכתר מזויף: מעורבת בו מתכת שצפיפותה קטנה מזו של זהב')
-    await waitForFeedback(q8, 'correct')
-  })
-  await step('question 9: an open answer is sent and saved for the teacher', async () => {
-    const q9 = question(page, lang, 9)
+  await step('question 7: an open answer is sent and saved for the teacher', async () => {
+    const q9 = question(page, lang, 7)
     await q9.scrollIntoViewIfNeeded()
     await q9.locator('textarea').fill('המסה 3 ק"ג, הנפח 1.5 ליטר, ולכן הצפיפות 2 ק"ג לליטר.')
     await q9.locator('form.open-answer button.check-button').click()

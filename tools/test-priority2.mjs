@@ -47,6 +47,8 @@ async function refused(action) {
 
 const loader = await connect('test')
 const ldb = loader.db
+// Test Teacher 1's name as it is on the test site now (Gil renames test users).
+const teacher1Name = (await getDoc(doc(ldb, 'users', 'test-teacher-1'))).data()?.name
 const lesson = (await getDoc(doc(ldb, 'lessons', LESSON))).data()
 const v = String(lesson.currentVersion)
 const version = (await getDoc(doc(ldb, 'lessons', LESSON, 'versions', v))).data()
@@ -100,7 +102,7 @@ try {
     check('after clearing the flag, the question leaves the list', !after.notMastered.some((q) => q.questionId === level1.id))
     await call('addNote', { classId: CLASS, studentId: 'test-student-2', text: 'Talked with the parents; needs more time on circles.' })
     const withNote = await call('studentDetails', { classId: CLASS, studentId: 'test-student-2' })
-    check('the teacher note is saved, with who wrote it', withNote.notes[0]?.text.startsWith('Talked with the parents') && withNote.notes[0]?.byName === 'Test Teacher 1')
+    check('the teacher note is saved, with who wrote it', withNote.notes[0]?.text.startsWith('Talked with the parents') && withNote.notes[0]?.byName === teacher1Name, JSON.stringify(withNote.notes[0]))
   })
   await as('test-student-2', async ({ db }) => {
     let blocked = false
