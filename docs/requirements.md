@@ -575,8 +575,11 @@ A teacher can add other teachers **of the same school** (REQ-2.5) to a class. Al
 **REQ-5.6: Many classes per student** (Priority 1: must have)
 A student can belong to any number of classes, with different teachers.
 
+A lesson is done once: when two classes give the student the same lesson, the work counts for both, and the teachers of both classes see it, grade it and can send it back, whichever class it was done for (Gil, Q-49, 2026-12-03).
+
 *Acceptance criteria:*
 - [ ] A student in two classes sees both, with each class's own assignments.
+- [ ] A student finishes a lesson for class A; later class B gives the same lesson. The student sees it as done in class B, and class B's teacher sees the work, can grade its open answers and send it back.
 
 **REQ-5.7: Assign lessons** (Priority 1: must have)
 A teacher can assign a single lesson, a course, or any selection of lessons, to the whole class or to selected students.
@@ -1491,13 +1494,13 @@ The test site can be filled with a standard set of test data with one command, b
 
 | # | Question | Notes |
 |---|---|---|
-| Q-49 | A student in two classes finished a lesson for class A; later class B gives the same lesson. Today it counts as done in class B too, and B's teacher sees the work done for A on the dashboard but can't open it in full. Should it count for both classes (and both teachers see it), or should the student do it again for B? | Claude suggests: it counts for both, and both teachers can see it. From ChatGPT's code review, finding 2 (D-99). |
 | Q-48 | Parents' letter (REQ-10.8): a notice, or a consent form? | Gil is asking the school (2026-11-26): did parents sign the Ministry's general consent for digital tools in the parents' portal, and how does the school treat a tool the Ministry hasn't approved? Voice recordings may need parents' consent (research, docs/moe-approval-steps.he.md section 7.1). |
 
 ### Answered (2026-12-03)
 
 | # | Question | Answer |
 |---|---|---|
+| Q-49 | A lesson done for class A, later given by class B: done again, or counts for both? | Counts for both; both classes' teachers see the work (Gil). (REQ-5.6, D-100) |
 | Q-47 | Suggested level changes: when? | One level at a time, for three reasons: the average of the last 4 lessons in the top or bottom 10% of the class; 2 lessons ahead of or behind the class average in a course; among the 10% with the most red flags in the last 4 weeks (down). Reasons that disagree give a red flag instead of a suggestion. Evolora writes the reasons and never changes a level by itself. (REQ-5.18, D-98) |
 
 ### Answered (2026-11-20)

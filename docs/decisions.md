@@ -1122,7 +1122,15 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 6. **Due dates (11):** the student sees the same due date as the teacher (the latest assignment with a due date, D-60). A redo doesn't change when the lesson was finished, so it never adds a lateness penalty.
 7. **Topic minimums (12):** drag-and-drop questions count for a topic's minimum, as REQ-4.21 says; the "ran out of questions" red flag works for drag-and-drop and fill-in-the-blanks questions too. The lesson check counts them as well.
 8. **Exam screen (13, 14):** error messages follow a change of language; the countdown is no longer read aloud every second by screen readers (the 5-minute notice still is).
-**Not fixed now:** (3) students not chosen for a lesson could read its text from the database: lessons are public on GitHub anyway, and they still can't open or answer it. (8) a student using the browser's developer tools could see a hidden grade, or work out their level: to fix before wider use. (2) work in two classes: a question for Gil (Q-49).
+**Not fixed now:** (3) students not chosen for a lesson could read its text from the database: lessons are public on GitHub anyway, and they still can't open or answer it. (8) a student using the browser's developer tools could see a hidden grade, or work out their level: to fix before wider use. (2) work in two classes: a question for Gil (Q-49), answered in D-100.
 **Also noticed:** exam files in `lessons/` are public on GitHub with their answers. Fine for the demo exam; real exams need a rule before they are written.
 **Affects:** REQ-4.21, 4.26, 5.9, 5.23, 5.36, 6.5, 9.1, D-60, D-65
+
+### D-100: A lesson done in one class counts in every class that gives it
+**Date:** 2026-12-03 · **Status:** Decided · **Decided by:** Gil (Q-49)
+**Context:** A student in two classes finished a lesson for class A; later class B gave the same lesson. The work counted as done for B, and B's teacher saw it on the dashboard, but the work belonged only to class A, so B's teacher couldn't grade it, send it back, release exam results or allow a retake (ChatGPT's code review, finding 2).
+**Options considered:** the work counts for both classes; or the student does the lesson again for class B.
+**Decision:** it counts for both (Gil). Whenever a teacher of class B opens the class dashboard, a lesson's results or the student's page, work on lessons class B gives the student is linked to class B too, so B's teachers can do everything with it that A's teachers can.
+**Reason:** a student shouldn't do the same lesson twice, and every teacher who gives it should be able to follow it.
+**Affects:** REQ-5.6, system-design 4.3, D-96
 
