@@ -83,6 +83,13 @@ try {
     check('after "Submit exam", answers can\'t be changed', await fails(() => call('examSave', { lessonId: EXAM, questionId: wrongNumber.id, value: '3' }), 'functions/failed-precondition'))
     check('before the results are released, the student can\'t see them', await fails(() => getDoc(doc(db, 'examResults', `test-student-1__${EXAM}`))))
   })
+  // D-99: exams have no help tips, and answers sent with "Submit exam" count even if not saved before.
+  await as('test-student-5', async ({ call }) => {
+    check('an exam has no help tips, so a tip can\'t start the exam (D-99)', await fails(() => call('openTip', { lessonId: EXAM, questionId: questions[0].id, tip: 0 }), 'functions/failed-precondition'))
+    await call('examSubmit', { lessonId: EXAM, answers: { [questions[0].id]: right(questions[0]) } })
+  })
+  const r5 = (await getDoc(doc(ldb, 'examResults', `test-student-5__${EXAM}`))).data()
+  check('an answer sent with "Submit exam", never saved before, is graded (D-99)', r5?.questions?.[questions[0].id]?.score === 1, JSON.stringify(r5?.questions?.[questions[0].id]))
   check('a level 1 and a level 3 student get the same exam questions (levels don\'t apply)', await as('test-student-5', async ({ call }) => (await call('lessonView', { lessonId: EXAM })).hidden.length === 0) && (await as('test-student-1', async ({ call }) => (await call('lessonView', { lessonId: EXAM })).hidden.length === 0)))
   check('an exam without a window stays locked until the teacher opens it', await as('test-student-4', ({ call }) => fails(() => call('examSave', { lessonId: EXAM, questionId: questions[0].id, value: right(questions[0]) }), 'functions/failed-precondition')))
   await as('test-teacher-1', ({ call }) => call('openEarly', { classId: CLASS, lessonId: EXAM, studentIds: ['test-student-4'] }))
@@ -109,7 +116,8 @@ try {
 
   console.log('Time window and retake (REQ-5.23)')
   await as('test-student-3', ({ call }) => call('examSave', { lessonId: EXAM, questionId: questions[0].id, value: right(questions[0]) }))
-  const wait = now + 42_000 - Date.now()
+  // The automatic submit waits a minute after the end, for answers sent as time ran out (D-99).
+  const wait = now + 40_000 + 62_000 - Date.now()
   if (wait > 0) await sleep(wait)
   check('after the window ends, the exam can\'t be answered', await as('test-student-5', ({ call }) => fails(() => call('examSave', { lessonId: EXAM, questionId: questions[0].id, value: right(questions[0]) }), 'functions/failed-precondition')))
   await as('test-teacher-1', async ({ call }) => {
@@ -121,6 +129,15 @@ try {
   check('after "Allow a retake", the student starts again with no answers', p1.submitted === false && !p1.examAnswers)
   const r1 = (await getDoc(doc(ldb, 'examResults', `test-student-1__${EXAM}`))).data()
   check('the earlier attempt is kept for the teacher', r1.previous?.length === 1)
+  // The retake, after the window ended, opened by the teacher (D-99).
+  await as('test-teacher-1', ({ call }) => call('openEarly', { classId: CLASS, lessonId: EXAM, studentIds: ['test-student-1'] }))
+  await as('test-student-1', ({ call }) => call('examVersion', { lessonId: EXAM }))
+  await as('test-teacher-1', ({ call }) => call('classOverview', { classId: CLASS }))
+  const p1b = (await getDoc(doc(ldb, 'progress', `test-student-1__${EXAM}`))).data()
+  check('a retake opened after the window ended is not submitted by that window (D-99)', p1b.submitted === false, JSON.stringify({ submitted: p1b.submitted }))
+  await as('test-student-1', ({ call }) => call('examSubmit', { lessonId: EXAM, answers: { [questions[0].id]: right(questions[0]) } }))
+  const r1b = (await getDoc(doc(ldb, 'examResults', `test-student-1__${EXAM}`))).data()
+  check('after the retake is submitted, the earlier attempt is still kept (D-65, D-99)', r1b.previous?.length === 1 && r1b.finished === true)
 } catch (e) {
   check('the test ran to the end', false, e.message)
 } finally {

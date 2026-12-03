@@ -304,14 +304,15 @@ function checkLesson(target) {
         if (ca.tags.some((t) => t.startsWith('NEW'))) newTags++
       }
       b.topic.autoQuestions++
-      if ((level === 1 || isExam) && !multiPart) { if (isExtra) b.topic.extra++; else b.topic.level1++ }
+      // Every question checked automatically counts for the minimum, drag-and-drop and fill in the blanks too (REQ-4.21, D-99).
+      if (level === 1 || isExam) { if (isExtra) b.topic.extra++; else b.topic.level1++ }
     }
   }
 
   // Topics: enough questions for the minimum (REQ-4.21)
   if (!isExam && minimum >= 1) {
     for (const t of topics) {
-      if (t.level1 + t.extra < minimum) err(t.n, `Topic "${t.name}" has ${t.level1 + t.extra} level 1 multiple choice or number questions; the minimum is ${minimum} (REQ-4.21).`)
+      if (t.level1 + t.extra < minimum) err(t.n, `Topic "${t.name}" has ${t.level1 + t.extra} level 1 questions checked automatically (multiple choice, number, drag-and-drop or fill in the blanks); the minimum is ${minimum} (REQ-4.21).`)
       else if (t.extra === 0 && t.level1 <= minimum && minimum > 1) warn(t.n, `Topic "${t.name}" has no extra practice questions ([EXTRA]); a student who makes a mistake may run out of questions.`)
     }
   }

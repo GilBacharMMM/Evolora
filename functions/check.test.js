@@ -328,6 +328,12 @@ test('removed questions are not needed to finish the lesson', async () => {
   assert.equal(lessonFinished(version, { a: done }, { 1: { correct: 1 } }, 1, 3, readRemovals({ questions: ['b'] })), true)
 })
 
+test('drag-and-drop and fill-in-the-blanks questions count for the minimum (REQ-4.21, D-99)', async () => {
+  const { topicMinimum } = await import('./check.js')
+  const topic = { number: 1, blocks: [{ type: 'question', id: 'a', kind: 'choice' }, { type: 'question', id: 'd', kind: 'drag' }, { type: 'question', id: 'b', kind: 'blanks' }] }
+  assert.equal(topicMinimum(topic, 3), 3)
+})
+
 test("a topic's minimum drops to the questions left after removals", async () => {
   const { topicMinimum, readRemovals, lessonFinished } = await import('./check.js')
   const topic = {

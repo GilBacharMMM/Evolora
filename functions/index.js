@@ -17,7 +17,7 @@ import { defineSecret } from 'firebase-functions/params'
 import nodemailer from 'nodemailer'
 import { getStorage } from 'firebase-admin/storage'
 import { randomUUID } from 'node:crypto'
-import { answerCheckAgain, answerMain, checkAgainLeft, commonRemovals, isFinished, judge, lessonFinished, lessonGrade, NO_REMOVALS, readRemovals, receives, sendBackForCorrections, teacherScore, topicMinimum, examBlanks, validBlanks } from './check.js'
+import { AUTO_KINDS, answerCheckAgain, answerMain, checkAgainLeft, commonRemovals, isFinished, judge, lessonFinished, lessonGrade, NO_REMOVALS, readRemovals, receives, sendBackForCorrections, teacherScore, topicMinimum, examBlanks, validBlanks } from './check.js'
 import { averageGrade, coursePosition, dueFor, lateGrade, lessonCell, levelSuggestions, median, SUGGEST_FLAGS_WINDOW_MS, notMastered, sentBackLimit, sentBackTotals, studentStatus, toCsv, waitingAnswers } from './dashboard.js'
 import { applyTimeReport, awayALot, awayLimit, timeSummary, validReport } from './time.js'
 import { CLASS_COLORS, WAIT_MS, afterWrong, makeCode, normalizeCode, validateCode, waitLeft } from './classcode.js'
@@ -122,13 +122,16 @@ function findQuestion(version, questionId) {
 // The last question that is checked automatically in a topic, used to tell whether a student
 // ran out of extra practice questions without reaching the minimum (REQ-4.21).
 function lastAutoQuestionId(topic, maxLevel = 3, removals = NO_REMOVALS) {
-  const auto = topic.blocks.filter((b) => b.type === 'question' && (b.kind === 'choice' || b.kind === 'number') && receives(b, maxLevel) && !removals.questions.has(b.id))
+  const auto = topic.blocks.filter((b) => b.type === 'question' && AUTO_KINDS.includes(b.kind) && receives(b, maxLevel) && !removals.questions.has(b.id))
   return auto.length ? auto[auto.length - 1].id : null
 }
 
 export const answer = onCallAgreed({ enforceAppCheck: false }, async (request) => {
   const { lessonId, questionId, value, checkAgain } = request.data || {}
   if (typeof lessonId !== 'string' || typeof questionId !== 'string') throw new HttpsError('invalid-argument', 'Missing lesson or question.')
+  // The website gives every check its own id and sends the same id again when it retries after a
+  // lost reply, so a retry gets the first reply back instead of using another attempt (D-99).
+  const requestId = typeof request.data?.requestId === 'string' && request.data.requestId.length <= 64 ? request.data.requestId : null
   const lessonRef = db.doc(`lessons/${lessonId}`)
   const lessonSnap = await lessonRef.get()
   if (!lessonSnap.exists) throw new HttpsError('not-found', 'No such lesson.')
@@ -166,6 +169,9 @@ export const answer = onCallAgreed({ enforceAppCheck: false }, async (request) =
     const secret = sSnap.data().questions[questionId] || {}
     const questions = progress?.questions || {}
     const before = questions[questionId]
+    if (requestId && before?.lastRequest?.id === requestId) {
+      return { reply: before.lastRequest.reply, state: before, topicCorrect: progress?.topics?.[topic.number]?.correct ?? 0 }
+    }
 
     // Only check-again questions the teacher didn't remove are given (REQ-5.36); one already given stays answerable.
     const outcome = checkAgain
@@ -183,6 +189,7 @@ export const answer = onCallAgreed({ enforceAppCheck: false }, async (request) =
     if (q.kind === 'audio' && audioUrl) newState.audioUrl = audioUrl
     // The time of every attempt, so time on the lesson can be worked out later (REQ-5.33, D-75).
     newState.answeredAt = [...(before?.answeredAt || []), Date.now()]
+    if (requestId) newState.lastRequest = { id: requestId, reply: outcome.reply }
     const minimum = baseMinimum
     const thisTopicMinimum = topicMinimum(topic, minimum, removals)
     if (thisTopicMinimum && isFinished(newState) && lastAutoQuestionId(topic, maxLevel, removals) === questionId && t.correct < thisTopicMinimum && !t.flagged) {
@@ -209,9 +216,10 @@ export const answer = onCallAgreed({ enforceAppCheck: false }, async (request) =
     const redoing = progress?.redo?.active === true
     if ((!progress?.finished || redoing) && lessonFinished(vSnap.data(), nextQuestions, nextTopics, minimum, maxLevel, removals)) {
       update.finished = true
-      update.finishedAt = FieldValue.serverTimestamp()
-      // A redo is finished (REQ-6.5).
-      if (redoing) update.redo = { ...progress.redo, active: false }
+      // A redo is finished (REQ-6.5). The lesson keeps its first finishing time, which the due date
+      // and lateness go by; the redo's own time is kept with the redo (D-99).
+      if (redoing) update.redo = { ...progress.redo, active: false, finishedAt: Date.now() }
+      if (!(redoing && progress?.finishedAt)) update.finishedAt = FieldValue.serverTimestamp()
       // Questions sent back for corrections are all answered again (REQ-5.14).
       if (progress?.sentBack && progress.sentBack.mode === 'corrections' && !progress.sentBack.done) update.sentBack = { ...progress.sentBack, done: true, doneAt: Date.now() }
     }
@@ -245,6 +253,8 @@ export const openTip = onCallAgreed(async (request) => {
   if (typeof lessonId !== 'string' || typeof questionId !== 'string' || !Number.isInteger(tip)) throw new HttpsError('invalid-argument', 'Missing details.')
   const lessonSnap = await db.doc(`lessons/${lessonId}`).get()
   if (!lessonSnap.exists) throw new HttpsError('not-found', 'No such lesson.')
+  // Exams have no help tips, and only the exam services may start an exam's work (D-99).
+  if (lessonSnap.data().type === 'exam') throw new HttpsError('failed-precondition', 'exam')
   await access(request.auth, lessonSnap.data(), lessonId)
   const ref = db.doc(`progress/${progressId(request.auth.uid, lessonId)}`)
   await ref.set(
@@ -1280,7 +1290,8 @@ export const startRedo = onCallAgreed(async (request) => {
 
 // Is the exam open for this student now? From the assignments that give it to them: opened early
 // by the teacher (REQ-5.20), or inside its time window (REQ-5.23). Returns { open, end }.
-async function examWindow(uid, classIds, lessonId, now = Date.now()) {
+// With `openings: false`, only the time windows count.
+async function examWindow(uid, classIds, lessonId, now = Date.now(), { openings: withOpenings = true } = {}) {
   let open = false
   let end = null
   for (const c of classIds) {
@@ -1289,7 +1300,7 @@ async function examWindow(uid, classIds, lessonId, now = Date.now()) {
       db.collection(`classes/${c}/openings`).where('lessonId', '==', lessonId).get(),
     ])
     const mine = (d) => d.data().everyone || (d.data().studentIds || []).includes(uid)
-    if (openings.docs.some(mine)) open = true
+    if (withOpenings && openings.docs.some(mine)) open = true
     for (const a of given.docs.filter(mine)) {
       const { examStart, examEnd } = a.data()
       if (examStart && examEnd && now >= examStart && now < examEnd) {
@@ -1314,8 +1325,14 @@ export const examVersion = onCallAgreed(async (request) => {
   const p = (await db.doc(`progress/${progressId(request.auth.uid, lessonId)}`).get()).data()
   const teacher = !classIds.length
   if (!teacher && !p?.submitted && !(await examWindow(request.auth.uid, classIds, lessonId)).open) throw new HttpsError('failed-precondition', 'closed')
-  const v = await lessonRef.collection('versions').doc(String(p?.version || lesson.currentVersion)).get()
+  const version = p?.version || lesson.currentVersion
+  const v = await lessonRef.collection('versions').doc(String(version)).get()
   if (!v.exists) throw new HttpsError('not-found', 'No such version.')
+  // Opening the exam starts it (D-99): its version is kept, and the teacher can no longer remove
+  // questions (REQ-5.36), since the student has already seen them.
+  if (!teacher && !p?.startedAt) {
+    await db.doc(`progress/${progressId(request.auth.uid, lessonId)}`).set({ uid: request.auth.uid, lessonId, version, classIds, exam: true, startedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() }, { merge: true })
+  }
   return { version: v.data() }
 })
 
@@ -1334,71 +1351,81 @@ export const examSave = onCallAgreed(async (request) => {
   if (!lesson || lesson.type !== 'exam') throw new HttpsError('not-found', 'No such exam.')
   const classIds = await access(request.auth, lesson, lessonId)
   const uid = request.auth.uid
-  const ref = db.doc(`progress/${progressId(uid, lessonId)}`)
-  const p = (await ref.get()).data()
-  if (p?.submitted) throw new HttpsError('failed-precondition', 'submitted')
   if (!(await examWindow(uid, classIds, lessonId)).open) throw new HttpsError('failed-precondition', 'closed')
-  const version = p?.version || lesson.currentVersion
-  const v = (await lessonRef.collection('versions').doc(String(version)).get()).data()
-  const found = findQuestion(v, questionId)
-  const clean = found && examValue(found.q, value)
-  if (clean === null || !found) throw new HttpsError('invalid-argument', 'invalid-answer')
-  if ((await removalsFor(classIds, lessonId)).questions.has(questionId)) throw new HttpsError('failed-precondition', 'removed')
-  await ref.set(
-    { uid, lessonId, version, classIds, exam: true, examAnswers: { [questionId]: clean }, updatedAt: FieldValue.serverTimestamp(), ...(p ? {} : { startedAt: FieldValue.serverTimestamp() }) },
-    { merge: true },
-  )
+  const removed = (await removalsFor(classIds, lessonId)).questions
+  const ref = db.doc(`progress/${progressId(uid, lessonId)}`)
+  // In a transaction with submitting, so an answer is never saved after the exam was graded (D-99).
+  await db.runTransaction(async (tx) => {
+    const p = (await tx.get(ref)).data()
+    if (p?.submitted) throw new HttpsError('failed-precondition', 'submitted')
+    const version = p?.version || lesson.currentVersion
+    const v = (await tx.get(lessonRef.collection('versions').doc(String(version)))).data()
+    const found = findQuestion(v, questionId)
+    const clean = found && examValue(found.q, value)
+    if (clean === null || !found) throw new HttpsError('invalid-argument', 'invalid-answer')
+    if (removed.has(questionId)) throw new HttpsError('failed-precondition', 'removed')
+    tx.set(ref, { uid, lessonId, version, classIds, exam: true, examAnswers: { [questionId]: clean }, updatedAt: FieldValue.serverTimestamp(), ...(p?.startedAt ? {} : { startedAt: FieldValue.serverTimestamp() }) }, { merge: true })
+  })
   return { ok: true }
 })
 
 // Grades a submitted exam into examResults and raises red flags for wrong level 1 answers (REQ-1.3).
-async function submitExam(uid, lessonId, lesson, classIds, studentName) {
+// `finalAnswers` (optional): the answers on the student's screen, saved in the same step (D-99).
+// Earlier attempts (a retake, REQ-4.26, D-65) are kept in `previous`.
+async function submitExam(uid, lessonId, lesson, classIds, studentName, finalAnswers = null) {
   const ref = db.doc(`progress/${progressId(uid, lessonId)}`)
   const resultRef = db.doc(`examResults/${progressId(uid, lessonId)}`)
-  const p = (await ref.get()).data() || {}
-  if (p.submitted) return false
-  const version = p.version || lesson.currentVersion
-  const vRef = db.doc(`lessons/${lessonId}/versions/${version}`)
-  const [vs, ss] = await Promise.all([vRef.get(), vRef.collection('secret').doc('answers').get()])
-  const secret = ss.data().questions || {}
-  const answers = p.examAnswers || {}
-  const questions = {}
-  const flags = []
   const removals = await removalsFor(classIds, lessonId)
-  for (const topic of vs.data().topics) {
-    for (const b of topic.blocks) {
-      // Questions removed for the class before the exam started are not part of it (REQ-5.36).
-      if (b.type !== 'question' || b.kind === 'audio' || removals.questions.has(b.id)) continue
-      const given = answers[b.id]
-      if (b.kind === 'open') {
-        questions[b.id] = given && given.trim() ? { attempts: [given.trim()], result: 'pending', score: null } : { attempts: [], result: 'wrong', score: 0 }
-        continue
-      }
-      if (b.kind === 'blanks') {
-        // Credit for each right blank (D-78).
-        const r = examBlanks(b, secret[b.id] || {}, given)
-        questions[b.id] = { attempts: given === undefined ? [] : [given], result: r.score === 1 ? 'correct1' : r.score > 0 ? 'partial' : 'wrong', score: r.score, marks: r.marks, solution: secret[b.id]?.solution || null, correct: r.correct }
-        if (r.score < 1 && (b.level ?? 1) === 1) flags.push({ questionId: b.id, topicNumber: topic.number, topicName: topic.name || null })
-        continue
-      }
-      const ok = given === undefined ? false : judge(b.kind, secret[b.id] || {}, given)
-      const right = ok === true
-      questions[b.id] = { attempts: given === undefined ? [] : [given], result: right ? 'correct1' : 'wrong', score: right ? 1 : 0, solution: secret[b.id]?.solution || null, correct: b.kind === 'number' ? { number: secret[b.id]?.answer } : { choices: secret[b.id]?.correct || [] } }
-      if (!right && (b.level ?? 1) === 1) flags.push({ questionId: b.id, topicNumber: topic.number, topicName: topic.name || null })
+  return db.runTransaction(async (tx) => {
+    const [pSnap, rSnap] = await Promise.all([tx.get(ref), tx.get(resultRef)])
+    const p = pSnap.data() || {}
+    if (p.submitted) return false
+    const version = p.version || lesson.currentVersion
+    const vRef = db.doc(`lessons/${lessonId}/versions/${version}`)
+    const [vs, ss] = await Promise.all([tx.get(vRef), tx.get(vRef.collection('secret').doc('answers'))])
+    const secret = ss.data().questions || {}
+    const answers = { ...(p.examAnswers || {}) }
+    for (const [id, value] of Object.entries(finalAnswers || {})) {
+      const found = findQuestion(vs.data(), id)
+      const clean = found && !removals.questions.has(id) ? examValue(found.q, value) : null
+      if (clean !== null && clean !== undefined) answers[id] = clean
     }
-  }
-  // Open answers' solutions are shown with the results too.
-  for (const [id, st] of Object.entries(questions)) if (st.result === 'pending' || !st.solution) st.solution = secret[id]?.solution || null
-  const batch = db.batch()
-  batch.set(resultRef, { uid, lessonId, version, classIds, questions, grade: lessonGrade(questions), finished: true, finishedAt: FieldValue.serverTimestamp(), released: false, updatedAt: FieldValue.serverTimestamp() })
-  batch.set(ref, { uid, lessonId, version, classIds, exam: true, submitted: true, finished: true, finishedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() }, { merge: true })
-  for (const f of flags) {
-    for (const classId of classIds) {
-      batch.set(db.collection('flags').doc(), { classId, uid, studentName, lessonId, lessonTitle: lesson.title, kind: 'examWrong', ...f, open: true, createdAt: FieldValue.serverTimestamp() })
+    const questions = {}
+    const flags = []
+    for (const topic of vs.data().topics) {
+      for (const b of topic.blocks) {
+        // Questions removed for the class before the exam started are not part of it (REQ-5.36).
+        if (b.type !== 'question' || b.kind === 'audio' || removals.questions.has(b.id)) continue
+        const given = answers[b.id]
+        if (b.kind === 'open') {
+          questions[b.id] = given && given.trim() ? { attempts: [given.trim()], result: 'pending', score: null } : { attempts: [], result: 'wrong', score: 0 }
+          continue
+        }
+        if (b.kind === 'blanks') {
+          // Credit for each right blank (D-78).
+          const r = examBlanks(b, secret[b.id] || {}, given)
+          questions[b.id] = { attempts: given === undefined ? [] : [given], result: r.score === 1 ? 'correct1' : r.score > 0 ? 'partial' : 'wrong', score: r.score, marks: r.marks, solution: secret[b.id]?.solution || null, correct: r.correct }
+          if (r.score < 1 && (b.level ?? 1) === 1) flags.push({ questionId: b.id, topicNumber: topic.number, topicName: topic.name || null })
+          continue
+        }
+        const ok = given === undefined ? false : judge(b.kind, secret[b.id] || {}, given)
+        const right = ok === true
+        questions[b.id] = { attempts: given === undefined ? [] : [given], result: right ? 'correct1' : 'wrong', score: right ? 1 : 0, solution: secret[b.id]?.solution || null, correct: b.kind === 'number' ? { number: secret[b.id]?.answer } : { choices: secret[b.id]?.correct || [] } }
+        if (!right && (b.level ?? 1) === 1) flags.push({ questionId: b.id, topicNumber: topic.number, topicName: topic.name || null })
+      }
     }
-  }
-  await batch.commit()
-  return true
+    // Open answers' solutions are shown with the results too.
+    for (const [id, st] of Object.entries(questions)) if (st.result === 'pending' || !st.solution) st.solution = secret[id]?.solution || null
+    const previous = rSnap.exists ? rSnap.data().previous || [] : []
+    tx.set(resultRef, { uid, lessonId, version, classIds, questions, grade: lessonGrade(questions), finished: true, finishedAt: FieldValue.serverTimestamp(), released: false, updatedAt: FieldValue.serverTimestamp(), ...(previous.length ? { previous } : {}) })
+    tx.set(ref, { uid, lessonId, version, classIds, exam: true, examAnswers: answers, submitted: true, finished: true, finishedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() }, { merge: true })
+    for (const f of flags) {
+      for (const classId of classIds) {
+        tx.set(db.collection('flags').doc(), { classId, uid, studentName, lessonId, lessonTitle: lesson.title, kind: 'examWrong', ...f, open: true, createdAt: FieldValue.serverTimestamp() })
+      }
+    }
+    return true
+  })
 }
 
 export const examSubmit = onCallAgreed(async (request) => {
@@ -1407,24 +1434,42 @@ export const examSubmit = onCallAgreed(async (request) => {
   const lesson = (await db.doc(`lessons/${lessonId}`).get()).data()
   if (!lesson || lesson.type !== 'exam') throw new HttpsError('not-found', 'No such exam.')
   const classIds = await access(request.auth, lesson, lessonId)
-  const p = (await db.doc(`progress/${progressId(request.auth.uid, lessonId)}`).get()).data()
-  if (!p && !(await examWindow(request.auth.uid, classIds, lessonId)).open) throw new HttpsError('failed-precondition', 'closed')
-  await submitExam(request.auth.uid, lessonId, lesson, classIds, await personName(request.auth))
+  const uid = request.auth.uid
+  const p = (await db.doc(`progress/${progressId(uid, lessonId)}`).get()).data()
+  // Only an exam the student started while it was open (D-99): opening or saving it marks the work
+  // as an exam (`exam: true`), and both need the exam to be open.
+  if (!p?.exam && !(await examWindow(uid, classIds, lessonId)).open) throw new HttpsError('failed-precondition', 'closed')
+  // The answers on the screen are taken while the exam is open, and up to a minute after its end,
+  // so a submit that leaves the computer as time runs out still counts them (D-99).
+  const raw = request.data?.answers
+  const late = await examWindow(uid, classIds, lessonId, Date.now() - EXAM_GRACE_MS)
+  const finalAnswers = raw && typeof raw === 'object' && !Array.isArray(raw) && Object.keys(raw).length <= 300 && (late.open || (await examWindow(uid, classIds, lessonId)).open) ? raw : null
+  await submitExam(uid, lessonId, lesson, classIds, await personName(request.auth), finalAnswers)
   return { submitted: true }
 })
 
-// When an exam's time window has ended, answers not yet submitted are submitted (REQ-5.23).
+const EXAM_GRACE_MS = 60 * 1000
+
+// When an exam's time window has ended, answers not yet submitted are submitted (REQ-5.23), unless
+// the exam is still open for the student: in another class, opened again by the teacher, or a
+// retake (D-99). The minute for answers sent as time runs out is waited for first.
 async function submitExpired(classId, work, students) {
   const now = Date.now()
   for (const a of work.assignments) {
-    if (!a.examEnd || now < a.examEnd) continue
+    if (!a.examEnd || now < a.examEnd + EXAM_GRACE_MS) continue
     for (const l of a.lessonIds || []) {
       if (work.lessons[l]?.type !== 'exam') continue
       const lesson = (await db.doc(`lessons/${l}`).get()).data()
       for (const s of students) {
         if (s.removed || !(a.everyone || (a.studentIds || []).includes(s.id))) continue
         const p = (await db.doc(`progress/${progressId(s.id, l)}`).get()).data()
-        if (p && !p.submitted) await submitExam(s.id, l, lesson, p.classIds || [classId], s.name)
+        if (!p || p.submitted) continue
+        // Not an attempt started after this window ended (a retake), and not while another class's
+        // window for the same exam is still open.
+        const started = toMillis(p.startedAt)
+        if (started && started >= a.examEnd) continue
+        if ((await examWindow(s.id, p.classIds || [classId], l, now, { openings: false })).open) continue
+        await submitExam(s.id, l, lesson, p.classIds || [classId], s.name)
       }
     }
   }
@@ -1457,7 +1502,8 @@ export const allowRetake = onCallAgreed(async (request) => {
   const { previous = [], ...last } = r.data()
   const batch = db.batch()
   batch.set(resultRef, { uid: studentId, lessonId, classIds: last.classIds, previous: [...previous, last], finished: false, released: false, questions: {}, grade: lessonGrade({}) })
-  batch.update(db.doc(`progress/${progressId(studentId, lessonId)}`), { submitted: false, finished: false, examAnswers: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() })
+  // The retake starts again when the student opens it (D-99).
+  batch.update(db.doc(`progress/${progressId(studentId, lessonId)}`), { submitted: false, finished: false, examAnswers: FieldValue.delete(), startedAt: FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() })
   await batch.commit()
   return { ok: true }
 })

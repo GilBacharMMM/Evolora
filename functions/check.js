@@ -308,8 +308,10 @@ export function checkAgainLeft(bank, removals, questionId) {
 }
 
 // Level 1 questions checked automatically, counted for a topic's minimum (REQ-4.21), as in the
-// lesson check: multiple choice, number and fill in the blanks, extra practice questions included.
-const countsForMinimum = (b) => b.type === 'question' && (b.level ?? 1) === 1 && ['choice', 'number', 'blanks'].includes(b.kind)
+// lesson check: multiple choice, number, drag-and-drop and fill in the blanks, extra practice
+// questions included (D-99).
+export const AUTO_KINDS = ['choice', 'number', 'drag', 'blanks']
+const countsForMinimum = (b) => b.type === 'question' && (b.level ?? 1) === 1 && AUTO_KINDS.includes(b.kind)
 
 // A topic's minimum for a class (REQ-5.36, D-92): when the teacher removed questions and fewer
 // level 1 questions are left than the minimum, the minimum drops to the number left.

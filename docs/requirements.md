@@ -614,6 +614,7 @@ When assigning, the teacher sets:
 - [ ] With "reduce by 10% after the due date", a lesson finished late gets 10% off its grade.
 - [ ] With "lock after the due date", a student cannot open an unfinished lesson after the due date.
 - [ ] A teacher can extend the due date for the whole class or for one student, and the lesson opens again for them.
+- [ ] A lesson given twice with different due dates shows the same due date to the student and on the teacher's dashboard: the one from the latest assignment with a due date (D-60, D-99).
 
 **REQ-5.10: Class dashboard** (Priority 1: must have)
 For each class, the teacher sees one table with a row per student (Gil, Q-33). The columns:
@@ -786,7 +787,7 @@ When grades are hidden, the student still sees whether each answer is right, the
 - [ ] The teacher sees the grades of the same lesson on the grade dashboard.
 
 **REQ-5.23: Exam time window and lock** (Priority 3: later)
-When assigning an exam, the teacher can set a **time window** (a date, a start time and an end time). The exam opens at the start and closes at the end. A student who hasn't pressed "Submit exam" by the end has their answers submitted automatically (Gil, Q-31).
+When assigning an exam, the teacher can set a **time window** (a date, a start time and an end time). The exam opens at the start and closes at the end. A student who hasn't pressed "Submit exam" by the end has their answers submitted automatically (Gil, Q-31). Everything on the student's screen when time runs out counts, even an answer typed in the last second: the answers go with the submit, and are accepted up to a minute after the end (D-99). A retake the teacher allowed after the window ended is not submitted by that window, and a student who has the same exam open in another class keeps working until that window ends.
 
 The teacher can turn on an **exam timer** (on by default when there is a time window). The timer shows the student how much time is left until the window ends, and a notice appears 5 minutes before the end, saying the exam will be submitted automatically.
 
@@ -800,6 +801,8 @@ Locking works in two layers (Gil, Q-31):
 
 *Acceptance criteria:*
 - [ ] An exam with a window of 10:00 to 10:45 can't be opened at 9:55, opens at 10:00 and closes at 10:45.
+- [ ] An answer typed a second before the end of the window is in the submitted exam.
+- [ ] If an answer couldn't be saved (for example the internet dropped), "Submit exam" still sends it; if the submit itself fails, the student sees a message and can press it again.
 - [ ] With "lock in this class", during the window a student can open the exam but not the class's other lessons; other classes still work.
 - [ ] With "lock in all of Evolora", during the window the student can open only the exam.
 - [ ] After the window ends, everything opens again.
@@ -954,7 +957,7 @@ A teacher can remove questions of a lesson for one class, without changing the l
 - In the teacher's view, a removed question stays visible to the teacher, greyed out, with its checkbox ticked.
 - **Replacement questions** (check-again questions, REQ-4.17): removing a question always removes its replacement questions too. Under each question, a closed line **"שאלות חלופיות (2)"** opens to show its replacement questions, each with its own checkbox, so the teacher can also remove some of them and keep the question. A student who fails the question gets one of the remaining replacement questions at random. If the teacher removes the last one, they are warned first: "No replacement questions are left. A student who fails this question twice will see the solution and move on." The teacher can then remove it or cancel.
 - **A topic with no questions left:** allowed, with a warning first: "No questions are left in this topic. Students will only read its material." The teacher can then remove it or cancel.
-- **Exams** (REQ-4.26): questions can be removed only until the first student of the class starts the exam. After that, the checkboxes are locked, so every student gets the same exam.
+- **Exams** (REQ-4.26): questions can be removed only until the first student of the class starts the exam. A student starts the exam when they open it (D-99). After that, the checkboxes are locked, so every student gets the same exam.
 
 *Acceptance criteria:*
 - [ ] As Test Teacher 1, open a lesson from Test Class 7A's "קורסים בכיתה" tab: every question has a "הסרה מהכיתה" checkbox. Open the same lesson from the lesson library: no checkboxes.
@@ -1059,6 +1062,7 @@ A student can redo a finished lesson. If the teacher allowed it when assigning (
 - [ ] With "redo counts" on, redoing a lesson with a better result raises the grade.
 - [ ] With "redo counts" on, redoing a lesson with a worse result lowers the grade.
 - [ ] With it off, the grade stays the same after a redo.
+- [ ] A lesson finished on time, then redone after the due date, gets no lateness penalty: the due date goes by when the lesson was first finished (D-99).
 
 **REQ-6.6: Recording audio answers** (Priority 3: later)
 A student can record, listen back to, re-record and submit an audio answer on a Chromebook.
@@ -1487,6 +1491,7 @@ The test site can be filled with a standard set of test data with one command, b
 
 | # | Question | Notes |
 |---|---|---|
+| Q-49 | A student in two classes finished a lesson for class A; later class B gives the same lesson. Today it counts as done in class B too, and B's teacher sees the work done for A on the dashboard but can't open it in full. Should it count for both classes (and both teachers see it), or should the student do it again for B? | Claude suggests: it counts for both, and both teachers can see it. From ChatGPT's code review, finding 2 (D-99). |
 | Q-48 | Parents' letter (REQ-10.8): a notice, or a consent form? | Gil is asking the school (2026-11-26): did parents sign the Ministry's general consent for digital tools in the parents' portal, and how does the school treat a tool the Ministry hasn't approved? Voice recordings may need parents' consent (research, docs/moe-approval-steps.he.md section 7.1). |
 
 ### Answered (2026-12-03)
