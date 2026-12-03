@@ -109,6 +109,8 @@ function checkLesson(target) {
       if (parts.length !== 2 || !parts[0].trim() || !parts[1].trim()) err(n, `Word explanation "[[${m[1].slice(0, 40)}]]" must be written [[word|explanation]]: the word, one "|", then the explanation.`)
       else if (parts[1].length > 300) warn(n, `The explanation of "${parts[0].trim()}" is long (${parts[1].length} characters); keep it to a sentence or two.`)
     }
+    // Arrows (D-97): in a Hebrew or Arabic sentence they point right to left (←); → is for math.
+    if (/[֐-׿؀-ۿ][^0-9A-Za-z→←]*→[^0-9A-Za-z→←]*[֐-׿؀-ۿ]/.test(text)) warn(n, 'An arrow → between Hebrew or Arabic words points the wrong way. In a Hebrew or Arabic sentence use ← (for example "מעריך זוגי ← תוצאה חיובית"); → is only for math (D-97).')
     if (/^# /.test(text)) {
       const t = text.match(/^# \[TOPIC\s*(\d+)\s*:\s*(.+)\]\s*$/)
       if (t) { startTopic(t[2].trim(), n); inNotes = false } else inNotes = true
