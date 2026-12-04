@@ -1152,3 +1152,22 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 2. **Retakes allowed before D-101, not yet opened:** they had no retake time, so an ended window could still submit them empty. Now they are recognized by their result record (an earlier attempt kept and no new one), and are not submitted.
 **Affects:** REQ-5.23, D-101
 
+### D-103: How the class-code guessing alerts work
+**Date:** 2026-12-04 · **Status:** Decided · **Decided by:** Gil, on Claude's questions
+**Context:** REQ-10.7 alerts the system admin about attempts to guess class codes. Now that email works (D-94), it can be built, but three points were open.
+**Options considered:**
+1. Who counts: someone who has to wait after 10 wrong codes in a row; or someone with more than 10 wrong codes in one day, in total.
+2. When the email goes: one summary each morning; or right away, at most once a day.
+3. Where: email only; or also a list on an admin page, next to the comments inbox.
+
+**Decision:** someone who has to wait after 10 wrong codes in a row; one summary email each morning at about 07:00 (Israel time), only when there is something to report; email only for now. Weeks run Sunday to Saturday (Israel time), and the weekly comparison uses all earlier weeks since the alerts were switched on, once there are 4. Once emailed, the record of who tried is deleted; the weekly counts are numbers only.
+**Reason:** the 10-wrong-codes wait already exists (D-34), so it's a clear, simple signal; a morning summary keeps "at most once a day" without several emails; an admin page can wait for the stage 2 admin screens.
+**Affects:** REQ-10.7, REQ-5.2, D-34, D-47, D-94; system-design 7.4
+
+### D-104: The teachers' daily email
+**Date:** 2026-12-04 · **Status:** Decided · **Decided by:** Gil, on Claude's suggestions
+**Context:** REQ-5.31 said only "one email a day with what is new, and each teacher can turn it off". Before building it: is it on at first, when does it come, what does it list, and how is it turned off?
+**Decision:** on from the start; 16:00 on Sunday to Thursday by default; a teacher Settings page (from the teacher home page) with on/off, 7 day checkboxes and the hour, never more than one email a day; a "Stop these emails" link in every email; per class: new red flags, answers waiting to be graded (count and oldest date), unread messages, exams handed in, and once a week, on the teacher's last email day of the week, lessons finished that week; no email on a quiet day; in the teacher's language; each co-teacher has their own. Considered and left out of the daily list: lessons finished every day (once a week is enough).
+**Reason:** a summary when teachers have time to act on it, that teachers can fit to their own week, without becoming noise.
+**Affects:** REQ-5.31, REQ-5.5, REQ-10.8; system-design 7.4
+

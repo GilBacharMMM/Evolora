@@ -1,6 +1,6 @@
 // Small helpers shared by the end-to-end tests.
 
-import { deleteField, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore'
+import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore'
 import { getStorage, ref, uploadBytes } from 'firebase/storage'
 
 // Answers an audio question (REQ-6.6) with a tiny stand-in recording, the way the website does:
@@ -19,6 +19,15 @@ export async function soloTeacher(ldb, classId) {
   const keep = before.teacherIds.indexOf('test-teacher-1')
   await updateDoc(ref_, { teacherIds: ['test-teacher-1'], teacherNames: [before.teacherNames[keep] || 'Test Teacher 1'] })
   return () => updateDoc(ref_, { teacherIds: before.teacherIds, teacherNames: before.teacherNames })
+}
+
+// Tests that make a test student wait after 10 wrong codes also leave a guessing alert (REQ-10.7).
+// They remove it afterwards, so the system admin isn't emailed about a test the next morning.
+// Only alerts made since `since` (the test's start, in ms) are removed.
+export async function forgetCodeAlerts(ldb, uids, since) {
+  for (const uid of uids) {
+    for (const d of (await getDocs(query(collection(ldb, 'codeAlerts'), where('uid', '==', uid)))).docs) if ((d.data().at || 0) >= since) await deleteDoc(d.ref)
+  }
 }
 
 // Test Student 7 hasn't agreed to the terms of use (D-75), and the checking service refuses work

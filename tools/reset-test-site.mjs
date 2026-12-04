@@ -83,6 +83,7 @@ async function main() {
   await deleteAll(db, 'memberships')
   await deleteAll(db, 'classCodes')
   await deleteAll(db, 'joinAttempts')
+  await deleteAll(db, 'codeAlerts')
   await deleteAll(db, 'progress')
   await deleteAll(db, 'flags')
   for (const s of (await getDocs(collection(db, 'staff'))).docs) if (s.id.endsWith('@evolora.test')) await deleteDoc(s.ref)

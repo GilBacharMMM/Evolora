@@ -21,6 +21,7 @@ import { AUTO_KINDS, answerCheckAgain, answerMain, checkAgainLeft, commonRemoval
 import { averageGrade, coursePosition, dueFor, lateGrade, lessonCell, levelSuggestions, median, SUGGEST_FLAGS_WINDOW_MS, notMastered, sentBackLimit, sentBackTotals, studentStatus, toCsv, waitingAnswers } from './dashboard.js'
 import { applyTimeReport, awayALot, awayLimit, timeSummary, validReport } from './time.js'
 import { CLASS_COLORS, WAIT_MS, afterWrong, makeCode, normalizeCode, validateCode, waitLeft } from './classcode.js'
+import { addDays, alertEmail, groupAlerts, weekKey, weekRange, weeklyCheck } from './codealerts.js'
 
 // "public" lets the website reach the service; every call still checks who is signed in.
 setGlobalOptions({ region: 'me-west1', maxInstances: 10, invoker: 'public' })
@@ -372,6 +373,16 @@ export const joinClass = onCallAgreed(async (request) => {
   const wrong = async (result) => {
     const after = afterWrong(attempts, now)
     await attemptsRef.set({ ...after.state, lastWrongAt: FieldValue.serverTimestamp() })
+    // Guessing alerts (REQ-10.7, D-103): every wrong code counts for this week (a number only), and
+    // a person who must now wait is noted for the next morning's email to the system admins.
+    try {
+      await db.doc(`codeStats/week-${weekKey(now)}`).set({ wrong: FieldValue.increment(1) }, { merge: true })
+      if (after.mustWait) {
+        await db.collection('codeAlerts').add({ uid, name: await personName(request.auth), email: request.auth.token.email || '', at: now, createdAt: FieldValue.serverTimestamp() })
+      }
+    } catch (e) {
+      console.error('codeAlerts', e)
+    }
     return after.mustWait ? { result: 'wait', minutes: Math.ceil(WAIT_MS / 60000) } : { result }
   }
 
@@ -1844,27 +1855,84 @@ const commentRow = (d) => {
 // An email to the system admins about a new comment, once the email service is set up
 // (docs/setup-google-cloud.md). It writes a message to the "mail" collection, which sendMail
 // below sends. Until settings/email says it is on, nothing is written.
+// Writes one email to the system admins in the outbox. Returns true when it was written; false when
+// emails are off or there is no admin with a real address. Made-up test addresses (ending in .test)
+// can't receive email and are skipped.
+async function queueAdminEmail(makeMessage) {
+  const settings = (await db.doc('settings/email').get()).data()
+  if (!settings?.enabled) return false
+  const admins = (await db.collection('staff').where('role', '==', 'admin').get()).docs.map((d) => d.id).filter((e) => !e.endsWith('.test'))
+  if (!admins.length) return false
+  await db.collection('mail').add({ to: admins, message: makeMessage(settings.siteUrl || ''), createdAt: FieldValue.serverTimestamp() })
+  return true
+}
+
 async function emailAdmins(comment, id) {
   try {
-    const settings = (await db.doc('settings/email').get()).data()
-    if (!settings?.enabled) return
-    // Made-up test addresses (ending in .test) can't receive email and are skipped.
-    const admins = (await db.collection('staff').where('role', '==', 'admin').get()).docs.map((d) => d.id).filter((e) => !e.endsWith('.test'))
-    if (!admins.length) return
-    const site = settings.siteUrl || ''
     const esc = (t) => String(t || '').replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch])
-    await db.collection('mail').add({
-      to: admins,
-      message: {
-        subject: `Evolora: הערה חדשה על השיעור "${comment.lessonTitle}"`,
-        html: `<div dir="rtl"><p><b>${esc(comment.byName)}</b> שלח/ה הערה על השיעור <b>${esc(comment.lessonTitle)}</b>.</p><blockquote>${esc(comment.quote)}</blockquote><p>${esc(comment.text)}</p><p><a href="${esc(site)}/admin/comments#${id}">לתיבת ההערות</a></p></div>`,
-      },
-      createdAt: FieldValue.serverTimestamp(),
-    })
+    await queueAdminEmail((site) => ({
+      subject: `Evolora: הערה חדשה על השיעור "${comment.lessonTitle}"`,
+      html: `<div dir="rtl"><p><b>${esc(comment.byName)}</b> שלח/ה הערה על השיעור <b>${esc(comment.lessonTitle)}</b>.</p><blockquote>${esc(comment.quote)}</blockquote><p>${esc(comment.text)}</p><p><a href="${esc(site)}/admin/comments#${id}">לתיבת ההערות</a></p></div>`,
+    }))
   } catch (e) {
     console.error('emailAdmins', e)
   }
 }
+
+// The morning check for class-code guessing (REQ-10.7, D-103): the people who had to wait since the
+// last email, and the week that just ended against the earlier weeks. One email to the system admins
+// when there is anything to report; the reported alerts are then deleted (names aren't kept).
+// Nothing is deleted or marked as checked when the email couldn't be written, so it is tried again.
+async function runCodeAlerts(now = Date.now()) {
+  const metaRef = db.doc('codeStats/meta')
+  const meta = (await metaRef.get()).data() || {}
+  if (!meta.firstWeek) {
+    meta.firstWeek = weekKey(now)
+    await metaRef.set({ firstWeek: meta.firstWeek }, { merge: true })
+  }
+  const endedWeek = addDays(weekKey(now), -7)
+  let weekly = null
+  if (meta.lastWeeklyCheck !== endedWeek) {
+    const weeks = weekRange(meta.firstWeek, endedWeek)
+    const counts = {}
+    if (weeks.length) {
+      const snaps = await db.getAll(...weeks.map((w) => db.doc(`codeStats/week-${w}`)))
+      snaps.forEach((s, i) => { counts[weeks[i]] = s.exists ? s.data().wrong || 0 : 0 })
+    }
+    weekly = weeklyCheck({ counts, firstWeek: meta.firstWeek, endedWeek })
+  }
+  const alertDocs = (await db.collection('codeAlerts').get()).docs
+  const people = groupAlerts(alertDocs.map((d) => d.data()))
+  let emailed = false
+  if (people.length || weekly?.alert) {
+    emailed = await queueAdminEmail(() => alertEmail({ people, weekly }))
+    if (emailed) {
+      const batch = db.batch()
+      for (const d of alertDocs) batch.delete(d.ref)
+      await batch.commit()
+    }
+  }
+  if (weekly && (!weekly.alert || emailed)) await metaRef.set({ lastWeeklyCheck: endedWeek }, { merge: true })
+  return { people: people.length, weekly, emailed }
+}
+
+export const codeAlertsDaily = onSchedule({ schedule: '0 7 * * *', timeZone: 'Asia/Jerusalem' }, async () => {
+  await runCodeAlerts()
+})
+
+// Claude can run the same check at once from the loading program (tools/code-alerts.mjs), by adding
+// a document here; the result is written back to it.
+export const codeAlertsNow = onDocumentCreated({ document: 'codeAlertRuns/{id}' }, async (event) => {
+  const snap = event.data
+  if (!snap) return
+  try {
+    const result = await runCodeAlerts()
+    await snap.ref.update({ done: true, result: JSON.parse(JSON.stringify(result)) })
+  } catch (e) {
+    console.error('codeAlertsNow', e)
+    await snap.ref.update({ done: true, error: String(e?.message || e).slice(0, 500) })
+  }
+})
 
 // Sending emails (system design 7.4, D-94): every message written to the "mail" collection is
 // sent through the email service (SMTP) and marked as sent or failed. The service's login and key

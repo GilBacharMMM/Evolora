@@ -13,7 +13,7 @@ import { getAuth, signInWithEmailAndPassword } from 'firebase/auth'
 import { arrayRemove, collection, deleteDoc, doc, getDoc, getDocs, initializeFirestore, query, setDoc, updateDoc, where } from 'firebase/firestore'
 import { getFunctions, httpsCallable } from 'firebase/functions'
 import { ROOT, connect, finish, siteConfig, testPassword } from './lib/connect.mjs'
-import { answerWithRecording, soloTeacher, agreeForTest } from './lib/test-helpers.mjs'
+import { answerWithRecording, soloTeacher, agreeForTest, forgetCodeAlerts } from './lib/test-helpers.mjs'
 import { ALPHABET, checkCharacter, makeCode } from '../functions/classcode.js'
 
 setLogLevel('silent')
@@ -62,6 +62,7 @@ for (const uid of Object.values(S)) await deleteDoc(doc(ldb, 'joinAttempts', uid
 let classId = null
 let code = null
 let finalCode = null
+const startedAt = Date.now()
 
 try {
   console.log('Test Teacher 2 creates a class (REQ-5.1)')
@@ -201,6 +202,7 @@ try {
   }
   await deleteDoc(doc(ldb, 'progress', `${S.seven}__circles-teaching-1`))
   for (const uid of Object.values(S)) await deleteDoc(doc(ldb, 'joinAttempts', uid))
+  await forgetCodeAlerts(ldb, Object.values(S), startedAt)
   // Test Student 4 was in the test class before; make sure that is unchanged.
   const m4 = await getDoc(doc(ldb, 'memberships', S.four))
   if (!m4.exists()) await setDoc(doc(ldb, 'memberships', S.four), { classIds: ['test-class'] })

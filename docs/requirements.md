@@ -869,8 +869,29 @@ A screen for when the class works on a lesson together: who is working right now
 **REQ-5.31: Daily email summary for teachers** (Priority 3: later)
 Besides seeing everything inside Evolora, each teacher can get one email a day with what is new: red flags, answers to grade and messages. Each teacher can turn it off (Gil, Q-37).
 
+**Details (Gil, 2026-12-04, D-104):**
+- **On from the start**, for every teacher. Each teacher of a class (co-teachers too, REQ-5.5) gets their own email and changes only their own settings.
+- **When:** by default at **16:00** (Israel time) on **Sunday to Thursday**; no email on Friday and Saturday. Never more than one email a day.
+- **A Settings page** for teachers, opened from the teacher home page: the daily email on or off, **7 checkboxes** for the days of the week, and the **hour** (on the hour, from a list). Turning off every day is the same as turning the email off.
+- **Stop these emails:** every email has a link at the bottom that turns the daily email off at once, without signing in, and says how to turn it on again (on the Settings page).
+- **What it lists**, one section per class, each line linking straight to the right page in Evolora:
+  - red flags raised since the last email;
+  - answers waiting to be graded: how many, and the date of the oldest;
+  - messages from students that the teacher hasn't read;
+  - exams handed in since the last email;
+  - **once a week**, on the teacher's last email day of the week (Thursday by default): the lessons students finished that week.
+- **No email on a day with nothing to report.**
+- **Language:** the teacher's language in Evolora (Hebrew, Arabic or English).
+- **Privacy:** students' names appear in the email; the terms of use (REQ-10.8) say that teachers get daily summaries by email.
+
 *Acceptance criteria:*
-- [ ] A teacher with the email on gets one email a day listing the new items; with it off, no email arrives.
+- [ ] A new teacher's Settings page shows the daily email on, Sunday to Thursday checked, Friday and Saturday unchecked, at 16:00.
+- [ ] A teacher with the email on gets one email at the chosen hour on a chosen day, listing per class the new red flags, answers to grade, unread messages and exams handed in, each with a link that opens the right page.
+- [ ] On the teacher's last email day of the week, the email also lists the lessons finished that week.
+- [ ] On a day that isn't checked, or with the email off, or with nothing new, no email arrives.
+- [ ] "Stop these emails" in an email turns it off; the Settings page then shows it off.
+- [ ] A co-teacher who turns their email off still leaves the other teacher's email on.
+- [ ] A teacher whose Evolora language is English gets the email in English.
 
 **REQ-5.32: Teacher tries a lesson** (Priority 2: should have)
 A teacher can try any lesson or exam they can see, straight from the teacher screens: from the lesson list, from a course, and from a class's assigned lessons. This works both before the lesson is given to students and after. A clear banner says "Trying the lesson: answers are not saved".
@@ -1257,9 +1278,17 @@ Evolora tells the system admin when someone may be trying to guess class codes:
 
 The alert says who tried (their Google account), how many times and when. In stage 1 there is no admin page (D-47), so alerts are sent by email only, at most once a day; the weekly comparison starts after 4 weeks of use, so there is a fair average to compare with (Gil, Q-29).
 
+**How it works (Gil, 2026-12-04, D-103):**
+- **One person:** a person counts when they enter 10 wrong codes in a row and have to wait 5 minutes (REQ-5.2). Each wait counts once; a person who waits twice is listed with 2 waits and both times.
+- **The email:** one email each morning at about 07:00 (Israel time) to the system admins, listing everyone who had to wait since the last email (name, Google account, how many waits and when), and the weekly alert when there is one. No email on a quiet day.
+- **The weekly comparison:** a week runs from Sunday to Saturday (Israel time). On the first morning after a week ends, Evolora compares its wrong codes with the average of all earlier weeks since the alerts were switched on, once there are at least 4 earlier weeks.
+- **Email only** for now; an admin page for alerts can come with the stage 2 admin screens.
+- Once an alert is emailed, Evolora deletes its record of who tried; only the weekly counts (numbers, no names) are kept.
+
 *Acceptance criteria:*
-- [ ] On the test site, a test student enters 11 wrong codes; the system admin sees an alert naming that student.
-- [ ] With made-up numbers on the test site (an average of 20 wrong codes a week, then 45 in one week), the system admin gets the weekly alert.
+- [ ] On the test site, a test student enters 10 wrong codes in a row and has to wait; the next morning's email to the system admin names that student, with their Google account, 1 wait, and the time.
+- [ ] On a morning after a day with no waits (and no weekly alert), no alert email arrives.
+- [ ] With made-up numbers on the test site (an average of 20 wrong codes a week, then 45 in one week), the system admin gets the weekly alert in the next morning's email.
 
 **REQ-10.8: Terms of use** (Priority 1: must have; Gil, Q-46)
 Evolora has short **terms of use**, written in plain language in Hebrew, Arabic and English, that say what Evolora records about students and teachers, who can see it, and how long it is kept. They include, as each feature arrives:
