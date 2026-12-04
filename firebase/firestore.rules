@@ -186,6 +186,17 @@ service cloud.firestore {
     match /joinAttempts/{uid} {
       allow read, write: if isLoader();
     }
+    // Class-code guessing alerts (REQ-10.7, D-103): weekly counts, people who had to wait, and
+    // Claude's requests to run the morning check at once. Only the class service and the loader.
+    match /codeStats/{id} {
+      allow read, write: if isLoader();
+    }
+    match /codeAlerts/{id} {
+      allow read, write: if isLoader();
+    }
+    match /codeAlertRuns/{id} {
+      allow read, write: if isLoader();
+    }
 
     // Lessons: details, versions, and the protected answers
     match /lessons/{lessonId} {
