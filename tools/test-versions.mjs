@@ -66,23 +66,24 @@ try {
   await setDoc(doc(ldb, 'lessons', LESSON, 'versions', String(newV), 'secret', 'answers'), oldSecret)
   await updateDoc(lessonRef, { currentVersion: newV })
 
-  await as('test-student-5', async ({ db, call }) => {
-    const p = (await getDoc(doc(db, 'progress', `test-student-5__${LESSON}`))).data()
+  await as('test-student-5', async ({ call }) => {
+    const p = (await getDoc(doc(ldb, 'progress', `test-student-5__${LESSON}`))).data()
     check('student A keeps the version they started', p.version === oldV)
-    const v = (await getDoc(doc(db, 'lessons', LESSON, 'versions', String(p.version)))).data()
-    check('student A still sees the old question', !v.topics.flatMap((t) => t.blocks).find((b) => b.id === q.id).prompt.startsWith('CHANGED'))
+    const view = await call('lessonView', { lessonId: LESSON })
+    const v = view.lesson
+    check('student A still sees the old question', view.version === oldV && !v.topics.flatMap((t) => t.blocks).find((b) => b.id === q.id).prompt.startsWith('CHANGED'))
     check("student A's earlier answer and grade are unchanged", p.questions[q.id].score === 1 && p.grade.percent === 100)
     const second = oldVersion.topics.flatMap((t) => t.blocks).filter((b) => b.type === 'question' && b.kind === 'choice' && (b.level ?? 1) === 1)[1]
     if (second) {
       await call('answer', { lessonId: LESSON, questionId: second.id, value: oldSecret.questions[second.id].correct })
-      check('student A goes on answering in their version', (await getDoc(doc(db, 'progress', `test-student-5__${LESSON}`))).data().version === oldV)
+      check('student A goes on answering in their version', (await getDoc(doc(ldb, 'progress', `test-student-5__${LESSON}`))).data().version === oldV)
     }
   })
-  await as('test-student-6', async ({ db, call }) => {
+  await as('test-student-6', async ({ call }) => {
     await call('answer', { lessonId: LESSON, questionId: q.id, value: oldSecret.questions[q.id].correct })
-    const p = (await getDoc(doc(db, 'progress', `test-student-6__${LESSON}`))).data()
+    const p = (await getDoc(doc(ldb, 'progress', `test-student-6__${LESSON}`))).data()
     check('student B, starting after the change, gets the new version', p.version === newV)
-    const v = (await getDoc(doc(db, 'lessons', LESSON, 'versions', String(newV)))).data()
+    const v = (await call('lessonView', { lessonId: LESSON })).lesson
     check('and sees the new question', v.topics.flatMap((t) => t.blocks).find((b) => b.id === q.id).prompt.startsWith('CHANGED'))
   })
 } catch (e) {

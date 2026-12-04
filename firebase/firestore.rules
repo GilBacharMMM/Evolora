@@ -9,8 +9,9 @@ rules_version = '2';
 //   Teachers' and students' class actions (create a class, join, new code, remove a student,
 //   give lessons) go through the class service in the cloud, which these rules don't limit.
 // - A person's role comes from the staff list (staff/{email}); everyone else is a student (REQ-2.2).
-// - Students read only their own record, their own classes, and lessons and courses
-//   opened to one of their classes. Never the correct answers (D-17).
+// - Students read only their own record, their own classes, and the details (title, type) of
+//   lessons and courses opened to one of their classes. Never the correct answers (D-17). A lesson's
+//   content and their own work come through the checking service (D-106).
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -208,19 +209,14 @@ service cloud.firestore {
 
     // Lessons: details, versions, and the protected answers
     match /lessons/{lessonId} {
-      // Students never read an exam's questions directly: they get them from the checking service
-      // once the exam is open for them (REQ-4.26, D-96).
-      function lessonOpenToMe() {
-        let lesson = get(/databases/$(database)/documents/lessons/$(lessonId)).data;
-        return isTeacher() || isLoader()
-          || (inAnyOf(lesson.classIds) && lesson.get('type', '') != 'exam');
-      }
-
       allow read: if isTeacher() || isLoader() || inAnyOf(resource.data.classIds);
       allow write: if isLoader();
 
+      // Students never read a lesson's content directly: they get it from the checking service,
+      // only for lessons given to them, without the questions above their level and without levels
+      // (D-106); exams only once open for them (REQ-4.26, D-96).
       match /versions/{version} {
-        allow read: if lessonOpenToMe();
+        allow read: if isTeacher() || isLoader();
         allow write: if isLoader();
 
         // Correct answers, hints, solutions, check-again questions and grading
@@ -240,7 +236,7 @@ service cloud.firestore {
 
     // Student work: answers, attempts, scores and place in the lesson (REQ-6.2, 6.3).
     // Written only by the checking service, never by students (system-design 4.3).
-    // Read by the student, and by the teachers of the classes the work belongs to.
+    // Read by the teachers of the classes the work belongs to; the student gets it from the checking service.
     // Any of the first three classes the work belongs to (a student shares a lesson with very few classes).
     function teachesClass(classId) {
       return request.auth.uid in get(/databases/$(database)/documents/classes/$(classId)).data.teacherIds;
@@ -252,9 +248,10 @@ service cloud.firestore {
         || (classIds.size() > 2 && teachesClass(classIds[2])));
     }
 
+    // Students read their own work through the checking service (D-106), which leaves out marks
+    // and grades the teacher hides (REQ-5.22).
     match /progress/{id} {
       allow read: if isLoader()
-        || (signedIn() && id.split('__')[0] == request.auth.uid)
         || teachesAnyOf(resource.data.get('classIds', []));
       allow write: if isLoader() && request.method == 'delete';
     }

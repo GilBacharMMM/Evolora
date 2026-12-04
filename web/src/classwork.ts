@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { collection, doc, getDoc, getDocs, query, where, type Timestamp } from 'firebase/firestore'
-import { db } from './site'
+import { httpsCallable } from 'firebase/functions'
+import { db, functions } from './site'
 import { useSession } from './session'
 import type { Course, LessonType } from './lesson/types'
 import { dueFor, groupLessons, isLate, lateGrade, lockedByDue, orderStatuses, type DueRule, type Order } from './courseOrder'
@@ -135,20 +136,34 @@ async function classAssignments(classId: string, uid: string, sub: 'assignments'
 // Loads everything for the student's classes. Classes that can't be read are left out.
 export async function loadClasswork(uid: string, classIds: string[]): Promise<ClassWork[]> {
   type P = { finished: boolean; finishedAt: number | null; started: boolean; grade: { percent: number | null; pending: boolean } | null; notes: 'review' | 'corrections' | null; notesMust: boolean }
+  // The student's own work comes from the checking service, many lessons in one request (D-106):
+  // a grade is sent only where the student may see it (REQ-5.22).
+  type Summary = { started: boolean; finished: boolean; finishedAt: number | null; grade: { percent: number | null; pending: boolean } | null; sentBack: { mode: 'review' | 'corrections'; done: boolean; mustReturn: boolean } | null }
+  const none: P = { finished: false, finishedAt: null, started: false, grade: null, notes: null, notesMust: false }
+  const toP = (d: Summary | undefined): P =>
+    d ? { finished: d.finished, finishedAt: d.finishedAt, started: d.started, grade: d.grade, notes: d.sentBack && !d.sentBack.done ? d.sentBack.mode : null, notesMust: !!d.sentBack && !d.sentBack.done && d.sentBack.mustReturn } : none
+  let waiting = new Map<string, (p: P) => void>()
+  let timer: ReturnType<typeof setTimeout> | null = null
+  const flush = async () => {
+    const batch = waiting
+    waiting = new Map()
+    timer = null
+    try {
+      const r = await httpsCallable<{ lessonIds: string[] }, { lessons: Record<string, Summary> }>(functions, 'myWork')({ lessonIds: [...batch.keys()] })
+      for (const [id, done] of batch) done(toP(r.data.lessons[id]))
+    } catch {
+      for (const [, done] of batch) done(none)
+    }
+  }
   const progressCache = new Map<string, Promise<P>>()
   const progressOf = (lessonId: string) => {
     if (!progressCache.has(lessonId)) {
       progressCache.set(
         lessonId,
-        getDoc(doc(db, 'progress', `${uid}__${lessonId}`))
-          .then((s): P => {
-            const d = s.exists() ? s.data() : null
-            const sb = d?.sentBack
-            // The grade that counts (REQ-6.5): kept from before a redo, or the latest.
-            const g = d?.keptGrade || (d?.redo?.active ? d?.redos?.[d.redos.length - 1]?.grade : null) || d?.grade
-            return { finished: d?.finished === true, finishedAt: d?.finishedAt?.toMillis?.() ?? null, started: !!d, grade: g ? { percent: g.percent ?? null, pending: !!g.pending } : null, notes: sb && !sb.done ? sb.mode : null, notesMust: !!sb && !sb.done && sb.mustReturn !== false }
-          })
-          .catch((): P => ({ finished: false, finishedAt: null, started: false, grade: null, notes: null, notesMust: false })),
+        new Promise<P>((resolve) => {
+          waiting.set(lessonId, resolve)
+          if (!timer) timer = setTimeout(flush, 0)
+        }),
       )
     }
     return progressCache.get(lessonId)!

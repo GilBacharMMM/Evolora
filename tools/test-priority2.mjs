@@ -132,13 +132,13 @@ try {
     check('the teacher sends one question back for corrections', r.sent.length === 1 && r.sent[0] === level1.id)
   })
   await as('test-student-4', async ({ db, call }) => {
-    let p = (await getDoc(doc(db, 'progress', `test-student-4__${LESSON}`))).data()
+    let p = (await getDoc(doc(ldb, 'progress', `test-student-4__${LESSON}`))).data()
     check('the lesson is no longer finished, the question can be answered again', p.finished === false && !p.questions[level1.id] && p.history[level1.id].length === 1)
     check('the student sees the teacher\'s note', p.sentBack.mode === 'corrections' && p.sentBack.note === 'Explain your choice this time.' && p.sentBack.done === false)
     const again = await call('answer', { lessonId: LESSON, questionId: level1.id, value: wrong(level1, secret[level1.id]) })
     check('the new answer is checked again, with 2 attempts as new', again.reply.result === 'tryAgain')
     await call('answer', { lessonId: LESSON, questionId: level1.id, value: secret[level1.id].correct })
-    p = (await getDoc(doc(db, 'progress', `test-student-4__${LESSON}`))).data()
+    p = (await getDoc(doc(ldb, 'progress', `test-student-4__${LESSON}`))).data()
     check('after answering again, the lesson is finished and the corrections are done', p.finished === true && p.sentBack.done === true && p.questions[level1.id].score === 0.5)
   })
   await as('test-teacher-1', async ({ call }) => {
@@ -150,7 +150,7 @@ try {
   })
   await as('test-student-4', async ({ db, call }) => {
     await call('readComments', { lessonId: LESSON })
-    const p = (await getDoc(doc(db, 'progress', `test-student-4__${LESSON}`))).data()
+    const p = (await getDoc(doc(ldb, 'progress', `test-student-4__${LESSON}`))).data()
     check('"I\'ve read the comments" marks the review as done', p.sentBack.done === true && p.finished === true)
     check('a student cannot send work back', await refused(() => call('sendBack', { classId: CLASS, lessonId: LESSON, studentId: 'test-student-4', mode: 'review' })))
   })

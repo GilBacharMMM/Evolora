@@ -52,8 +52,8 @@ try {
   })
 
   console.log('The student (D-77)')
-  await as(STUDENT, async ({ db, call }) => {
-    const p = (await getDoc(doc(db, 'progress', `${STUDENT}__${LESSON}`))).data()
+  await as(STUDENT, async ({ call }) => {
+    const p = (await call('myProgress', { lessonId: LESSON })).progress
     const last = p.history?.[q.id]?.at(-1)
     check('the question is open to answer again', !p.questions?.[q.id])
     check('the student still has their last answer with the teacher\'s marks and comment', last?.attempts?.[0] === 'The radius is twice the diameter.' && last.markup === MARKUP && last.teacherComment === 'Look at the drawing again.')

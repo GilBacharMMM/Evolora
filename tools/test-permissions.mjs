@@ -48,7 +48,7 @@ await as('test-student-1', async (db) => {
   await expect('reads the test class', true, read(db, 'classes', 'test-class'))
   await expect('reads a course open to the class', true, read(db, 'courses', 'circles-demo'))
   await expect('reads a lesson open to the class', true, read(db, 'lessons', 'circles-teaching-1'))
-  await expect('reads the lesson content', true, read(db, 'lessons', 'circles-teaching-1', 'versions', '1'))
+  await expect('reads the lesson content directly (it comes through the checking service, D-106)', false, read(db, 'lessons', 'circles-teaching-1', 'versions', '1'))
   await expect('reads the correct answers', false, read(db, 'lessons', 'circles-teaching-1', 'versions', '1', 'secret', 'answers'))
   await expect('sees a lesson image', true, () => getBytes(ref(db.storage, 'lessons/circles-teaching-1/v1/images/circle-parts.svg')))
   await expect("reads another student's class list", false, read(db, 'memberships', 'test-student-2'))

@@ -111,6 +111,28 @@ test('grades shown by lesson type, or all, or none (REQ-5.22)', async () => {
   assert.equal(gradesShown('hide', 'practice'), false)
 })
 
+test('hidden grades (D-106): marks and grades are left out, the rest stays', async () => {
+  const { withoutGrades } = await import('./dashboard.js')
+  const p = {
+    finished: true,
+    grade: { percent: 80 },
+    keptGrade: { percent: 90 },
+    questions: { a: { result: 'correct2', score: 0.5, hint: 'h', checkAgain: { result: 'wrong', score: 0 } }, b: { result: 'pending', teacherComment: 'good' } },
+    history: { a: [{ result: 'wrong', score: 0, markup: 'm' }] },
+    redos: [{ grade: { percent: 70 }, questions: { a: { result: 'correct1', score: 1 } } }],
+  }
+  const out = withoutGrades(p)
+  assert.equal(out.finished, true)
+  assert.equal(out.grade, undefined)
+  assert.equal(out.keptGrade, undefined)
+  assert.deepEqual(out.questions.a, { result: 'correct2', hint: 'h', checkAgain: { result: 'wrong' } })
+  assert.equal(out.questions.b.teacherComment, 'good')
+  assert.deepEqual(out.history.a[0], { result: 'wrong', markup: 'm' })
+  assert.deepEqual(out.redos[0], { questions: { a: { result: 'correct1' } } })
+  assert.equal(JSON.stringify(out).includes('score'), false)
+  assert.equal(p.questions.a.score, 0.5, 'the original is not changed')
+})
+
 test('not yet mastered (REQ-5.25): level 1, wrong, until the flag is cleared', async () => {
   const { notMastered } = await import('./dashboard.js')
   const qs = [{ id: 'a', level: 1 }, { id: 'b', level: 2 }, { id: 'c', level: 1 }, { id: 'd', level: 1 }]

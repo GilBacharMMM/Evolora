@@ -76,7 +76,7 @@ try {
     await doLesson(call, false)
     const r = await call('startRedo', { lessonId: LESSON })
     check('the redo starts, and counts', r.counts === true)
-    const p = (await getDoc(doc(db, 'progress', `test-student-6__${LESSON}`))).data()
+    const p = (await getDoc(doc(ldb, 'progress', `test-student-6__${LESSON}`))).data()
     check('the lesson starts again from the beginning; earlier answers are kept', Object.keys(p.questions).length === 0 && p.redos.length === 1 && p.redo.active === true)
   })
   check('during the redo, the earlier grade still shows (100)', (await cellOf('test-student-6')).percent === 100)

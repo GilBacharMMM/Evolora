@@ -221,15 +221,15 @@ The website signs a person out by itself:
 ### 4.3 Who can see what
 Rules inside the database decide what each person can read and change. They apply even if someone tries to get around the website, for example by typing addresses (REQ-3.4). The main rules:
 
-- Students can read **their own** work, grades, comments and messages, never anyone else's.
-- Students can read lessons assigned to them, but **never** the correct answers or grading instructions.
+- Students get **their own** work, grades, comments and messages, never anyone else's. Their work comes from the checking service, not straight from the database: when the teacher hides a lesson's grades (REQ-5.22), the marks and grades are left out, so they can't be found even with the browser's developer tools (D-106).
+- Students get the content of lessons given to them from the checking service, never straight from the database, and **never** the correct answers or grading instructions. It leaves out the questions above the student's level and those removed by the teacher, and says no question's level, so a student can't work out their level (REQ-5.18, D-106).
 - Only the **checking service** can write grades for automatically checked questions. Students can't write grades at all.
 - Teachers can read and change everything in **their own classes**, and nothing in other teachers' classes.
 - Messages can be read only by the student and the teachers of that class (REQ-5.16).
 - Teacher notes about a student can be read only by the class's teachers, never by the student (REQ-5.28).
 - A teacher's markings on an answer (highlights and coloured edits, REQ-5.12) are saved next to the answer, without changing the student's original text, and the student can read them once the work is returned.
 - Classes, class codes, the class list and assignments are changed only by the checking service (creating a class, joining, new code, joining on or off, removing a student, giving lessons), after it has checked that the person is the class's teacher, or a student with a right code. Nobody's browser writes them directly. The list of class codes and the count of wrong codes can't be read by anyone's browser.
-- A student reads the assignments of their classes that are for the whole class or for them, not those for other students. A lesson given to some students is readable by everyone in the class, as all lessons are open in the lesson library anyway (REQ-4.10); only the chosen students see it on their pages, and only they can answer it: the checking service accepts answers only from students an assignment gives the lesson to (D-96).
+- A student reads the assignments of their classes that are for the whole class or for them, not those for other students. A lesson given to some students can be opened and answered only by them: the checking service sends its content and accepts answers only for students an assignment gives the lesson to (D-96, D-106). The others may see its title, but not its questions.
 - **Exam questions** can't be read by students directly. A student gets them from the checking service, only once the exam is open for them (opened early or inside its time window) or after they submitted it (REQ-4.26, D-96).
 - When a piece of work belongs to several classes (a student in two classes that were given the same lesson), the teachers of each of those classes can read it (up to three classes). Work done for one class is linked to another class that gives the same lesson when that class's teacher opens its dashboard, results or the student's page (D-100).
 - Lessons in the lesson library can be read by all teachers. In stage 1, only Claude's loading program can add or change lessons. In stage 2, only the lesson's own creator can change it (others make a copy).
