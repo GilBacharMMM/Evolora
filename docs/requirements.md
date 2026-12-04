@@ -1282,7 +1282,7 @@ The alert says who tried (their Google account), how many times and when. In sta
 **How it works (Gil, 2026-12-04, D-103):**
 - **One person:** a person counts when they enter 10 wrong codes in a row and have to wait 5 minutes (REQ-5.2). Each wait counts once; a person who waits twice is listed with 2 waits and both times.
 - **The email:** one email each morning at about 07:00 (Israel time) to the system admins, listing everyone who had to wait since the last email (name, Google account, how many waits and when), and the weekly alert when there is one. No email on a quiet day.
-- **The weekly comparison:** a week runs from Sunday to Saturday (Israel time). On the first morning after a week ends, Evolora compares its wrong codes with the average of all earlier weeks since the alerts were switched on, once there are at least 4 earlier weeks.
+- **The weekly comparison:** a week runs from Sunday to Saturday (Israel time). On the first morning after a week ends, Evolora compares its wrong codes with the average of all earlier weeks since the alerts were switched on, once there are at least 4 earlier weeks. A week needs **at least 10 wrong codes** to be reported, so a few typing mistakes after quiet weeks don't set it off (Gil, 2026-12-04).
 - **Email only** for now; an admin page for alerts can come with the stage 2 admin screens.
 - Once an alert is emailed, Evolora deletes its record of who tried; only the weekly counts (numbers, no names) are kept.
 
@@ -1290,6 +1290,7 @@ The alert says who tried (their Google account), how many times and when. In sta
 - [ ] On the test site, a test student enters 10 wrong codes in a row and has to wait; the next morning's email to the system admin names that student, with their Google account, 1 wait, and the time.
 - [ ] On a morning after a day with no waits (and no weekly alert), no alert email arrives.
 - [ ] With made-up numbers on the test site (an average of 20 wrong codes a week, then 45 in one week), the system admin gets the weekly alert in the next morning's email.
+- [ ] After weeks with no wrong codes, a week with fewer than 10 gives no weekly alert.
 
 **REQ-10.8: Terms of use** (Priority 1: must have; Gil, Q-46)
 Evolora has short **terms of use**, written in plain language in Hebrew, Arabic and English, that say what Evolora records about students and teachers, who can see it, and how long it is kept. They include, as each feature arrives:

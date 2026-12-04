@@ -35,14 +35,17 @@ export function weekRange(first, last) {
 
 // The weekly comparison: the week that ended against the average of all earlier weeks since the
 // counting started, once there are at least 4 earlier weeks. `counts` maps a week to its wrong codes.
+// A week needs at least MIN_WEEK_WRONG wrong codes to be reported (Gil, D-103), so a few typing
+// mistakes after quiet weeks (an average of 0) don't count as "more than twice the average".
 export const MIN_EARLIER_WEEKS = 4
+export const MIN_WEEK_WRONG = 10
 export function weeklyCheck({ counts, firstWeek, endedWeek }) {
   if (!firstWeek || endedWeek < firstWeek) return { ready: false }
   const earlier = weekRange(firstWeek, addDays(endedWeek, -7))
   if (earlier.length < MIN_EARLIER_WEEKS) return { ready: false, earlierWeeks: earlier.length }
   const average = earlier.reduce((sum, w) => sum + (counts[w] || 0), 0) / earlier.length
   const count = counts[endedWeek] || 0
-  return { ready: true, week: endedWeek, count, average, earlierWeeks: earlier.length, alert: count > 2 * average }
+  return { ready: true, week: endedWeek, count, average, earlierWeeks: earlier.length, alert: count >= MIN_WEEK_WRONG && count > 2 * average }
 }
 
 // The alerts since the last email, one line per person: name, Google account, how many waits, when.

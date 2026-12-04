@@ -42,6 +42,14 @@ test('weekly: exactly twice the average is not an alert; weeks with no wrong cod
   assert.equal(r.alert, false)
 })
 
+test('weekly: after quiet weeks, fewer than 10 wrong codes is not an alert; 10 is', () => {
+  const quiet = (n) => weeklyCheck({ counts: { '2026-11-29': n }, firstWeek: '2026-11-01', endedWeek: '2026-11-29' })
+  assert.equal(quiet(9).average, 0)
+  assert.equal(quiet(9).alert, false)
+  assert.equal(quiet(1).alert, false)
+  assert.equal(quiet(10).alert, true)
+})
+
 test('alerts are grouped per person, with every time', () => {
   const people = groupAlerts([
     { uid: 'b', name: 'B', email: 'b@x.test', at: 300 },
