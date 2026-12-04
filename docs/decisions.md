@@ -1173,3 +1173,11 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Added by Claude while building (2026-12-04, for Gil to check):** (1) the "stop" link opens a page with one "Yes, stop it" button instead of turning the email off the moment it is opened, because some email programs open links by themselves to check them; (2) on the test site, the test teachers' made-up addresses can't receive email, so their emails go to the system admins (Gil), with the teacher's name at the start of the subject; this is a test-site setting only; (3) "answers waiting to be graded" are a count of everything waiting, so a teacher with answers waiting gets the email on each of their days until they are graded.
 **Affects:** REQ-5.31, REQ-5.5, REQ-10.8; system-design 7.4
 
+### D-105: Email invites wait until after the pilot
+**Date:** 2026-12-04 · **Status:** Decided · **Decided by:** Gil
+**Context:** With email working, REQ-5.3 (students join a class by an emailed link) could be built, possibly together with emailing co-teachers when they are added.
+**Options considered:** build it for students; build it for co-teachers; both; or leave it for later.
+**Decision:** later, on the wish list. In the beta, students have no email to receive invites, and the staff is small, so class codes (REQ-5.2) and adding co-teachers by email address (REQ-5.5) are enough.
+**Reason:** nobody in the beta would use it.
+**Affects:** REQ-5.3, REQ-5.5; roadmap; system-design 7.4
+
