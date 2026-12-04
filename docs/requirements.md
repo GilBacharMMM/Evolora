@@ -873,7 +873,7 @@ Besides seeing everything inside Evolora, each teacher can get one email a day w
 - **On from the start**, for every teacher. Each teacher of a class (co-teachers too, REQ-5.5) gets their own email and changes only their own settings.
 - **When:** by default at **16:00** (Israel time) on **Sunday to Thursday**; no email on Friday and Saturday. Never more than one email a day.
 - **A Settings page** for teachers, opened from the teacher home page: the daily email on or off, **7 checkboxes** for the days of the week, and the **hour** (on the hour, from a list). Turning off every day is the same as turning the email off.
-- **Stop these emails:** every email has a link at the bottom that turns the daily email off at once, without signing in, and says how to turn it on again (on the Settings page).
+- **Stop these emails:** every email has a link at the bottom. It opens a page with one button, "Yes, stop it", that turns the daily email off without signing in, and says how to turn it on again (on the Settings page). The button is there because some email programs open links by themselves, which would otherwise turn the email off.
 - **What it lists**, one section per class, each line linking straight to the right page in Evolora:
   - red flags raised since the last email;
   - answers waiting to be graded: how many, and the date of the oldest;
@@ -889,7 +889,8 @@ Besides seeing everything inside Evolora, each teacher can get one email a day w
 - [ ] A teacher with the email on gets one email at the chosen hour on a chosen day, listing per class the new red flags, answers to grade, unread messages and exams handed in, each with a link that opens the right page.
 - [ ] On the teacher's last email day of the week, the email also lists the lessons finished that week.
 - [ ] On a day that isn't checked, or with the email off, or with nothing new, no email arrives.
-- [ ] "Stop these emails" in an email turns it off; the Settings page then shows it off.
+- [ ] "Stop these emails" in an email, then "Yes, stop it", turns it off; the Settings page then shows it off.
+- [ ] On the test site, the test teachers' emails reach the system admin (the test teachers' addresses are made up), with the teacher's name at the start of the subject.
 - [ ] A co-teacher who turns their email off still leaves the other teacher's email on.
 - [ ] A teacher whose Evolora language is English gets the email in English.
 

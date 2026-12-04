@@ -629,5 +629,29 @@
       "done": "Done",
       "notTaken": "Not taken"
     }
+  },
+  "settings": {
+    "title": "Settings",
+    "loadFailed": "The settings couldn't be loaded. Please try again.",
+    "emailTitle": "Daily email",
+    "emailIntro": "An email with what's new in your classes: new red flags, answers to grade, unread messages and exams handed in, and once a week the lessons finished. It comes only on days with something new.",
+    "emailOn": "Send me the daily email",
+    "days": "Days",
+    "hour": "Hour",
+    "noDays": "No day is checked, so no email will come.",
+    "onceADay": "At most one email a day. Every email has a link to stop these emails.",
+    "save": "Save",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "saveFailed": "The settings weren't saved. Please try again.",
+    "day": {
+      "0": "Sunday",
+      "1": "Monday",
+      "2": "Tuesday",
+      "3": "Wednesday",
+      "4": "Thursday",
+      "5": "Friday",
+      "6": "Saturday"
+    }
   }
 }

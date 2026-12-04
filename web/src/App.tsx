@@ -8,6 +8,7 @@ import { Header } from './components/Header'
 import { SignIn } from './pages/SignIn'
 import { StudentHome } from './pages/StudentHome'
 import { LessonLibrary, TeacherHome } from './pages/TeacherHome'
+import { TeacherSettings } from './pages/TeacherSettings'
 import { AccessibilityPage, Footer, TermsGate, TermsPage } from './components/Terms'
 import { AutoSignOut } from './autoSignOut'
 
@@ -113,6 +114,8 @@ function Screens() {
       ) : (
         <Message text={t('common.teachersOnly')} />
       )
+    case 'teacherSettings':
+      return isTeacher ? <TeacherSettings /> : <Message text={t('common.teachersOnly')} />
     case 'myComments':
       return isTeacher ? (
         <Suspense fallback={loading}>

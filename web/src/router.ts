@@ -26,6 +26,7 @@ export type Route =
   | { name: 'library' }
   | { name: 'commentsInbox' }
   | { name: 'myComments' }
+  | { name: 'teacherSettings' }
   | { name: 'teacherClass'; classId: string }
   | { name: 'teacherGrades'; classId: string }
   | { name: 'teacherManage'; classId: string }
@@ -49,6 +50,8 @@ export function matchRoute(path: string): Route {
   // Teachers' comments on lessons (REQ-4.27): the admin's inbox, and a teacher's sent comments.
   if (/^\/admin\/comments\/?$/.test(path)) return { name: 'commentsInbox' }
   if (/^\/teacher\/comments\/?$/.test(path)) return { name: 'myComments' }
+  // The teacher's settings: the daily email (REQ-5.31, D-104).
+  if (/^\/teacher\/settings\/?$/.test(path)) return { name: 'teacherSettings' }
   const cls = path.match(/^\/teacher\/class\/([\w-]+)\/?$/)
   if (cls) return { name: 'teacherClass', classId: cls[1] }
   const sub = path.match(/^\/teacher\/class\/([\w-]+)\/(grades|manage|courses|student|lesson)(?:\/([\w-]+))?(\/grade)?\/?$/)
