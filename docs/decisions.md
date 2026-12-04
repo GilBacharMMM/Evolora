@@ -1161,6 +1161,7 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 3. Where: email only; or also a list on an admin page, next to the comments inbox.
 
 **Decision:** someone who has to wait after 10 wrong codes in a row; one summary email each morning at about 07:00 (Israel time), only when there is something to report; email only for now. Weeks run Sunday to Saturday (Israel time), and the weekly comparison uses all earlier weeks since the alerts were switched on, once there are 4. Once emailed, the record of who tried is deleted; the weekly counts are numbers only.
+**Update (Gil, 2026-12-04):** a week needs at least 10 wrong codes for the weekly alert. Without a minimum, after weeks with no wrong codes (an average of 0), a single typing mistake would be "more than twice the average".
 **Reason:** the 10-wrong-codes wait already exists (D-34), so it's a clear, simple signal; a morning summary keeps "at most once a day" without several emails; an admin page can wait for the stage 2 admin screens.
 **Affects:** REQ-10.7, REQ-5.2, D-34, D-47, D-94; system-design 7.4
 
