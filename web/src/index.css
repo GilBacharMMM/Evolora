@@ -2305,6 +2305,60 @@ details.image-source summary {
   white-space: nowrap;
 }
 
+/* Teacher settings: the daily email (REQ-5.31, D-104) */
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.settings-card h2 {
+  margin: 0;
+}
+
+.settings-row,
+.settings-day {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.settings-row input[type='checkbox'],
+.settings-day input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+}
+
+.settings-row select {
+  font: inherit;
+  min-height: 44px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding-inline: 10px;
+}
+
+.settings-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  padding: 8px 14px;
+  margin: 0;
+}
+
+.settings-days:disabled,
+.settings-row select:disabled {
+  opacity: 0.55;
+}
+
+.settings-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
 /* Lesson library search (REQ-4.9) */
 .library-filters {
   display: flex;

@@ -197,6 +197,14 @@ service cloud.firestore {
     match /codeAlertRuns/{id} {
       allow read, write: if isLoader();
     }
+    // The teachers' daily email (REQ-5.31, D-104): settings are changed through the class service
+    // (the Settings page), never directly, because they hold the secret "stop" token.
+    match /emailPrefs/{uid} {
+      allow read, write: if isLoader();
+    }
+    match /teacherDigestRuns/{id} {
+      allow read, write: if isLoader();
+    }
 
     // Lessons: details, versions, and the protected answers
     match /lessons/{lessonId} {

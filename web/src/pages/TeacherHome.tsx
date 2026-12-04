@@ -74,6 +74,9 @@ export function TeacherHome() {
           <button type="button" className="button secondary" onClick={() => navigate('/teacher/lessons')}>
             {t('teacher.lessons')}
           </button>
+          <button type="button" className="button secondary" onClick={() => navigate('/teacher/settings')}>
+            {t('settings.title')}
+          </button>
         </div>
       </div>
       {classes === null ? (
