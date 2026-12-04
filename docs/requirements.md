@@ -1297,6 +1297,7 @@ Evolora has short **terms of use**, written in plain language in Hebrew, Arabic 
 - **Audio recordings** (Gil, 2026-11-25): students' recorded answers (REQ-6.6) and teachers' recorded comments (REQ-5.13). Only the student and their class's teachers can listen to them. They are kept until the end of the school year and then deleted, or turned into text and deleted sooner (REQ-10.5).
 - **Time on lessons and time away** (Gil, 2026-11-25): total and net time per lesson, and how many times and for how long the student was away (REQ-5.33). Evolora never knows what else the student did while away.
 - **Conversations with the AI help line** (stage 2): the student's class teachers can read them (REQ-7.6).
+- **Teachers' daily email** (Gil, 2026-12-04, REQ-5.31): teachers get a daily email summary of their classes, which includes students' names; each teacher gets only their own classes' summary and can turn it off (terms version 0.3).
 - **Where the data is kept**: on Google Cloud in Israel (REQ-10.4). No advertising, and student data is never sold or shared outside the school.
 
 How people see and agree to them:

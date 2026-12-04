@@ -1,13 +1,14 @@
-version: 0.2
+version: 0.3
 title: Terms of use (DRAFT)
 summary:
 - DRAFT for the pilot, not yet approved.
 - Evolora is learning software. Your teachers use it to give you lessons and follow your progress.
 - Evolora saves your answers, grades, recordings and teachers' comments, and how long you worked on each lesson and how often you were away from it.
 - Only you and your class's teachers see all this. Other students don't.
+- Your teachers get a daily email summary of their classes, which includes students' names.
 - Your data is kept on Google Cloud in Israel. No advertising, and nothing is sold or shared outside the school.
 ---
-# Terms of use (DRAFT, version 0.2)
+# Terms of use (DRAFT, version 0.3)
 
 **This is a draft for the pilot. It has not been approved yet, and a lawyer will check the final text before Evolora is used beyond the pilot.**
 
@@ -23,6 +24,8 @@ Evolora is learning software. Your teachers use it to give you lessons, practice
 
 ## Who can see it
 Only you and the teachers of your class. Other students can never see your work, grades or recordings. Teachers see only what belongs to their own class.
+
+Teachers get a daily email summary of their classes, which includes students' names. Each teacher gets only their own classes' summary, and can turn it off.
 
 ## How long it is kept
 - Recordings are kept until the end of the school year (the end of July), then deleted.
