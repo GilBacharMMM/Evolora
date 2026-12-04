@@ -1,7 +1,24 @@
 # Evolora: Roadmap
 
-**Status:** Draft 3: priorities set by Gil (2026-11-22, decision D-26)
-**Last updated:** 2026-11-22
+**Status:** Draft 4: priorities set by Gil (2026-11-22, decision D-26); progress refreshed
+**Last updated:** 2026-12-05
+
+## Where we are (2026-12-05)
+
+**Built:** everything in priorities 1, 2 and 3 of version 1 is on the test site, plus a few stage 2 items built early (drag-and-drop questions, time on lessons, word explanations, class language). REQ-5.3 email invites moved to Later (D-105).
+
+**Fixed since the code reviews:** all of ChatGPT's findings (D-99 to D-102). The last two gaps, students reading lessons not given to them and seeing hidden grades or their level with the browser's developer tools, were fixed in D-106.
+
+**Checked by Gil:** the teacher Settings page and the terms of use (version 0.3) (D-107).
+
+**Left before the pilot:**
+- Gil's checks of what is waiting on the test site (the lists in requirements.md).
+- The terms of use checked by a lawyer (REQ-10.8).
+- The real site: email isn't set up there yet (only the test site sends emails, D-94), and every deploy to it needs Gil's approval.
+- Exam files with their answers are public on GitHub (D-99): fine for the demo exam; real exams need a rule before they are written.
+- The teacher kit (REQ-4.25) and the Ministry of Education approval steps (docs/moe-approval-steps.he.md).
+
+**Put off by Gil (D-107):** the server checking a course's lesson order (D-96), screen tests in Edge, Firefox and Safari (Chrome only for now), and Q-48 (parents' letter).
 
 This document says what goes into each version. Each item refers to requirement numbers in [requirements.md](requirements.md). Every requirement in requirements.md is marked with its priority.
 
@@ -116,4 +133,7 @@ Each AI item first gets a cost estimate for Gil's approval.
 - REQ-6.8: game-like progress, points or coins
 - REQ-7.5: automatic translation
 - REQ-10.6: full privacy compliance (required before release beyond the pilot)
-- **Gil's future ideas, to discuss** (`docs/future-ideas.md`, 2026-11-27): lesson levels, lesson tags and a teacher README, language codes in lesson names, teachers skipping questions, matching two lists, ordering sentences, a new look for the app
+- **Gil's future ideas, to discuss** (`docs/future-ideas.md`, 2026-11-27, not for development yet): lesson levels, lesson tags and a teacher README, language codes in lesson names, teachers skipping questions, matching two lists, ordering sentences, a new look for the app
+- The server checking that a course's lessons are opened in order (D-96, D-107)
+- Screen tests in Edge, Firefox and Safari (REQ-11.1, D-107)
+- Q-48: the parents' letter (D-107)

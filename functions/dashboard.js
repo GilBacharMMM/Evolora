@@ -76,6 +76,26 @@ export function gradesShown(grades, lessonType) {
   return lessonType !== 'teaching'
 }
 
+// The student's own work without marks and grades, for a lesson whose grades are hidden (D-106).
+// Right and wrong, hints, solutions and the teacher's comments stay.
+export function withoutGrades(p) {
+  const clean = (st) => {
+    if (!st || typeof st !== 'object') return st
+    const { score, ...rest } = st
+    if (rest.checkAgain && typeof rest.checkAgain === 'object') {
+      const { score: s2, ...ca } = rest.checkAgain
+      rest.checkAgain = ca
+    }
+    return rest
+  }
+  const cleanAll = (qs) => (qs ? Object.fromEntries(Object.entries(qs).map(([k, v]) => [k, clean(v)])) : qs)
+  const { grade, keptGrade, ...out } = p
+  out.questions = cleanAll(out.questions)
+  if (out.history) out.history = Object.fromEntries(Object.entries(out.history).map(([k, list]) => [k, (list || []).map(clean)]))
+  if (Array.isArray(out.redos)) out.redos = out.redos.map(({ grade: g, ...r }) => ({ ...r, questions: cleanAll(r.questions) }))
+  return out
+}
+
 // The "not yet mastered" list (REQ-5.25, D-59): level 1 questions that ended wrong, whose
 // check-again question wasn't answered correctly, and whose red flag (if any) isn't cleared.
 // `questions`: [{ id, level }], `states`: the student's question states, `flags`: their flags

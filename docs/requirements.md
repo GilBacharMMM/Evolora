@@ -1528,7 +1528,7 @@ The test site can be filled with a standard set of test data with one command, b
 
 | # | Question | Notes |
 |---|---|---|
-| Q-48 | Parents' letter (REQ-10.8): a notice, or a consent form? | Gil is asking the school (2026-11-26): did parents sign the Ministry's general consent for digital tools in the parents' portal, and how does the school treat a tool the Ministry hasn't approved? Voice recordings may need parents' consent (research, docs/moe-approval-steps.he.md section 7.1). |
+| Q-48 | Parents' letter (REQ-10.8): a notice, or a consent form? | Gil is asking the school (2026-11-26): did parents sign the Ministry's general consent for digital tools in the parents' portal, and how does the school treat a tool the Ministry hasn't approved? Voice recordings may need parents' consent (research, docs/moe-approval-steps.he.md section 7.1). **Later (Gil, 2026-12-05, D-107): not needed for stage 1.** |
 
 ### Answered (2026-12-03)
 

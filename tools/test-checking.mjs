@@ -55,9 +55,11 @@ await as('test-student-2', async ({ db, answer }) => {
   const r = (await answer({ lessonId: LESSON, questionId: choiceQ.id, value: secret[choiceQ.id].correct })).data
   check('correct answer is marked correct', r.reply.result === 'correct')
   check("a right answer comes with its \"why it's right\" explanation (REQ-4.28)", !!secret[choiceQ.id].whyRight && r.reply.whyRight === secret[choiceQ.id].whyRight)
-  const p = (await getDoc(doc(db, 'progress', `test-student-2__${LESSON}`))).data()
+  const p = (await getDoc(doc(loader.db, 'progress', `test-student-2__${LESSON}`))).data()
   check('full marks saved', p.questions[choiceQ.id].score === 1)
-  check('student can read own progress', !!p)
+  let direct = false
+  try { await getDoc(doc(db, 'progress', `test-student-2__${LESSON}`)); direct = true } catch {}
+  check('a student gets their own work only through the checking service (D-106)', !direct)
   const again = (await answer({ lessonId: LESSON, questionId: choiceQ.id, value: [wrongChoice(choiceQ, secret[choiceQ.id])] })).data
   check('answering again changes nothing', again.reply.already === true)
 })
@@ -68,7 +70,8 @@ await as('test-student-3', async ({ answer, openTip }) => {
   check('1st wrong answer gives the hint', a.reply.result === 'tryAgain' && a.reply.hint === secret[choiceQ.id].hint)
   check('the correct answer is not sent yet', !JSON.stringify(a).includes('"correct":['))
   const b = (await answer({ lessonId: LESSON, questionId: choiceQ.id, value: secret[choiceQ.id].correct })).data
-  check('2nd attempt correct scores half', b.reply.result === 'correct' && b.state.score === 0.5)
+  check('2nd attempt correct scores half', b.reply.result === 'correct' && (await getDoc(doc(loader.db, 'progress', `test-student-3__${LESSON}`))).data().questions[choiceQ.id].score === 0.5)
+  check('the reply carries no marks (D-106)', b.state.score === undefined)
 
   let invalid = false
   try { await answer({ lessonId: LESSON, questionId: numberQ.id, value: 'abc' }) } catch (e) { invalid = e.code === 'functions/invalid-argument'; if (!invalid) console.log('    got:', e.code, e.message) }
@@ -92,7 +95,7 @@ await as('test-student-4', async ({ db, answer }) => {
   await answer({ lessonId: LESSON, questionId: choiceQ.id, checkAgain: true, value: wrongCa })
   const d = (await answer({ lessonId: LESSON, questionId: choiceQ.id, checkAgain: true, value: wrongCa })).data
   check('two wrong check-again answers show its answer', d.reply.result === 'wrong' && !!d.reply.correct)
-  const p = (await getDoc(doc(db, 'progress', `test-student-4__${LESSON}`))).data()
+  const p = (await getDoc(doc(loader.db, 'progress', `test-student-4__${LESSON}`))).data()
   check('the question still scores 0', p.questions[choiceQ.id].score === 0)
   let blocked = false
   try { await getDocs(collection(db, 'flags')) } catch { blocked = true }

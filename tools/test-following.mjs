@@ -155,8 +155,8 @@ try {
     check('the lesson grade is no longer pending', g.grade.pending === false)
   })
   check('a student cannot grade answers', await as('test-student-3', ({ call }) => refused(() => call('gradeAnswer', { classId: CLASS, lessonId: openLesson.lessonId, studentId: 'test-student-3', questionId: openLesson.q.id, score: 1 }))))
-  await as('test-student-3', async ({ db }) => {
-    const p = (await getDoc(doc(db, 'progress', `test-student-3__${openLesson.lessonId}`))).data()
+  await as('test-student-3', async ({ call }) => {
+    const p = (await call('myProgress', { lessonId: openLesson.lessonId })).progress
     check('the student sees the teacher\'s comment on their answer', p.questions[openLesson.q.id].teacherComment === 'Good start. What about the volume?')
   })
 

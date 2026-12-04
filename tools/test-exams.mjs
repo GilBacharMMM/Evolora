@@ -75,12 +75,12 @@ try {
     // The screen's timer ran out but the exam is still open for the student (another class's window,
     // D-102): nothing is submitted, the answer is saved, and the screen gets the end.
     const still = await call('examSubmit', { lessonId: EXAM, answers: { [questions[0].id]: right(questions[0]) }, auto: true })
-    const pStill = (await getDoc(doc(db, 'progress', `test-student-1__${EXAM}`))).data()
+    const pStill = (await getDoc(doc(ldb, 'progress', `test-student-1__${EXAM}`))).data()
     check('a timer that runs out while the exam is still open saves the answers and doesn\'t submit (D-102)', still.submitted === false && still.end > Date.now() && !pStill.submitted && pStill.examAnswers?.[questions[0].id] !== undefined, JSON.stringify(still))
     const wrongNumber = questions.find((q) => q.kind === 'number')
     await call('examSave', { lessonId: EXAM, questionId: wrongNumber.id, value: '1' })
     await call('examSave', { lessonId: EXAM, questionId: wrongNumber.id, value: '2' })
-    const p = (await getDoc(doc(db, 'progress', `test-student-1__${EXAM}`))).data()
+    const p = (await getDoc(doc(ldb, 'progress', `test-student-1__${EXAM}`))).data()
     check('answers are saved and can be changed before submitting', p.examAnswers[wrongNumber.id] === '2' && !p.submitted)
     for (const q of questions.filter((x) => x.id !== wrongNumber.id)) await call('examSave', { lessonId: EXAM, questionId: q.id, value: right(q) })
     check('the saved answers hold no right or wrong', !JSON.stringify(p).includes('correct'))

@@ -167,7 +167,7 @@ try {
       const value = q.kind === 'choice' || q.kind === 'drag' ? secret[q.id].correct : q.kind === 'number' ? String(secret[q.id].answer) : 'My answer for the test.'
       await call('answer', { lessonId: 'circles-teaching-1', questionId: q.id, value }).catch(notMine)
     }
-    const p = (await getDoc(doc(db, 'progress', `${S.seven}__circles-teaching-1`))).data()
+    const p = (await call('myProgress', { lessonId: 'circles-teaching-1' })).progress
     check('after the last answer the lesson is marked finished', p.finished === true)
   })
   await as('test-teacher-2', async ({ db, call }) => {

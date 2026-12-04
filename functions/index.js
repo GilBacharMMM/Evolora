@@ -18,7 +18,7 @@ import nodemailer from 'nodemailer'
 import { getStorage } from 'firebase-admin/storage'
 import { randomUUID } from 'node:crypto'
 import { AUTO_KINDS, answerCheckAgain, answerMain, checkAgainLeft, commonRemovals, isFinished, judge, lessonFinished, lessonGrade, NO_REMOVALS, readRemovals, receives, sendBackForCorrections, teacherScore, topicMinimum, examBlanks, validBlanks } from './check.js'
-import { averageGrade, coursePosition, dueFor, lateGrade, lessonCell, levelSuggestions, median, SUGGEST_FLAGS_WINDOW_MS, notMastered, sentBackLimit, sentBackTotals, studentStatus, toCsv, waitingAnswers } from './dashboard.js'
+import { averageGrade, coursePosition, dueFor, gradesShown, withoutGrades,lateGrade, lessonCell, levelSuggestions, median, SUGGEST_FLAGS_WINDOW_MS, notMastered, sentBackLimit, sentBackTotals, studentStatus, toCsv, waitingAnswers } from './dashboard.js'
 import { applyTimeReport, awayALot, awayLimit, timeSummary, validReport } from './time.js'
 import { CLASS_COLORS, WAIT_MS, afterWrong, makeCode, normalizeCode, validateCode, waitLeft } from './classcode.js'
 import { addDays, alertEmail, groupAlerts, israelDay, weekKey, weekRange, weeklyCheck } from './codealerts.js'
@@ -246,6 +246,16 @@ export const answer = onCallAgreed({ enforceAppCheck: false }, async (request) =
       })
     }
     await batch.commit()
+  }
+  // The question's marks aren't sent with the reply (D-106): the student's page gets them from
+  // myProgress, and only when the lesson's grades are shown to them.
+  if (result.state && typeof result.state === 'object') {
+    const { score, lastRequest, ...state } = result.state
+    if (state.checkAgain && typeof state.checkAgain === 'object') {
+      const { score: s2, ...ca } = state.checkAgain
+      state.checkAgain = ca
+    }
+    return { ...result, state }
   }
   return result
 })
@@ -1131,7 +1141,93 @@ export const lessonView = onCallAgreed(async (request) => {
   // from the next question). Questions removed for the class are hidden, answered or not (REQ-5.36).
   const byLevel = (b) => maxLevel < 3 && lesson.type !== 'exam' && !receives(b, maxLevel) && !answered[b.id]
   const hidden = v.topics.flatMap((t) => t.blocks.filter((b) => b.type === 'question' && (byLevel(b) || removals.questions.has(b.id))).map((b) => b.id))
-  return { hidden, minimum, minimumByTopic }
+  // Students get the lesson itself from here, not from the database (D-99, D-106): only a lesson
+  // given to them, without the questions they don't get and without any question's level, so they
+  // can't read other students' lessons or work out their own level. Exams come from examVersion.
+  const forStudent = classIds.length > 0 && lesson.type !== 'exam'
+  return { hidden, minimum, minimumByTopic, ...(forStudent ? { version, lesson: studentVersion(v, new Set(hidden)) } : {}) }
+})
+
+// A lesson version as a student may see it (D-106): questions they don't get are left out, and no
+// block says its level.
+function studentVersion(v, hidden) {
+  return {
+    ...v,
+    topics: v.topics.map((t) => ({
+      ...t,
+      blocks: t.blocks.filter((b) => !(b.type === 'question' && hidden.has(b.id))).map(({ level, ...b }) => b),
+    })),
+  }
+}
+
+// Firestore times become plain milliseconds, so the website gets numbers.
+function plain(x) {
+  if (x && typeof x.toMillis === 'function') return x.toMillis()
+  if (Array.isArray(x)) return x.map(plain)
+  if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, plain(v)]))
+  return x
+}
+
+// The assignments that give lessons to this student, in all their classes (REQ-5.7).
+async function myAssignments(uid) {
+  const m = await db.doc(`memberships/${uid}`).get()
+  const out = []
+  for (const c of m.exists ? m.data().classIds || [] : []) {
+    for (const d of (await db.collection(`classes/${c}/assignments`).get()).docs) {
+      const a = d.data()
+      if (a.everyone || (a.studentIds || []).includes(uid)) out.push(a)
+    }
+  }
+  return out
+}
+
+// Does the student see this lesson's grades? Yes when any assignment giving it to them shows them
+// (REQ-5.22, D-59), as the student's pages have always worked it out.
+const gradesVisible = (assignments, lessonId, type) => assignments.some((a) => (a.lessonIds || []).includes(lessonId) && gradesShown(a.grades, type))
+
+// The student's own work on one lesson (D-106). Students no longer read it from the database, so
+// the marks and grades of a lesson whose grades are hidden never reach their browser.
+export const myProgress = onCallAgreed(async (request) => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in first.')
+  const { lessonId } = request.data || {}
+  if (!validId(lessonId)) throw new HttpsError('invalid-argument', 'Missing lesson.')
+  const uid = request.auth.uid
+  const [p, l] = await Promise.all([db.doc(`progress/${progressId(uid, lessonId)}`).get(), db.doc(`lessons/${lessonId}`).get()])
+  if (!p.exists) return { progress: null }
+  const data = plain(p.data())
+  for (const st of Object.values(data.questions || {})) if (st) delete st.lastRequest
+  const visible = gradesVisible(await myAssignments(uid), lessonId, l.exists ? l.data().type : 'teaching')
+  return { progress: visible ? data : withoutGrades(data), gradesShown: visible }
+})
+
+// What the student's pages need about many lessons at once (D-106): finished, started, sent back,
+// and the grade only where the student may see it.
+export const myWork = onCallAgreed(async (request) => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in first.')
+  const ids = [...new Set((request.data?.lessonIds || []).filter(validId))].slice(0, 300)
+  const uid = request.auth.uid
+  if (!ids.length) return { lessons: {} }
+  const [progress, lessons, assignments] = await Promise.all([
+    db.getAll(...ids.map((l) => db.doc(`progress/${progressId(uid, l)}`))),
+    db.getAll(...ids.map((l) => db.doc(`lessons/${l}`))),
+    myAssignments(uid),
+  ])
+  const out = {}
+  ids.forEach((l, i) => {
+    const d = progress[i].exists ? progress[i].data() : null
+    if (!d) return (out[l] = { started: false, finished: false, finishedAt: null, grade: null, sentBack: null })
+    const g = d.keptGrade || (d.redo?.active ? d.redos?.[d.redos.length - 1]?.grade : null) || d.grade
+    const visible = gradesVisible(assignments, l, lessons[i].exists ? lessons[i].data().type : 'teaching')
+    const sb = d.sentBack
+    out[l] = {
+      started: true,
+      finished: d.finished === true,
+      finishedAt: toMillis(d.finishedAt),
+      grade: visible && g ? { percent: g.percent ?? null, pending: !!g.pending } : null,
+      sentBack: sb ? { mode: sb.mode, done: !!sb.done, mustReturn: sb.mustReturn !== false } : null,
+    }
+  })
+  return { lessons: out }
 })
 
 // Trying a lesson as a teacher (REQ-5.32): answers are checked as for a student, but nothing is

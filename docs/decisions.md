@@ -1122,7 +1122,7 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 6. **Due dates (11):** the student sees the same due date as the teacher (the latest assignment with a due date, D-60). A redo doesn't change when the lesson was finished, so it never adds a lateness penalty.
 7. **Topic minimums (12):** drag-and-drop questions count for a topic's minimum, as REQ-4.21 says; the "ran out of questions" red flag works for drag-and-drop and fill-in-the-blanks questions too. The lesson check counts them as well.
 8. **Exam screen (13, 14):** error messages follow a change of language; the countdown is no longer read aloud every second by screen readers (the 5-minute notice still is).
-**Not fixed now:** (3) students not chosen for a lesson could read its text from the database: lessons are public on GitHub anyway, and they still can't open or answer it. (8) a student using the browser's developer tools could see a hidden grade, or work out their level: to fix before wider use. (2) work in two classes: a question for Gil (Q-49), answered in D-100.
+**Not fixed now:** (3) students not chosen for a lesson could read its text from the database: lessons are public on GitHub anyway, and they still can't open or answer it. (8) a student using the browser's developer tools could see a hidden grade, or work out their level: to fix before wider use. **Both fixed later in D-106 (2026-12-05).** (2) work in two classes: a question for Gil (Q-49), answered in D-100.
 **Also noticed:** exam files in `lessons/` are public on GitHub with their answers. Fine for the demo exam; real exams need a rule before they are written.
 **Affects:** REQ-4.21, 4.26, 5.9, 5.23, 5.36, 6.5, 9.1, D-60, D-65
 
@@ -1180,4 +1180,25 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Decision:** later, on the wish list. In the beta, students have no email to receive invites, and the staff is small, so class codes (REQ-5.2) and adding co-teachers by email address (REQ-5.5) are enough.
 **Reason:** nobody in the beta would use it.
 **Affects:** REQ-5.3, REQ-5.5; roadmap; system-design 7.4
+
+### D-106: Students get lesson content and their own work through the checking service
+**Date:** 2026-12-05 · **Status:** Decided (Gil: "we must fix D-99") · **Decided by:** Gil, on Claude's plan
+**Context:** Two gaps left open in D-99: a student could read the text of a lesson not given to them straight from the database, and a student using the browser's developer tools could read marks the teacher hides (REQ-5.22) or work out their own level from which questions they got.
+**Decision:**
+1. Students can no longer read a lesson's content (its versions) or their own work (progress) from the database. Teachers still can, as before.
+2. The lesson page gets the lesson from the checking service, only for a lesson given to the student (or opened early for them), without the questions above their level or removed by the teacher, and with no question's level written on it. Exams still come only once open (D-96).
+3. The student's own work on a lesson comes from the checking service. When the lesson's grades are hidden from the student, it leaves out every mark and grade; right and wrong, hints, solutions and the teacher's comments stay. The reply to each answer no longer carries its mark; the page gets it with the work, and only when grades are shown.
+4. The lesson lists (home page, course pages) get, for all their lessons at once, whether each is started, finished or sent back, and the grade only where the student may see it.
+**What changes for people:** nothing visible. The student's lesson page fills in its marks a moment after an answer instead of at once, and work done in another tab shows when the student comes back to the page.
+**Reason:** hidden grades and secret levels (REQ-5.18, 5.22) should hold even for a student who knows how to look under the hood; needed before wider use.
+**Affects:** REQ-5.7, 5.18, 5.22, 10.1, D-17, D-96, D-99; system-design 4.3
+
+### D-107: Agenda choices of 2026-12-05
+**Date:** 2026-12-05 · **Status:** Decided · **Decided by:** Gil
+**Decision:**
+1. **The course order checked by the server** (from D-96: the server doesn't stop a student from opening a later lesson of a course early): later.
+2. **Screen tests in Edge, Firefox and Safari** (REQ-11.1, D-84): later; Chrome for now.
+3. **Q-48:** not needed for stage 1; later.
+4. **Checked by Gil:** the teacher Settings page (D-104) is OK; the terms of use version 0.3 are OK (a lawyer still checks them before wider use).
+**Affects:** D-84, D-96, D-104, Q-48, REQ-10.8, REQ-11.1; roadmap
 

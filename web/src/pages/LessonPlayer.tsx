@@ -1,9 +1,9 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BlanksQuestion } from '../components/BlanksQuestion'
 import { useClassLanguage } from '../i18n'
 import { requiredLanguage } from '../classwork'
 import { useTranslation } from 'react-i18next'
-import { doc, getDoc, onSnapshot } from 'firebase/firestore'
+import { doc, getDoc } from 'firebase/firestore'
 import { httpsCallable } from 'firebase/functions'
 import { db, functions } from '../site'
 import { lessonAccess, loadClasswork } from '../classwork'
@@ -145,23 +145,28 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
   const [minimumByTopic, setMinimumByTopic] = useState<Record<string, number> | null>(null)
   // Questions the teacher removed are among the hidden ones (REQ-5.36), so an exam waits for this.
   const [viewReady, setViewReady] = useState(trying)
+  // A student gets the lesson itself from the checking service (D-106): only lessons given to them,
+  // without the questions above their level and without levels.
+  const [studentLesson, setStudentLesson] = useState<{ version: number; lesson: LessonVersion } | null>(null)
+  const [viewKey, setViewKey] = useState(0)
   useEffect(() => {
     if (trying || !user) return
     let live = true
-    httpsCallable<{ lessonId: string }, { hidden: string[]; minimum?: number; minimumByTopic?: Record<string, number> }>(functions, 'lessonView')({ lessonId })
+    httpsCallable<{ lessonId: string }, { hidden: string[]; minimum?: number; minimumByTopic?: Record<string, number>; version?: number; lesson?: LessonVersion }>(functions, 'lessonView')({ lessonId })
       .then((r) => {
         if (!live) return
         setHidden(new Set(r.data.hidden))
         // The teacher may change the lesson's minimum questions per topic (REQ-4.21, 5.9).
         if (typeof r.data.minimum === 'number') setMinimumOverride(r.data.minimum)
         if (r.data.minimumByTopic) setMinimumByTopic(r.data.minimumByTopic)
+        if (r.data.lesson && typeof r.data.version === 'number') setStudentLesson({ version: r.data.version, lesson: r.data.lesson })
         setViewReady(true)
       })
       .catch(() => live && setViewReady(true))
     return () => {
       live = false
     }
-  }, [trying, user, lessonId])
+  }, [trying, user, lessonId, viewKey])
   // A student opens only lessons given to them that aren't locked (REQ-5.7, 6.12, D-55, D-57).
   const [gate, setGate] = useState<'checking' | 'open' | 'locked' | 'lockedByNotes' | 'lockedByDue' | 'lockedByExam' | 'notGiven'>(role === 'student' ? 'checking' : 'open')
   // Teachers always see grades; students only when the assignment shows them (REQ-5.22).
@@ -220,23 +225,54 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
       })
       .catch(() => live && setProblem('notAllowed'))
     if (trying) setProgress({})
-    const unsub = user && !trying
-      ? onSnapshot(
-          doc(db, 'progress', `${user.uid}__${lessonId}`),
-          (s) => live && setProgress(s.exists() ? (s.data() as Progress) : {}),
-          () => live && setProgress({}),
-        )
-      : () => {}
     return () => {
       live = false
-      unsub()
     }
-  }, [lessonId, user, trying])
+  }, [lessonId, trying])
+
+  // The student's own work comes from the checking service (D-106), so the marks of a lesson whose
+  // grades are hidden never reach the browser. It is read again after each answer, and when the
+  // student comes back to the page (the teacher may have graded or sent something back).
+  const [progressKey, setProgressKey] = useState(0)
+  const refreshProgress = useCallback(() => setProgressKey((k) => k + 1), [])
+  useEffect(() => {
+    if (!user || trying) return
+    let live = true
+    httpsCallable<{ lessonId: string }, { progress: Progress | null }>(functions, 'myProgress')({ lessonId })
+      .then((r) => live && setProgress(r.data.progress || {}))
+      .catch(() => live && setProgress((p) => p ?? {}))
+    return () => {
+      live = false
+    }
+  }, [lessonId, user, trying, progressKey])
+  useEffect(() => {
+    if (!user || trying) return
+    const onVisible = () => document.visibilityState === 'visible' && refreshProgress()
+    document.addEventListener('visibilitychange', onVisible)
+    return () => document.removeEventListener('visibilitychange', onVisible)
+  }, [user, trying, refreshProgress])
+  useEffect(() => {
+    if (trying || !Object.keys(local).length) return
+    const id = setTimeout(refreshProgress, 600)
+    return () => clearTimeout(id)
+  }, [local, trying, refreshProgress])
 
   // The version the student started stays theirs (REQ-4.7).
   const versionNumber = progress === null || currentVersion === null ? null : progress.version || currentVersion
+  // A redo may move the student to a newer version (REQ-6.5): get the lesson again.
+  useEffect(() => {
+    if (studentLesson && versionNumber !== null && studentLesson.version !== versionNumber) setViewKey((k) => k + 1)
+  }, [studentLesson, versionNumber])
+  useEffect(() => {
+    if (role !== 'student' || lessonType === null || lessonType === 'exam') return
+    if (studentLesson) setLesson(studentLesson.lesson)
+    // The checking service didn't send the lesson: it isn't given to this student.
+    else if (viewReady) setProblem('notAllowed')
+  }, [role, lessonType, studentLesson, viewReady])
   useEffect(() => {
     if (versionNumber === null || lessonType === null) return
+    // Students get other lessons from lessonView, above (D-106).
+    if (role === 'student' && lessonType !== 'exam') return
     let live = true
     // A student gets an exam's questions from the checking service, only once the exam is open
     // for them (REQ-4.26, D-96); the database doesn't let students read them directly.
@@ -310,10 +346,12 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
   useEffect(() => {
     if (!finished || role !== 'student' || progress === null || progress.finished || askedToFinish.current) return
     askedToFinish.current = true
-    httpsCallable(functions, 'finishLesson')({ lessonId }).catch(() => {
-      askedToFinish.current = false
-    })
-  }, [finished, role, progress, lessonId])
+    httpsCallable(functions, 'finishLesson')({ lessonId })
+      .then(refreshProgress)
+      .catch(() => {
+        askedToFinish.current = false
+      })
+  }, [finished, role, progress, lessonId, refreshProgress])
 
   // Opening a comment from the comments inbox (REQ-4.27): the lesson opens at the comment's place.
   const jumped = useRef(false)
@@ -448,7 +486,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
             </button>
           </div>
         )}
-        <SentBackBanner lessonId={lessonId} sentBack={progress?.sentBack} isStudent={role === 'student'} />
+        <SentBackBanner lessonId={lessonId} sentBack={progress?.sentBack} isStudent={role === 'student'} onChanged={refreshProgress} />
         {progress?.redo?.active && (
           <div className="try-banner redo-banner" role="note">
             <Ui>{progress.redo.counts ? t('lesson.redoCounts') : t('lesson.redoPractice')}</Ui>
@@ -551,7 +589,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
             <p>
               <Ui>{t('lesson.end')}</Ui>
             </p>
-            {progress?.sentBack?.mode === 'review' && <SentBackBanner lessonId={lessonId} sentBack={progress.sentBack} isStudent={role === 'student'} />}
+            {progress?.sentBack?.mode === 'review' && <SentBackBanner lessonId={lessonId} sentBack={progress.sentBack} isStudent={role === 'student'} onChanged={refreshProgress} />}
             {showGrades && countingGrade?.outOf ? (
               <p className="lesson-grade">
                 <Ui>{countingGrade.pending ? t('lesson.gradePending') : t('lesson.yourGrade', { percent: countingGrade.percent })}</Ui>
@@ -567,6 +605,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
                   scrolled.current = true
                   window.scrollTo(0, 0)
                   await httpsCallable(functions, 'startRedo')({ lessonId }).catch(() => {})
+                  refreshProgress()
                 }}
               >
                 <Ui>{t('lesson.redo')}</Ui>
@@ -587,7 +626,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
 // A lesson the teacher sent back (REQ-5.14, D-59). For review: the teacher's comments come first,
 // with "I've read the comments", which unlocks new lessons. For corrections: which questions to
 // answer again.
-function SentBackBanner({ lessonId, sentBack, isStudent }: { lessonId: string; sentBack: Progress['sentBack']; isStudent: boolean }) {
+function SentBackBanner({ lessonId, sentBack, isStudent, onChanged }: { lessonId: string; sentBack: Progress['sentBack']; isStudent: boolean; onChanged?: () => void }) {
   const { t } = useTranslation()
   const [busy, setBusy] = useState(false)
   if (!sentBack || sentBack.done) return null
@@ -608,7 +647,9 @@ function SentBackBanner({ lessonId, sentBack, isStudent }: { lessonId: string; s
           disabled={busy}
           onClick={() => {
             setBusy(true)
-            httpsCallable(functions, 'readComments')({ lessonId }).catch(() => setBusy(false))
+            httpsCallable(functions, 'readComments')({ lessonId })
+              .then(() => onChanged?.())
+              .catch(() => setBusy(false))
           }}
         >
           <Ui>{t('lesson.readComments')}</Ui>
