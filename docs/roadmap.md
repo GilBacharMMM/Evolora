@@ -44,7 +44,7 @@ REQ-1.2, 1.3 key principles; REQ-2.1, 2.2 roles and admin through Claude; REQ-2.
 
 **Built early, without new decisions (2026-11-25, D-76):** REQ-5.33 time on lessons and time away (stage 2), REQ-4.29 word explanations (stage 2), REQ-9.5 class language (later), and the checking service refusing work before the terms of use are agreed. On the test site, waiting for Gil's checks.
 
-**Priority 3 progress:** on the test site (2026-11-23): REQ-5.29 success rate per question, 4.9 library search, 5.21 archiving courses, 9.6 teacher changes a student's language, 5.5 co-teachers (D-62), 5.16 and 10.2 messages, 6.5 redo (D-63), marking up answers in 5.12 (D-64), 4.7 lesson versions (already worked since part 2; now checked by an automatic test), and 4.26 and 5.23 exams with time windows, timer and locks (D-65). Audio answers and comments (6.6, 5.13) added with Gil's choices (D-67). From stage 2, drag-and-drop questions (part of 4.12, D-70), at Gil's request. Still open in priority 3: email features (5.3, 5.31, 10.7), which need an email account. **Update (2026-12-04):** REQ-10.7 class-code guessing alerts (D-103) and REQ-5.31 the teachers' daily email with a Settings page (D-104) are on the test site, waiting for Gil's checks. Still open: REQ-5.3 email invites.
+**Priority 3 progress:** on the test site (2026-11-23): REQ-5.29 success rate per question, 4.9 library search, 5.21 archiving courses, 9.6 teacher changes a student's language, 5.5 co-teachers (D-62), 5.16 and 10.2 messages, 6.5 redo (D-63), marking up answers in 5.12 (D-64), 4.7 lesson versions (already worked since part 2; now checked by an automatic test), and 4.26 and 5.23 exams with time windows, timer and locks (D-65). Audio answers and comments (6.6, 5.13) added with Gil's choices (D-67). From stage 2, drag-and-drop questions (part of 4.12, D-70), at Gil's request. Still open in priority 3: email features (5.3, 5.31, 10.7), which need an email account. **Update (2026-12-04):** REQ-10.7 class-code guessing alerts (D-103) and REQ-5.31 the teachers' daily email with a Settings page (D-104) are on the test site, waiting for Gil's checks. REQ-5.3 email invites moved to Later (wish list, D-105), so priority 3 is built.
 
 **Done when:** the demo lessons (Archimedes, circles, circles practice) are loaded, Gil assigns them to a real class, the students complete them, and Gil follows them on the dashboard and grades their open answers.
 
@@ -73,7 +73,6 @@ REQ-1.2, 1.3 key principles; REQ-2.1, 2.2 roles and admin through Claude; REQ-2.
 | REQ-4.26, 5.23 | Exams; exam time window, lock and timer |
 | REQ-4.7 | Lesson versions (until then, Claude reloads a changed lesson only when no student is in the middle of it, or after checking with Gil) |
 | REQ-4.9 | Lesson library search |
-| REQ-5.3 | Email invites (co-teachers, REQ-5.5, moved to priority 1 by Gil, D-66) |
 | REQ-5.12 (marking up), 5.13 (audio comments) | Marking up answers; audio comments |
 | REQ-5.16, 10.2 | Messages |
 | REQ-5.21 | Archiving courses |
@@ -109,6 +108,7 @@ Each AI item first gets a cost estimate for Gil's approval.
 
 ## Later / ideas
 
+- REQ-5.3: students join a class by an email invite; maybe also emailing co-teachers when they're added (wish list, after the pilot: in the beta students have no email and the staff is small, D-105)
 - REQ-2.4: creators who are not teachers
 - REQ-3.3: school accounts after Ministry approval, and Ministry of Education sign-in
 - REQ-4.13: simulations built into Evolora

@@ -552,8 +552,10 @@ The teacher can **reset** the code (the old one stops working) and **turn joinin
 - [ ] After 10 wrong codes in a row, the student sees a message asking them to wait 5 minutes.
 - [ ] A student can't leave a class on their own; only the teacher can remove a student (REQ-5.4).
 
-**REQ-5.3: Join by email invite** (Priority 3: later)
+**REQ-5.3: Join by email invite** (Later: wish list, after the pilot; Gil, 2026-12-04, D-105)
 A teacher enters students' email addresses. Each student gets an email with a link that adds them to the class.
+
+Moved out of the pilot: in the beta, students have no email to receive invites, and the staff is small, so class codes (REQ-5.2) and adding co-teachers by email address (REQ-5.5) are enough. When it comes back, also consider emailing a co-teacher when they're added, and inviting a teacher who hasn't signed in yet.
 
 *Acceptance criteria:*
 - [ ] A teacher invites a student by email; the student receives the email, clicks the link, and joins the class.
