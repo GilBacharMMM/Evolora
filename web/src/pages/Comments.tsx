@@ -21,15 +21,21 @@ export interface CommentRow {
 
 const call = <T,>(name: string, data: unknown = {}) => httpsCallable<unknown, T>(functions, name)(data).then((r) => r.data)
 
-// Teachers' comments on lessons (REQ-4.27, D-93).
-// mode 'inbox': the system admin's comments inbox: every comment, newest first, each marked
-// "done" or "not taken"; clicking one opens the lesson at its place.
+// The inbox folders (D-116): New first, Handled (marked "done" or "not taken"), All last.
+type Folder = 'new' | 'handled' | 'all'
+const FOLDERS: Folder[] = ['new', 'handled', 'all']
+const inFolder = (c: CommentRow, f: Folder) => f === 'all' || (f === 'new' ? c.status === 'new' : c.status !== 'new')
+
+// Teachers' comments on lessons (REQ-4.27, D-93, D-116).
+// mode 'inbox': the system admin's comments inbox, newest first, in folders: a new comment can be
+// marked "done" or "not taken"; a handled one has an Open button that makes it new again.
+// Clicking a comment's lesson opens the lesson at its place.
 // mode 'mine': the comments a teacher sent, with the admin's mark.
 export function Comments({ mode }: { mode: 'inbox' | 'mine' }) {
   const { t, i18n } = useTranslation()
   const [rows, setRows] = useState<CommentRow[] | null>(null)
   const [failed, setFailed] = useState(false)
-  const [filter, setFilter] = useState<'all' | 'new'>('all')
+  const [filter, setFilter] = useState<Folder>('new')
 
   useEffect(() => {
     let live = true
@@ -47,7 +53,7 @@ export function Comments({ mode }: { mode: 'inbox' | 'mine' }) {
   }
   const when = (at: number | null) => (at ? new Date(at).toLocaleString(i18n.language, { dateStyle: 'medium', timeStyle: 'short' }) : '')
   const open = (c: CommentRow) => navigate(`/lesson/${c.lessonId}${c.place ? `#place-${encodeURIComponent(c.place)}` : ''}`)
-  const shown = rows?.filter((c) => filter === 'all' || c.status === 'new') || []
+  const shown = rows?.filter((c) => mode === 'mine' || inFolder(c, filter)) || []
 
   return (
     <main className="page narrow">
@@ -62,14 +68,14 @@ export function Comments({ mode }: { mode: 'inbox' | 'mine' }) {
       {rows === null && !failed && <p className="loading">{t('common.loading')}</p>}
       {rows && mode === 'inbox' && rows.length > 0 && (
         <div className="comment-filter" role="group" aria-label={t('comments.inboxTitle')}>
-          <button type="button" className={`button small ${filter === 'all' ? 'primary' : 'secondary'}`} aria-pressed={filter === 'all'} onClick={() => setFilter('all')}>
-            {t('comments.all')} ({rows.length})
-          </button>
-          <button type="button" className={`button small ${filter === 'new' ? 'primary' : 'secondary'}`} aria-pressed={filter === 'new'} onClick={() => setFilter('new')}>
-            {t('comments.onlyNew')} ({rows.filter((c) => c.status === 'new').length})
-          </button>
+          {FOLDERS.map((f) => (
+            <button key={f} type="button" className={`button small ${filter === f ? 'primary' : 'secondary'}`} aria-pressed={filter === f} onClick={() => setFilter(f)}>
+              {t(`comments.folder.${f}`)} ({rows.filter((c) => inFolder(c, f)).length})
+            </button>
+          ))}
         </div>
       )}
+      {rows && mode === 'inbox' && rows.length > 0 && shown.length === 0 && <p className="card message-card">{t(`comments.noneIn.${filter}`)}</p>}
       {rows && rows.length === 0 && <p className="card message-card">{mode === 'inbox' ? t('comments.noneInbox') : t('comments.noneMine')}</p>}
       <ul className="comment-list">
         {shown.map((c) => (
@@ -97,12 +103,20 @@ export function Comments({ mode }: { mode: 'inbox' | 'mine' }) {
                 <button type="button" className="button small secondary" onClick={() => open(c)}>
                   {t('comments.openLesson')}
                 </button>
-                <button type="button" className={`button small ${c.status === 'done' ? 'primary' : 'secondary'}`} aria-pressed={c.status === 'done'} onClick={() => mark(c.id, c.status === 'done' ? 'new' : 'done')}>
-                  {t('comments.status.done')}
-                </button>
-                <button type="button" className={`button small ${c.status === 'notTaken' ? 'primary' : 'secondary'}`} aria-pressed={c.status === 'notTaken'} onClick={() => mark(c.id, c.status === 'notTaken' ? 'new' : 'notTaken')}>
-                  {t('comments.status.notTaken')}
-                </button>
+                {c.status === 'new' ? (
+                  <>
+                    <button type="button" className="button small secondary" onClick={() => mark(c.id, 'done')}>
+                      {t('comments.status.done')}
+                    </button>
+                    <button type="button" className="button small secondary" onClick={() => mark(c.id, 'notTaken')}>
+                      {t('comments.status.notTaken')}
+                    </button>
+                  </>
+                ) : (
+                  <button type="button" className="button small secondary" onClick={() => mark(c.id, 'new')}>
+                    {t('comments.reopen')}
+                  </button>
+                )}
               </div>
             )}
           </li>
