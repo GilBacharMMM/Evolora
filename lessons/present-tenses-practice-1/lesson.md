@@ -453,7 +453,7 @@ Choose the correct sentence.
 - Solution: "She is doing her homework at the moment." Is + doing.
 - Why it's right: Correct. "At the moment" takes the Present Progressive: is + verb-ing.
 
-## [QUESTION: matching] [LEVEL 1] [NEW: requested by Gil, 2026-12-05; verbs suggested by Claude]
+## [QUESTION: matching] [LEVEL 1]
 
 Match each verb in the Present Progressive with its Present Simple form (for "he", "she" or "it").
 
@@ -469,7 +469,7 @@ Match each verb in the Present Progressive with its Present Simple form (for "he
 - Why it's right: Correct. Present Simple with he, she or it: add "-s", "-es" after "ch", and "-ies" for a consonant + "y".
 - Tip: How do I spell he/she/it verbs? | Most verbs add "-s" (run → runs). Verbs ending in ch, sh, s, x or o add "-es" (watch → watches). A consonant + "y" becomes "-ies" (study → studies).
 
-## [QUESTION: sorting] [LEVEL 1] [NEW: requested by Gil, 2026-12-05; story written by Claude]
+## [QUESTION: sorting] [LEVEL 1]
 
 Put the story of Little Red Riding Hood in the right order. Drag a sentence up or down, or move it with the arrows.
 
