@@ -29,6 +29,8 @@ Small programs Claude runs while working on Evolora. Gil doesn't need to run the
 | `test-priority3.mjs` | End-to-end test of co-teachers (adding by email, "last change counts"), archiving a course, and a teacher changing a student's language. Cleans up after itself. | REQ-5.5, 5.21, 9.6 |
 | `test-ask-teacher.mjs` | End-to-end test of a student asking the teacher about marked words in a lesson: the question reaches the conversation with the lesson's name, the marked words and the right place for the teacher and the student, counts as unread, and is refused for teachers, exams, and lessons or classes not given to the student. Cleans up after itself. | REQ-6.16 |
 | `test-lesson-levels.mjs` | End-to-end test of lesson levels: gives a test-class lesson level 3 and Test Student 1 level 2 for the time of the test; checks the lesson is skipped for them and refused by the checking service, that a started lesson stays, that students can't read lesson levels, "not for this level" on the dashboard and in the lesson's results, that giving the lesson by name brings it back with questions and no level in what the student receives, and that raising and lowering the student's level brings it back and hides it again. Puts everything back. | REQ-4.32 |
+| `test-match.mjs` | End-to-end test of matching questions with the verbs question in the present tenses practice lesson: incomplete or repeated answers refused, marks and locked lines after a wrong attempt, 5 attempts for 7 items, half marks on the 2nd attempt, the right pairs and a red flag when every attempt fails, trying and "Show answer" for teachers. Gives the lesson to the test students by name if needed, and cleans up. | REQ-4.33 |
+| `test-sort.mjs` | End-to-end test of sorting questions with the Red Riding Hood story in the same lesson: each student's starting order (never the right one, the same every time), marks and locked sentences, 4 attempts for 6 sentences, half marks on the 2nd attempt, the right order and a red flag when every attempt fails, trying and "Show answer" for teachers. Cleans up. | REQ-4.34 |
 | `test-messages.mjs` | End-to-end test of messages: a student writes, both teachers of the class read and reply, the unread notices, and that other students, other teachers and people outside the class can't read or write. Cleans up after itself. | REQ-5.16, 10.2, 5.27 |
 | `test-redo.mjs` | End-to-end test of redoing a lesson, with "redo counts" on (a worse redo lowers the grade) and off (the grade stays). Cleans up after itself. | REQ-6.5, 5.9 |
 | `test-versions.mjs` | End-to-end test of lesson versions: a student who started keeps their version; a student who starts after a change gets the new one. Adds a changed version for a moment and puts the lesson back. | REQ-4.7 |
@@ -70,6 +72,8 @@ node tools/test-priority3.mjs
 node tools/test-messages.mjs
 node tools/test-ask-teacher.mjs
 node tools/test-lesson-levels.mjs
+node tools/test-match.mjs
+node tools/test-sort.mjs
 node tools/test-redo.mjs
 node tools/test-versions.mjs
 node tools/test-exams.mjs

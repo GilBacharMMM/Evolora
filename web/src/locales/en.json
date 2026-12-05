@@ -469,7 +469,8 @@
     "flagLevelMixed": "the signs for a level change disagree, so there is no suggestion: {{reasons}}",
     "notForLevel": "not for this level",
     "notForLevelList": "Don't get this lesson because of their level ({{count}}): {{names}}",
-    "allAtLevel": "Every student given this lesson is at its level or above."
+    "allAtLevel": "Every student given this lesson is at its level or above.",
+    "flagSort": "Sorting question {{question}}: every attempt failed"
   },
   "library": {
     "search": "Search by title",
@@ -682,5 +683,16 @@
       "5": "Friday",
       "6": "Saturday"
     }
+  },
+  "sort": {
+    "howTo": "Put the sentences in order: drag a sentence up or down by its handle (⠿), or move it with the arrows.",
+    "up": "Move up: {{sentence}}",
+    "down": "Move down: {{sentence}}",
+    "handle": "Drag to move: {{sentence}}",
+    "moved": "Moved to place {{place}} of {{count}}.",
+    "place": "Place {{place}}",
+    "someWrong_one": "1 sentence is not in its place yet (marked red). The sentences in their places (green) stay.",
+    "someWrong_other": "{{count}} sentences are not in their places yet (marked red). The sentences in their places (green) stay.",
+    "theRightOrder": "The right order:"
   }
 }

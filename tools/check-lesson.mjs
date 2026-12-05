@@ -11,11 +11,11 @@ import path from 'node:path'
 const BLOCK_TYPES = new Set([
   'TEXT', 'NOTE BOX', 'IMAGE', 'TABLE', 'FORMULA', 'VIDEO', 'AUDIO', 'SIMULATION',
   'LINK LIST', 'SOLVED EXAMPLE', 'QUOTE',
-  'QUESTION: multiple choice', 'QUESTION: number', 'QUESTION: open', 'QUESTION: audio', 'QUESTION: drag and drop', 'QUESTION: fill in the blanks', 'QUESTION: matching',
+  'QUESTION: multiple choice', 'QUESTION: number', 'QUESTION: open', 'QUESTION: audio', 'QUESTION: drag and drop', 'QUESTION: fill in the blanks', 'QUESTION: matching', 'QUESTION: sorting',
 ])
 const LESSON_TYPES = ['teaching lesson', 'practice lesson', 'exam']
 const LANGUAGES = ['he', 'ar', 'en']
-const FIELD = /^- (Hint|Solution|Why it's right|Answer|Unit|Grading instructions|Tip|Spot|Extra card|Pair|Extra item|Words|Extra words|file|caption|source|link|title|start|end|intro text|instructions for the student):\s*(.*)$/i
+const FIELD = /^- (Hint|Solution|Why it's right|Answer|Unit|Grading instructions|Tip|Spot|Extra card|Pair|Extra item|Sentence|Words|Extra words|file|caption|source|link|title|start|end|intro text|instructions for the student):\s*(.*)$/i
 const NUMBER = /^-?\d+(\.\d+)?$/
 const TIME = /^\d{1,2}:\d{2}(:\d{2})?$/
 
@@ -38,6 +38,7 @@ function fieldsOf(lines) {
   const extraCards = []
   const pairs = []
   const extraItems = []
+  const sentences = []
   for (const { text, n } of lines) {
     if (text.startsWith('>')) continue
     const f = text.match(FIELD)
@@ -49,12 +50,13 @@ function fieldsOf(lines) {
       else if (key === 'extra card') extraCards.push({ value, n })
       else if (key === 'pair') pairs.push({ value, n })
       else if (key === 'extra item') extraItems.push({ value, n })
+      else if (key === 'sentence') sentences.push({ value, n })
       else fields[key] = { value, n }
     } else if (/^- /.test(text) && !fields.hint && !fields.solution && tips.length === 0) {
       choices.push({ text: text.slice(2).trim(), n, correct: text.startsWith('- (✔)') })
     }
   }
-  return { fields, choices, tips, spots, extraCards, pairs, extraItems }
+  return { fields, choices, tips, spots, extraCards, pairs, extraItems, sentences }
 }
 
 function checkLesson(target) {
@@ -164,11 +166,11 @@ function checkLesson(target) {
   let noTips = 0
   let noWhy = 0
   for (const b of blocks) {
-    const { fields, choices, tips, spots, extraCards, pairs, extraItems } = fieldsOf(b.lines)
+    const { fields, choices, tips, spots, extraCards, pairs, extraItems, sentences } = fieldsOf(b.lines)
     const isQuestion = b.type.startsWith('QUESTION')
-    const isAuto = b.type === 'QUESTION: multiple choice' || b.type === 'QUESTION: number' || b.type === 'QUESTION: drag and drop' || b.type === 'QUESTION: fill in the blanks' || b.type === 'QUESTION: matching'
+    const isAuto = b.type === 'QUESTION: multiple choice' || b.type === 'QUESTION: number' || b.type === 'QUESTION: drag and drop' || b.type === 'QUESTION: fill in the blanks' || b.type === 'QUESTION: matching' || b.type === 'QUESTION: sorting' || b.type === 'QUESTION: sorting'
     // Questions with several parts (drag and drop, fill in the blanks, matching) have no check-again question (D-70, D-78).
-    const multiPart = b.type === 'QUESTION: drag and drop' || b.type === 'QUESTION: fill in the blanks' || b.type === 'QUESTION: matching'
+    const multiPart = b.type === 'QUESTION: drag and drop' || b.type === 'QUESTION: fill in the blanks' || b.type === 'QUESTION: matching' || b.type === 'QUESTION: sorting'
     const levelTag = b.tags.find((t) => /^LEVEL\s*\d$/.test(t))
     const level = levelTag ? Number(levelTag.replace(/\D/g, '')) : null
     const isExtra = b.tags.includes('EXTRA')
@@ -322,6 +324,17 @@ function checkLesson(target) {
       }
       if (b.checkAgain.length) err(b.checkAgain[0].n, 'Matching questions have no check-again question (D-110).')
     }
+    // Sorting sentences (REQ-4.34, D-111): 3 to 10 "- Sentence:" lines, in the right order.
+    if (b.type === 'QUESTION: sorting') {
+      if (sentences.length < 3 || sentences.length > 10) err(b.n, `Sorting: write 3 to 10 sentences, one "- Sentence:" line each, in the right order (found ${sentences.length}).`)
+      const seen = new Set()
+      for (const s of sentences) {
+        if (!s.value) err(s.n, 'Sorting: a sentence is empty.')
+        else if (seen.has(s.value)) err(s.n, `Sorting: the sentence "${s.value}" is written twice.`)
+        seen.add(s.value)
+      }
+      if (b.checkAgain.length) err(b.checkAgain[0].n, 'Sorting questions have no check-again question (D-111).')
+    }
 
     // Fill in the blanks (REQ-4.30, D-78): blanks of one kind only.
     if (b.type === 'QUESTION: fill in the blanks') {
@@ -362,7 +375,7 @@ function checkLesson(target) {
   // Topics: enough questions for the minimum (REQ-4.21)
   if (!isExam && minimum >= 1) {
     for (const t of topics) {
-      if (t.level1 + t.extra < minimum) err(t.n, `Topic "${t.name}" has ${t.level1 + t.extra} level ${[2, 3].includes(lessonLevel) ? lessonLevel : 1} questions checked automatically (multiple choice, number, drag-and-drop, fill in the blanks or matching); the minimum is ${minimum} (REQ-4.21).`)
+      if (t.level1 + t.extra < minimum) err(t.n, `Topic "${t.name}" has ${t.level1 + t.extra} level ${[2, 3].includes(lessonLevel) ? lessonLevel : 1} questions checked automatically (multiple choice, number, drag-and-drop, fill in the blanks, matching or sorting); the minimum is ${minimum} (REQ-4.21).`)
       else if (t.extra === 0 && t.level1 <= minimum && minimum > 1) warn(t.n, `Topic "${t.name}" has no extra practice questions ([EXTRA]); a student who makes a mistake may run out of questions.`)
     }
   }

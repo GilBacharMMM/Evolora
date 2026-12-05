@@ -18,7 +18,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 
-const FIELD = /^- (Hint|Solution|Why it['’]s right|Answer|Unit|Grading instructions|Tip|Spot|Extra card|Pair|Extra item|Words|Extra words|file|caption|source|link|title|start|end|intro text|instructions for the student):\s*(.*)$/i
+const FIELD = /^- (Hint|Solution|Why it['’]s right|Answer|Unit|Grading instructions|Tip|Spot|Extra card|Pair|Extra item|Sentence|Words|Extra words|file|caption|source|link|title|start|end|intro text|instructions for the student):\s*(.*)$/i
 const LATEX = /\\[a-zA-Z]+|\^|_\{/
 const WORDS = /[֐-׿؀-ۿA-Za-z]{2,}/
 const TYPE_KEYS = {
@@ -34,6 +34,7 @@ const QUESTION_KINDS = {
   'QUESTION: drag and drop': 'drag',
   'QUESTION: fill in the blanks': 'blanks',
   'QUESTION: matching': 'match',
+  'QUESTION: sorting': 'sort',
 }
 
 // An item of a matching question (REQ-4.33): text (with formulas), or a small picture written as
@@ -75,6 +76,8 @@ function readBody(lines) {
   // Matching questions (REQ-4.33): pairs, and extra items in the second list that match nothing.
   const pairs = []
   const extraItems = []
+  // Sorting questions (REQ-4.34): the sentences, in the right order.
+  const sentences = []
   let lastField = null
   let seenFieldOrChoice = false
   for (const raw of lines) {
@@ -100,6 +103,9 @@ function readBody(lines) {
         lastField = null
       } else if (key === 'extra item') {
         extraItems.push(value.trim())
+        lastField = null
+      } else if (key === 'sentence') {
+        sentences.push(value.trim())
         lastField = null
       } else if (key === 'tip') {
         const [title, ...rest] = value.split('|')
@@ -127,7 +133,7 @@ function readBody(lines) {
     lastField = null
     if (!seenFieldOrChoice) text.push(stripNew(raw))
   }
-  return { text: tidy(text.join('\n')), choices, fields, tips, spots, extraCards, pairs, extraItems }
+  return { text: tidy(text.join('\n')), choices, fields, tips, spots, extraCards, pairs, extraItems, sentences }
 }
 
 // Removes extra blank lines at the start and end, and runs of blank lines.
@@ -309,6 +315,8 @@ export function parseLesson(target) {
           const leftItems = kind === 'match' ? body.pairs.map((p, n) => toItem(p.left, `a${n + 1}`)) : []
           const rightRaw = kind === 'match' ? [...new Set([...body.pairs.map((p) => p.right), ...body.extraItems])].sort((x, y) => sortKey(x).localeCompare(sortKey(y))) : []
           const rightItems = rightRaw.map((raw, n) => toItem(raw, `b${n + 1}`))
+          // Sorting (REQ-4.34): numbered in alphabetical order, so the saved lesson doesn't give the order away.
+          const sortItems = kind === 'sort' ? [...new Set(body.sentences)].sort((x, y) => x.localeCompare(y)).map((text, n) => ({ id: `s${n + 1}`, text })) : []
           const qImage = kind !== 'match' && body.fields.file ? { type: 'image', file: body.fields.file, caption: body.fields.caption || '', source: body.fields.source || '', storagePath: null } : null
           if (qImage) images.push({ block: qImage, localPath: path.join(dir, body.fields.file) })
           const q = {
@@ -325,11 +333,14 @@ export function parseLesson(target) {
             ...(qImage ? { image: qImage } : {}),
             ...(kind === 'drag' ? { spots: body.spots.map((sp) => ({ x: sp.x, y: sp.y })), cards } : {}),
             ...(kind === 'match' ? { left: leftItems, right: rightItems } : {}),
+            ...(kind === 'sort' ? { items: sortItems } : {}),
             ...(kind === 'blanks' ? { blanksKind: bKind, blanks: bl.brackets.map((_, i) => (blankOptions ? { options: blankOptions[i] } : {})), ...(wordCards ? { cards: wordCards } : {}) } : {}),
           }
           secret[id] = {
             correct:
-              kind === 'match'
+              kind === 'sort'
+                ? body.sentences.map((t) => sortItems.find((it) => it.text === t)?.id)
+                : kind === 'match'
                 ? body.pairs.map((p) => rightItems[rightRaw.indexOf(p.right)]?.id)
                 : kind === 'drag'
                 ? body.spots.map((sp) => cards.find((c) => c.text === sp.card)?.id)

@@ -12,10 +12,11 @@ import { Markdown } from '../lesson/Rich'
 import { BackButton } from '../components/BackButton'
 import { TypeChip } from '../components/TypeChip'
 import type { LessonVersion, Question } from '../lesson/types'
+import { SortList, sortStartOrder } from '../components/SortQuestion'
 
 interface ExamResult {
   released: boolean
-  questions: Record<string, { attempts: unknown[]; result: string; score: number | null; solution?: string | null; correct?: { choices?: string[]; number?: number; blanks?: string[] }; graded?: boolean; teacherComment?: string | null }>
+  questions: Record<string, { attempts: unknown[]; result: string; score: number | null; solution?: string | null; correct?: { choices?: string[]; number?: number; blanks?: string[]; order?: string[] }; graded?: boolean; teacherComment?: string | null }>
   grade: { percent: number | null; pending: boolean }
 }
 
@@ -218,6 +219,8 @@ export function ExamPlayer({
 function ExamInput({ q, uid, value, onChange }: { q: Question; uid: string; value: unknown; onChange: (v: unknown, now?: boolean) => void }) {
   const { t } = useTranslation()
   if (q.kind === 'blanks') return <ExamBlanks q={q} uid={uid} value={value} onChange={onChange} />
+  // Sorting in an exam (REQ-4.34, D-111): one attempt; the order counts once the student moves a sentence.
+  if (q.kind === 'sort') return <SortList q={q} order={Array.isArray(value) ? (value as string[]) : sortStartOrder(q, uid)} onChange={(o) => onChange(o, true)} />
   if (q.kind === 'choice') {
     const chosen = Array.isArray(value) ? (value as string[]) : []
     return (
@@ -292,6 +295,7 @@ function ExamAnswerView({ q, given, result }: { q: Question; given: unknown; res
   const text = (v: unknown) =>
     q.kind === 'blanks'
       ? blankAnswerTexts(q, v).map((w, i) => `${i + 1}: ${w || '—'}`).join(' · ')
+      : q.kind === 'sort' ? (Array.isArray(v) ? (v as string[]).map((id, i) => `${i + 1}. ${q.items?.find((it) => it.id === id)?.text || ''}`).join(' · ') : '')
       : q.kind === 'choice' ? (Array.isArray(v) ? (v as string[]).map((id) => q.choices.find((c) => c.id === id)?.text || '').join(' · ') : '') : String(v ?? '')
   return (
     <div className="exam-answer">
@@ -318,7 +322,12 @@ function ExamAnswerView({ q, given, result }: { q: Question; given: unknown; res
               <Ui>{t('q.theCorrectAnswer')}</Ui> <bdi>{result.correct.blanks.map((w, i) => `${i + 1}: ${w}`).join(' · ')}</bdi>
             </p>
           )}
-          {result.result === 'wrong' && result.correct && !result.correct.blanks && (
+          {result.correct?.order && result.result !== 'correct1' && (
+            <p className="correct-line">
+              <Ui>{t('sort.theRightOrder')}</Ui> <bdi>{text(result.correct.order)}</bdi>
+            </p>
+          )}
+          {result.result === 'wrong' && result.correct && !result.correct.blanks && !result.correct.order && (
             <p className="correct-line">
               <Ui>{t('q.theCorrectAnswer')}</Ui> <bdi>{result.correct.number !== undefined ? `${result.correct.number}${q.unit ? ' ' + q.unit : ''}` : text(result.correct.choices)}</bdi>
             </p>

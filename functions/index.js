@@ -17,7 +17,7 @@ import { defineSecret } from 'firebase-functions/params'
 import nodemailer from 'nodemailer'
 import { getStorage } from 'firebase-admin/storage'
 import { randomUUID } from 'node:crypto'
-import { AUTO_KINDS, answerCheckAgain, answerMain, checkAgainLeft, commonRemovals, isFinished, judge, lessonFinished, lessonGrade, NO_REMOVALS, readRemovals, receives, sendBackForCorrections, teacherScore, topicMinimum, examBlanks, validBlanks } from './check.js'
+import { AUTO_KINDS, answerCheckAgain, answerMain, checkAgainLeft, commonRemovals, isFinished, judge, lessonFinished, lessonGrade, NO_REMOVALS, readRemovals, receives, sendBackForCorrections, teacherScore, topicMinimum, examBlanks, validBlanks, examSort, validSort, withSortStarts } from './check.js'
 import { averageGrade, coursePosition, dueFor, gradesShown, withoutGrades,lateGrade, lessonCell, levelSuggestions, median, SUGGEST_FLAGS_WINDOW_MS, notMastered, sentBackLimit, sentBackTotals, studentStatus, toCsv, waitingAnswers } from './dashboard.js'
 import { applyTimeReport, awayALot, awayLimit, timeSummary, validReport } from './time.js'
 import { CLASS_COLORS, WAIT_MS, afterWrong, makeCode, normalizeCode, validateCode, waitLeft } from './classcode.js'
@@ -940,6 +940,7 @@ export const lessonResults = onCallAgreed(async (request) => {
           gradingInstructions: secret[b.id]?.gradingInstructions || null,
           image: b.kind !== 'drag' && b.image ? b.image : null,
           ...(b.kind === 'match' ? { left: b.left || [], right: b.right || [] } : {}),
+          ...(b.kind === 'sort' ? { items: b.items || [] } : {}),
         })
       }
     }
@@ -1177,7 +1178,7 @@ export const lessonView = onCallAgreed(async (request) => {
   const askClasses = forStudent
     ? (await Promise.all(classIds.map((c) => db.doc(`classes/${c}`).get()))).filter((s) => s.exists).map((s) => ({ id: s.id, name: s.data().name || '' }))
     : []
-  return { hidden, minimum, minimumByTopic, ...(forStudent ? { version, lesson: studentVersion(v, new Set(hidden)), askClasses } : {}) }
+  return { hidden, minimum, minimumByTopic, ...(forStudent ? { version, lesson: await withSorting(studentVersion(v, new Set(hidden)), lessonId, version, request.auth.uid), askClasses } : {}) }
 })
 
 // The lesson as this person gets it: the classes that give it to them, its version, and the
@@ -1326,7 +1327,7 @@ export const tryAnswer = onCallAgreed(async (request) => {
   if (!found) throw new HttpsError('not-found', 'No such question.')
   const secret = sSnap.data().questions[questionId] || {}
   if (show) {
-    const correct = found.q.kind === 'number' ? { number: secret.answer } : found.q.kind === 'choice' ? { choices: secret.correct } : found.q.kind === 'drag' ? { cards: secret.correct } : found.q.kind === 'match' ? { pairs: secret.correct } : found.q.kind === 'blanks' ? { blanks: (secret.correct || []).map((c, i) => (found.q.blanksKind === 'typed' ? String(c).split('|')[0].trim() : found.q.blanksKind === 'choice' ? found.q.blanks[i].options.find((o) => o.id === c)?.text || '' : c)) } : null
+    const correct = found.q.kind === 'number' ? { number: secret.answer } : found.q.kind === 'choice' ? { choices: secret.correct } : found.q.kind === 'drag' ? { cards: secret.correct } : found.q.kind === 'match' ? { pairs: secret.correct } : found.q.kind === 'sort' ? { order: secret.correct } : found.q.kind === 'blanks' ? { blanks: (secret.correct || []).map((c, i) => (found.q.blanksKind === 'typed' ? String(c).split('|')[0].trim() : found.q.blanksKind === 'choice' ? found.q.blanks[i].options.find((o) => o.id === c)?.text || '' : c)) } : null
     return { correct, solution: secret.solution || null, gradingInstructions: secret.gradingInstructions || null }
   }
   const state = before && typeof before === 'object' ? before : undefined
@@ -1566,11 +1567,20 @@ export const examVersion = onCallAgreed(async (request) => {
   if (!teacher && !p?.startedAt) {
     await db.doc(`progress/${progressId(request.auth.uid, lessonId)}`).set({ uid: request.auth.uid, lessonId, version, classIds, exam: true, startedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() }, { merge: true })
   }
-  return { version: v.data() }
+  return { version: await withSorting(v.data(), lessonId, version, request.auth.uid) }
 })
+
+// Sorting questions get each student's starting order (REQ-4.34, D-111), worked out with the right
+// order, which never leaves the service.
+async function withSorting(version, lessonId, versionNumber, uid) {
+  if (!version.topics.some((t) => t.blocks.some((b) => b.type === 'question' && b.kind === 'sort'))) return version
+  const s = await db.doc(`lessons/${lessonId}/versions/${versionNumber}/secret/answers`).get()
+  return withSortStarts(version, s.exists ? s.data().questions || {} : {}, uid)
+}
 
 function examValue(q, value) {
   if (q.kind === 'blanks') return validBlanks(q, value, { allowEmpty: true }) ? value.map((v) => String(v).slice(0, 200)) : null
+  if (q.kind === 'sort') return validSort(q, value) ? value : null
   if (q.kind === 'choice') return Array.isArray(value) && value.every((v) => typeof v === 'string') ? value.slice(0, 20) : null
   if (q.kind === 'number' || q.kind === 'open') return typeof value === 'string' ? value.slice(0, 20000) : null
   return null
@@ -1634,9 +1644,9 @@ async function submitExam(uid, lessonId, lesson, classIds, studentName, finalAns
           questions[b.id] = given && given.trim() ? { attempts: [given.trim()], result: 'pending', score: null } : { attempts: [], result: 'wrong', score: 0 }
           continue
         }
-        if (b.kind === 'blanks') {
-          // Credit for each right blank (D-78).
-          const r = examBlanks(b, secret[b.id] || {}, given)
+        if (b.kind === 'blanks' || b.kind === 'sort') {
+          // Credit for each right blank (D-78), or each sentence in its right place (D-111).
+          const r = b.kind === 'sort' ? examSort(b, secret[b.id] || {}, given) : examBlanks(b, secret[b.id] || {}, given)
           questions[b.id] = { attempts: given === undefined ? [] : [given], result: r.score === 1 ? 'correct1' : r.score > 0 ? 'partial' : 'wrong', score: r.score, marks: r.marks, solution: secret[b.id]?.solution || null, correct: r.correct }
           if (r.score < 1 && (b.level ?? 1) === 1) flags.push({ questionId: b.id, topicNumber: topic.number, topicName: topic.name || null })
           continue

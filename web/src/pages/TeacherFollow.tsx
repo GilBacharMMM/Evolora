@@ -81,7 +81,7 @@ export interface Flag {
   lessonTitle: string | null
   questionId: string
   topicName: string | null
-  kind: 'checkAgainWrong' | 'minimumNotReached' | 'examWrong' | 'awayALot' | 'dragWrong' | 'blanksWrong' | 'matchWrong' | 'levelMixed'
+  kind: 'checkAgainWrong' | 'minimumNotReached' | 'examWrong' | 'awayALot' | 'dragWrong' | 'blanksWrong' | 'matchWrong' | 'sortWrong' | 'levelMixed'
   awayCount?: number | null
   // For 'levelMixed': the reasons that disagree (D-98).
   reasons?: LevelReason[] | null
@@ -432,6 +432,7 @@ function flagText(f: Flag, t: (k: string, o?: Record<string, unknown>) => string
   if (f.kind === 'blanksWrong') return t('follow.flagBlanks', { question: f.questionId })
   if (f.kind === 'dragWrong') return t('follow.flagDrag', { question: f.questionId })
   if (f.kind === 'matchWrong') return t('follow.flagMatch', { question: f.questionId })
+  if (f.kind === 'sortWrong') return t('follow.flagSort', { question: f.questionId })
   if (f.kind === 'awayALot') return t('follow.flagAway', { count: f.awayCount ?? 0 })
   if (f.kind === 'levelMixed') return t('follow.flagLevelMixed', { reasons: (f.reasons || []).map((r) => reasonText(r, t)).join('; ') })
   return f.kind === 'checkAgainWrong' ? t('follow.flagCheckAgain', { question: f.questionId }) : t('follow.flagMinimum', { topic: f.topicName || '' })

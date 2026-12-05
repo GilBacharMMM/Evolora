@@ -469,6 +469,20 @@ Match each verb in the Present Progressive with its Present Simple form (for "he
 - Why it's right: Correct. Present Simple with he, she or it: add "-s", "-es" after "ch", and "-ies" for a consonant + "y".
 - Tip: How do I spell he/she/it verbs? | Most verbs add "-s" (run → runs). Verbs ending in ch, sh, s, x or o add "-es" (watch → watches). A consonant + "y" becomes "-ies" (study → studies).
 
+## [QUESTION: sorting] [LEVEL 1] [NEW: requested by Gil, 2026-12-05; story written by Claude]
+
+Put the story of Little Red Riding Hood in the right order. Drag a sentence up or down, or move it with the arrows.
+
+- Sentence: Little Red Riding Hood lives with her mother near a big forest.
+- Sentence: Every Sunday, she visits her grandmother and brings her a basket of cakes.
+- Sentence: Today she is walking through the forest when she meets a hungry wolf.
+- Sentence: The wolf runs to Grandmother's house, and now he is lying in her bed.
+- Sentence: Red Riding Hood is standing next to the bed and looking at the wolf's big teeth.
+- Sentence: A woodcutter hears her shout and runs into the house to help her.
+- Hint: Look for the words that tell you when: "Every Sunday", "Today", "now". Who meets the wolf first, and who comes at the end?
+- Solution: 1. She lives with her mother near the forest. 2. Every Sunday she visits her grandmother. 3. Today she is walking in the forest and meets the wolf. 4. The wolf runs to Grandmother's house and is lying in her bed. 5. Red Riding Hood is standing next to the bed. 6. The woodcutter runs in to help her.
+- Why it's right: Correct. The story starts with what Red Riding Hood usually does (Present Simple: lives, visits) and goes on to what is happening today (Present Progressive: is walking, is lying, is standing).
+
 ## [TEXT]
 
 **Part F: Write about yourself.**

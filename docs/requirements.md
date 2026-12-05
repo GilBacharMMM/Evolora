@@ -572,7 +572,7 @@ A question with sentences written one below the other, for example the events of
 - **Checking and grades, as drag-and-drop (D-70) (Gil):** right only when every sentence is in its place. After each attempt, sentences in their right place turn green and lock; the others can be moved again. Attempts: the number of sentences minus 2, never fewer than 2. The hint shows after the first wrong attempt. Full marks on the 1st attempt, half on the 2nd, a quarter on a later one, 0 if all fail. If all fail, the right order is shown, and the teacher gets a red flag. There is no check-again question.
 - **In exams (Gil):** one attempt, checked after submitting; each sentence in its right place earns its share of the marks, as fill in the blanks (REQ-4.30).
 - It counts for a topic's minimum (REQ-4.21), and shows on the grading page and in success rates (REQ-5.12, 5.29).
-- **Claude's details (D-111, for Gil to confirm):** one right order per question; sentences are text, with formulas allowed; 3 to 10 sentences.
+- **Claude's details (D-111, for Gil to confirm):** one right order per question; sentences are text, with formulas allowed; 3 to 10 sentences. Each student's starting order is made by the checking service, which alone knows the right order. In an exam, a sorting question the student never touched counts as not answered (0), since its starting order is never the right one.
 - **In the lesson file:** `[QUESTION: sorting]`, then the sentences in the right order, one `- Sentence:` line each, then `- Hint:`, `- Solution:` and `- Why it's right:`.
 
 *Acceptance criteria:*
