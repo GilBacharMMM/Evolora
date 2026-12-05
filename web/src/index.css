@@ -3183,3 +3183,20 @@ details.image-source summary {
   font-weight: 400;
   max-width: 22em;
 }
+
+/* A student's question about marked words in a lesson (REQ-6.16) */
+.message-about {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-block-end: 6px;
+}
+.message-about .comment-quote {
+  margin: 0;
+}
+.ask-classes {
+  border: 0;
+  padding: 0;
+  margin: 0 0 8px;
+}

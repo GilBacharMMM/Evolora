@@ -4,12 +4,15 @@ import { collection, onSnapshot, orderBy, query, type Timestamp } from 'firebase
 import { httpsCallable } from 'firebase/functions'
 import { db, functions } from '../site'
 import { useDraft } from '../drafts'
+import { navigate } from '../router'
 
 interface Message {
   id: string
   from: 'student' | 'teacher'
   byName: string
   text: string
+  // A student's question about marked words in a lesson (REQ-6.16).
+  about?: { lessonId: string; lessonTitle: string; quote: string; place: string | null; studentPlace: string | null }
   at: Timestamp | null
 }
 
@@ -60,6 +63,26 @@ export function Messages({ classId, studentId, asTeacher }: { classId: string; s
               <span className="message-meta">
                 <bdi>{m.byName}</bdi> · {when(m.at)}
               </span>
+              {m.about && (
+                <div className="message-about">
+                  <span className="muted small-note">
+                    {t('messages.aboutLesson')}: <bdi>{m.about.lessonTitle}</bdi>
+                  </span>
+                  <blockquote className="comment-quote" dir="auto">
+                    {m.about.quote}
+                  </blockquote>
+                  <button
+                    type="button"
+                    className="link-button"
+                    onClick={() => {
+                      const place = asTeacher ? m.about!.place : m.about!.studentPlace
+                      navigate(`/lesson/${m.about!.lessonId}${place ? `#place-${encodeURIComponent(place)}` : ''}`)
+                    }}
+                  >
+                    {t('messages.openInLesson')}
+                  </button>
+                </div>
+              )}
               <p dir="auto">{m.text}</p>
             </div>
           )

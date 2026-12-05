@@ -149,10 +149,12 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
   // without the questions above their level and without levels.
   const [studentLesson, setStudentLesson] = useState<{ version: number; lesson: LessonVersion } | null>(null)
   const [viewKey, setViewKey] = useState(0)
+  // The classes whose teachers the student can ask about the lesson (REQ-6.16).
+  const [askClasses, setAskClasses] = useState<{ id: string; name: string }[]>([])
   useEffect(() => {
     if (trying || !user) return
     let live = true
-    httpsCallable<{ lessonId: string }, { hidden: string[]; minimum?: number; minimumByTopic?: Record<string, number>; version?: number; lesson?: LessonVersion }>(functions, 'lessonView')({ lessonId })
+    httpsCallable<{ lessonId: string }, { hidden: string[]; minimum?: number; minimumByTopic?: Record<string, number>; version?: number; lesson?: LessonVersion; askClasses?: { id: string; name: string }[] }>(functions, 'lessonView')({ lessonId })
       .then((r) => {
         if (!live) return
         setHidden(new Set(r.data.hidden))
@@ -160,6 +162,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
         if (typeof r.data.minimum === 'number') setMinimumOverride(r.data.minimum)
         if (r.data.minimumByTopic) setMinimumByTopic(r.data.minimumByTopic)
         if (r.data.lesson && typeof r.data.version === 'number') setStudentLesson({ version: r.data.version, lesson: r.data.lesson })
+        setAskClasses(r.data.askClasses || [])
         setViewReady(true)
       })
       .catch(() => live && setViewReady(true))
@@ -353,10 +356,12 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
       })
   }, [finished, role, progress, lessonId, refreshProgress])
 
-  // Opening a comment from the comments inbox (REQ-4.27): the lesson opens at the comment's place.
+  // Opening a comment from the comments inbox (REQ-4.27), or a student's question from the
+  // conversation (REQ-6.16): the lesson opens at its place.
   const jumped = useRef(false)
   useEffect(() => {
-    if (jumped.current || !lesson || !trying || !location.hash.startsWith('#place-')) return
+    if (jumped.current || !lesson || !location.hash.startsWith('#place-')) return
+    if (!trying && (progress === null || gate === 'checking')) return
     const place = decodeURIComponent(location.hash.slice('#place-'.length))
     requestAnimationFrame(() => {
       const el = document.querySelector(`[data-place="${CSS.escape(place)}"]`)
@@ -367,7 +372,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
       target.classList.add('place-flash')
       window.setTimeout(() => target.classList.remove('place-flash'), 2500)
     })
-  }, [lesson, trying])
+  }, [lesson, trying, progress, gate])
 
   // Coming back to a lesson: scroll to where the student stopped (REQ-6.2).
   useEffect(() => {
@@ -619,6 +624,8 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
       </article>
       {/* Teachers comment on marked words (REQ-4.27); students never see this. */}
       {trying && <CommentTool lessonId={lessonId} version={versionNumber} containerRef={articleRef} />}
+      {/* Students ask their teacher about marked words (REQ-6.16); never in exams (no classes are sent for them). */}
+      {!trying && askClasses.length > 0 && <CommentTool lessonId={lessonId} version={versionNumber} containerRef={articleRef} askClasses={askClasses} />}
     </main>
   )
 }

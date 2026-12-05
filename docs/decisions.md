@@ -1202,3 +1202,11 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 4. **Checked by Gil:** the teacher Settings page (D-104) is OK; the terms of use version 0.3 are OK (a lawyer still checks them before wider use).
 **Affects:** D-84, D-96, D-104, Q-48, REQ-10.8, REQ-11.1; roadmap
 
+### D-108: Students ask the teacher about a marked part of the lesson
+**Date:** 2026-12-05 · **Status:** Decided · **Decided by:** Gil (his proposal; Claude's questions)
+**Context:** Gil proposed that a student who didn't understand something they read can mark it, as a teacher does for comments (REQ-4.27), and ask about it, the question going to the student–teacher conversation (REQ-5.16).
+**Options considered:** build now or after the pilot; also in exams or not; any part of the lesson, or only the material (so asking can't become a way to get an answer).
+**Decision:** now, for the pilot (priority 1); teaching and practice lessons only, never exams; anything the student can see may be marked. Written as REQ-6.16. Claude's details: the question goes to the class that gave the lesson (the student chooses when several did); it shows the lesson's name and the marked words, with a link to the place in the lesson; it counts as an ordinary unread message, so it reaches the teacher's home page and daily email.
+**Reason:** a student's question about a specific sentence is easiest to answer when the teacher sees exactly what it is about, and the conversation already exists.
+**Affects:** REQ-6.16, REQ-4.27, REQ-5.16, REQ-5.31; system-design 2.1
+

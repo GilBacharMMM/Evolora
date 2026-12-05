@@ -1136,6 +1136,25 @@ Until AI help is ready (REQ-6.9), every question shows the line **"I didn't unde
 - [ ] Opening tips doesn't change the grade.
 - [ ] In an exam, no tips appear.
 
+**REQ-6.16: Asking the teacher about a part of the lesson** (Priority 1: must have; Gil, 2026-12-05, D-108)
+A student who doesn't understand something in a lesson can mark it and ask the teacher about it, much as a teacher comments on a lesson (REQ-4.27). The question goes to the student's private conversation with the class's teachers (REQ-5.16), so they can talk it over there.
+
+- **Where:** in teaching and practice lessons, never in exams (Gil). The student can mark anything they can see: the material, a question, its answers, a hint or a solution. The teacher decides how much to say before the student answers.
+- **Marking and asking:** the student marks words with the mouse (or a finger on a touch screen). A small button **"❓ שאלה למורה"** ("Ask my teacher") appears under them; the keyboard shortcut **Ctrl+Alt+M** does the same. A window shows the marked words, a box for the question, and **Send** and **Cancel**. After sending, the student sees "Your question was sent to your teacher".
+- **Which teachers:** the teachers of the class that gave the student the lesson. If more than one of the student's classes gave it, the window asks which class's teachers to ask.
+- **In the conversation:** the question appears as a message from the student, with the lesson's name and the marked words above it, and a link **"Open in the lesson"** that opens the lesson at that place (for the teacher, the full lesson; for the student, their own lesson). The teacher answers in the conversation as usual.
+- **Notifying the teacher:** like any message from a student: it counts as unread on the teacher's home page and class pages, and is listed in the teacher's daily email (REQ-5.31).
+- Teachers trying a lesson keep the comment to the lesson's creator (REQ-4.27); the student's button never appears for them.
+
+*Acceptance criteria:*
+- [ ] In a teaching or practice lesson, a student marks words in the material, and a "❓ Ask my teacher" button appears; it, or Ctrl+Alt+M, opens the question window with the marked words.
+- [ ] The same works on a question, its answers, a hint and a solution.
+- [ ] In an exam, no button appears.
+- [ ] After sending, the student's conversation with the class's teachers shows the question with the lesson's name and the marked words; both teachers of the class see it, and it counts as unread for them.
+- [ ] "Open in the lesson" opens the lesson at the marked place, for the teacher and for the student.
+- [ ] A student given the lesson by two classes chooses which class's teachers to ask.
+- [ ] A student can't ask about a lesson not given to them.
+
 **REQ-6.10: Each student sees questions up to their level** (Priority 2: should have)
 A student sees only questions at or below their student level (REQ-5.18), and the lesson simply skips the others:
 - level 1 student: level 1 questions only
