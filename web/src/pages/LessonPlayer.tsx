@@ -1,7 +1,9 @@
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { BlanksQuestion } from '../components/BlanksQuestion'
 import { useClassLanguage } from '../i18n'
-import { requiredLanguage } from '../classwork'
+import { lessonClassColor, requiredLanguage } from '../classwork'
+import { useClassTheme } from '../elements'
+import { TextSizeButtons, textZoom, useTextSize } from '../textSize'
 import { useTranslation } from 'react-i18next'
 import { doc, getDoc } from 'firebase/firestore'
 import { httpsCallable } from 'firebase/functions'
@@ -180,6 +182,11 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
   // A lesson given by a class that requires its language is shown in that language (REQ-9.5).
   const [classLanguage, setClassLanguage] = useState<'he' | 'ar' | 'en' | null>(null)
   useClassLanguage(classLanguage)
+  // The lesson wears the colour of the class that gave it (REQ-5.37).
+  const [classColor, setClassColor] = useState<string | null>(null)
+  // Bigger or smaller lesson text (REQ-6.17)
+  const [textSize, changeTextSize] = useTextSize()
+  useClassTheme(classColor)
   useEffect(() => {
     if (role !== 'student' || !user) return
     let live = true
@@ -188,6 +195,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
         if (!live) return
         const a = lessonAccess(c, lessonId)
         setClassLanguage(requiredLanguage(c, { lessonId }))
+        setClassColor(lessonClassColor(c, lessonId))
         setShowGrades(a.showGrades)
         if (a.exam) setExamInfo({ end: a.exam.end && Date.now() < a.exam.end ? a.exam.end : null, timer: a.exam.timer })
         setGate(a.access === 'locked' && a.lockedByExam ? 'lockedByExam' : a.access === 'locked' && a.lockedByDue ? 'lockedByDue' : a.access === 'locked' && a.lockedByNotes ? 'lockedByNotes' : a.access)
@@ -467,6 +475,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
     <main className="page narrow">
       <div className="player-top">
         <BackButton />
+        <TextSizeButtons size={textSize} onChange={changeTextSize} />
         {minimumFor(activeTopic) > 0 && activeTopic !== undefined && !finished && !whole && (
           <div className="topic-progress" aria-live="polite">
             <span>
@@ -480,7 +489,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
           </div>
         )}
       </div>
-      <article className="lesson" ref={articleRef} dir={d.language === 'en' ? 'ltr' : 'rtl'} lang={d.language}>
+      <article className="lesson" ref={articleRef} dir={d.language === 'en' ? 'ltr' : 'rtl'} lang={d.language} style={textZoom(textSize)}>
         <header className="lesson-head">
           <div className="lesson-meta">
             <TypeChip type={d.type} />

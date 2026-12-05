@@ -9,11 +9,13 @@ import { LangChip, LevelChip, TypeChip } from '../components/TypeChip'
 import { useLessonLevels } from '../lessonLevels'
 import { BackButton } from '../components/BackButton'
 import type { Course, LessonSummary } from '../lesson/types'
+import { ELEMENTS, ElementIcon, type Element } from '../elements'
 
 interface ClassCard {
   id: string
   name: string
   color: string
+  element?: Element | null
   students: number
   openFlags: number
   waiting: number
@@ -94,7 +96,7 @@ export function TeacherHome() {
                 <button key={c.id} type="button" className="card class-card class-card-button" onClick={() => navigate(`/teacher/class/${c.id}`)}>
                   <span className="class-card-top" style={{ background: c.color }}>
                     <span className="class-card-name" dir="auto">
-                      {c.name}
+                      {c.element && <ElementIcon element={c.element} size={20} />} {c.name}
                     </span>
                     <span>{t('teacher.studentCount', { count: c.students })}</span>
                   </span>
@@ -166,6 +168,7 @@ export function TeacherHome() {
 function CreateClass({ onCreated }: { onCreated: (classId: string) => void }) {
   const { t } = useTranslation()
   const [name, setName] = useState('')
+  const [element, setElement] = useState<Element | ''>('')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   return (
@@ -179,8 +182,9 @@ function CreateClass({ onCreated }: { onCreated: (classId: string) => void }) {
           setBusy(true)
           setFailed(false)
           try {
-            const r = await httpsCallable<{ name: string }, { classId: string }>(functions, 'createClass')({ name })
+            const r = await httpsCallable<{ name: string; element: Element | null }, { classId: string }>(functions, 'createClass')({ name, element: element || null })
             setName('')
+            setElement('')
             onCreated(r.data.classId)
           } catch {
             setFailed(true)
@@ -192,6 +196,17 @@ function CreateClass({ onCreated }: { onCreated: (classId: string) => void }) {
         <label>
           <span className="visually-hidden">{t('teacher.className')}</span>
           <input className="name-input" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('teacher.classNameExample')} dir="auto" maxLength={80} />
+        </label>
+        <label>
+          <span>{t('elements.label')} </span>
+          <select value={element} onChange={(e) => setElement(e.target.value as Element | '')}>
+            <option value="">{t('elements.none')}</option>
+            {ELEMENTS.map((k) => (
+              <option key={k} value={k}>
+                {t(`elements.${k}`)}
+              </option>
+            ))}
+          </select>
         </label>
         <button type="submit" className="button primary" disabled={busy || !name.trim()}>
           {busy ? t('teacher.creating') : t('teacher.create')}

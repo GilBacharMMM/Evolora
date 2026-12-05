@@ -65,3 +65,11 @@ export function afterWrong(attempts, now) {
 
 // The colours new classes get, in turn (D-57). All are dark enough for white text.
 export const CLASS_COLORS = ['#0E6B73', '#3B5BA9', '#A8432F', '#2E7D4F', '#7A4EA3', '#8A5A00', '#B0306A', '#3D4752']
+
+// The four class elements and their colours (REQ-5.37, D-114). A class with an element wears its colour.
+export const ELEMENT_COLORS = { fire: '#B93815', earth: '#566419', air: '#0D6C79', water: '#1C4F9C' }
+
+// The class's element, or null: only fire, earth, air or water count.
+export function validElement(e) {
+  return typeof e === 'string' && Object.hasOwn(ELEMENT_COLORS, e) ? e : null
+}

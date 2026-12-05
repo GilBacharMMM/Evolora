@@ -20,7 +20,7 @@ import { randomUUID } from 'node:crypto'
 import { AUTO_KINDS, answerCheckAgain, answerMain, checkAgainLeft, commonRemovals, isFinished, judge, lessonFinished, lessonGrade, NO_REMOVALS, readRemovals, receives, sendBackForCorrections, teacherScore, topicMinimum, examBlanks, validBlanks, examSort, validSort, withSortStarts } from './check.js'
 import { averageGrade, coursePosition, dueFor, gradesShown, withoutGrades,lateGrade, lessonCell, levelSuggestions, median, SUGGEST_FLAGS_WINDOW_MS, notMastered, sentBackLimit, sentBackTotals, studentStatus, toCsv, waitingAnswers } from './dashboard.js'
 import { applyTimeReport, awayALot, awayLimit, timeSummary, validReport } from './time.js'
-import { CLASS_COLORS, WAIT_MS, afterWrong, makeCode, normalizeCode, validateCode, waitLeft } from './classcode.js'
+import { CLASS_COLORS, ELEMENT_COLORS, validElement, WAIT_MS, afterWrong, makeCode, normalizeCode, validateCode, waitLeft } from './classcode.js'
 import { addDays, alertEmail, groupAlerts, israelDay, weekKey, weekRange, weeklyCheck } from './codealerts.js'
 import { digestEmail, isDue, isLastEmailDay, readPrefs, stopPage, validPrefs } from './digest.js'
 import { fullPlace } from './lessonplace.js'
@@ -335,7 +335,8 @@ export const finishLesson = onCallAgreed(async (request) => {
 // Classes, class codes and assignments (REQ-5.1, 5.2, 5.4, 5.7, system-design 2.6).
 // Nobody's browser writes these records; only these functions do, after checking who asks.
 //
-//   createClass({ name })                                   a teacher creates a class
+//   createClass({ name, element })                          a teacher creates a class
+//   setClassElement({ classId, element })                   the teacher picks the class element
 //   joinClass({ code })                                     a student joins with a class code
 //   newClassCode({ classId })                               the teacher makes a new code
 //   setJoining({ classId, open })                           the teacher turns joining on or off
@@ -388,11 +389,16 @@ export const createClass = onCallAgreed(async (request) => {
   if (!name || name.length > 80) throw new HttpsError('invalid-argument', 'class-name')
   const ref = db.collection('classes').doc()
   const count = (await db.collection('classes').count().get()).data().count
+  const element = validElement(request.data?.element)
+  const baseColor = CLASS_COLORS[count % CLASS_COLORS.length]
   await ref.set({
     name,
     teacherIds: [request.auth.uid],
     teacherNames: [await personName(request.auth)],
-    color: CLASS_COLORS[count % CLASS_COLORS.length],
+    // The class colour: its element's, or one of the fixed set in turn (REQ-5.37, D-57).
+    color: element ? ELEMENT_COLORS[element] : baseColor,
+    baseColor,
+    element,
     courseIds: [],
     joiningOpen: true,
     // The school of the teacher who created it (D-69).
@@ -497,6 +503,19 @@ export const setClassLanguage = onCallAgreed(async (request) => {
   if (language !== null && !['he', 'ar', 'en'].includes(language)) throw new HttpsError('invalid-argument', 'he, ar, en or none.')
   await ref.update({ language: language ? { code: language, required: required !== false } : FieldValue.delete(), updatedAt: FieldValue.serverTimestamp() })
   return { language: language || null }
+})
+
+// The class element (REQ-5.37): fire, earth, air, water, or none. The class colour follows it;
+// with none, the class gets back the colour it had before.
+export const setClassElement = onCallAgreed(async (request) => {
+  const { ref, data } = await requireClassTeacher(request.auth, request.data?.classId)
+  const asked = request.data?.element
+  const element = validElement(asked)
+  if (asked !== null && asked !== undefined && !element) throw new HttpsError('invalid-argument', 'fire, earth, air, water or none.')
+  const baseColor = data.baseColor || (data.element ? CLASS_COLORS[0] : data.color) || CLASS_COLORS[0]
+  const color = element ? ELEMENT_COLORS[element] : baseColor
+  await ref.update({ element, color, baseColor, updatedAt: FieldValue.serverTimestamp() })
+  return { element, color }
 })
 
 // The student no longer sees the class; their work is kept for the teacher (REQ-5.4).
@@ -849,6 +868,7 @@ export const classOverview = onCallAgreed(async (request) => {
   return {
     name: data.name,
     color: data.color || '#0E6B73',
+    element: validElement(data.element),
     teacherNames: data.teacherNames || [],
     sentBackWarnAt: warnAt,
     awayWarnAt: awayAt,
@@ -899,7 +919,7 @@ export const teacherHome = onCallAgreed(async (request) => {
     // Unread messages from students (REQ-5.16, 5.27)
     const unread = (await db.collection('conversations').where('classId', '==', c.id).where('unreadByTeacher', '==', true).get()).docs.filter((d) => !removed.has(d.data().uid))
     for (const d of unread) todo.push({ kind: 'message', classId: c.id, className: c.data().name, studentId: d.data().uid, studentName: d.data().studentName, at: toMillis(d.data().lastAt) })
-    out.push({ id: c.id, name: c.data().name, color: c.data().color || '#0E6B73', students: students.filter((s) => !s.removed).length, openFlags: openFlags.length, waiting, unread: unread.length })
+    out.push({ id: c.id, name: c.data().name, color: c.data().color || '#0E6B73', element: validElement(c.data().element), students: students.filter((s) => !s.removed).length, openFlags: openFlags.length, waiting, unread: unread.length })
   }
   todo.sort((a, b) => (a.at || 0) - (b.at || 0))
   return { classes: out, todo }

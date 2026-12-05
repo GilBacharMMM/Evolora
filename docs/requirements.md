@@ -1267,7 +1267,7 @@ A student who doesn't understand something in a lesson can mark it and ask the t
 - [ ] A student can't ask about a lesson not given to them.
 
 **REQ-6.17: Bigger or smaller text in lessons** (Priority 1: must have; Gil, 2026-12-05, D-115)
-In a lesson (and an exam), a student can make the text bigger or smaller with two buttons, **A−** and **A+**, in the lesson's top bar. The lesson text, the questions, the answer choices, hints and feedback all change size together; pictures and the menus around the lesson stay as they are.
+In a lesson (and an exam), a student can make the text bigger or smaller with two buttons, **A−** and **A+**, in the lesson's top bar. Everything inside the lesson grows together: the text, the questions, the answer choices, hints and feedback, and pictures too (never wider than the lesson). The top bar and menus around the lesson stay as they are.
 
 Claude's details, for Gil's approval:
 - **Four sizes:** normal, bigger, bigger still and biggest (100%, 115%, 130% and 150%). Normal is the smallest, so text never goes below 15 pixels (REQ-12.9).

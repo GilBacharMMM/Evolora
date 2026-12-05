@@ -1,9 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { navigate } from '../router'
+import { ElementIcon, useClassTheme, type Element } from '../elements'
 
 // The class name and the four tabs of a class: dashboard, grades, class settings, courses in the class (REQ-5.35).
-export function ClassTabs({ classId, name, color, active }: { classId: string; name: string; color: string; active: 'dashboard' | 'grades' | 'manage' | 'courses' }) {
+// The class's pages take its colour, and its element's symbol shows beside its name (REQ-5.37).
+export function ClassTabs({ classId, name, color, element, active }: { classId: string; name: string; color: string; element?: Element | null; active: 'dashboard' | 'grades' | 'manage' | 'courses' }) {
   const { t } = useTranslation()
+  useClassTheme(color)
   const tabs: [typeof active, string, string][] = [
     ['dashboard', t('follow.dashboard'), `/teacher/class/${classId}`],
     ['grades', t('follow.grades'), `/teacher/class/${classId}/grades`],
@@ -14,6 +17,12 @@ export function ClassTabs({ classId, name, color, active }: { classId: string; n
     <div className="card class-card">
       <div className="class-card-top" style={{ background: color }}>
         <h1 className="class-page-title" dir="auto">
+          {element && (
+            <span className="element-badge">
+              <ElementIcon element={element} size={22} />
+              <span className="visually-hidden">{t(`elements.${element}`)}</span>
+            </span>
+          )}
           {name}
         </h1>
       </div>

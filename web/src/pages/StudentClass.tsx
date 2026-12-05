@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useClassLanguage } from '../i18n'
 import { requiredLanguage } from '../classwork'
+import { ElementIcon, useClassTheme } from '../elements'
 import { useSession } from '../session'
 import { Messages } from '../components/Messages'
 import { navigate } from '../router'
@@ -21,10 +22,17 @@ function NotInClass() {
 }
 
 function ClassHead({ c }: { c: ClassWork }) {
+  const { t } = useTranslation()
   return (
     <div className="card class-card">
       <div className="class-card-top" style={{ background: c.color }}>
         <h1 className="class-page-title" dir="auto">
+          {c.element && (
+            <span className="element-badge">
+              <ElementIcon element={c.element} size={22} />
+              <span className="visually-hidden">{t(`elements.${c.element}`)}</span>
+            </span>
+          )}
           {c.name}
         </h1>
         <span dir="auto">{c.teacherNames.join(', ')}</span>
@@ -40,6 +48,7 @@ export function StudentClass({ classId }: { classId: string }) {
   const { user } = useSession()
   const classes = useClasswork()
   useClassLanguage(requiredLanguage(classes, { classId }))
+  useClassTheme(classes?.find((x) => x.id === classId)?.color)
   if (classes === null) return <main className="page narrow"><p className="loading">{t('common.loading')}</p></main>
   const c = classes.find((x) => x.id === classId)
   if (!c) return <NotInClass />
@@ -134,6 +143,7 @@ export function StudentCourse({ classId, courseId }: { classId: string; courseId
   const { t } = useTranslation()
   const classes = useClasswork()
   useClassLanguage(requiredLanguage(classes, { classId }))
+  useClassTheme(classes?.find((x) => x.id === classId)?.color)
   if (classes === null) return <main className="page narrow"><p className="loading">{t('common.loading')}</p></main>
   const c = classes.find((x) => x.id === classId)
   const k = c?.courses.find((x) => x.courseId === courseId)

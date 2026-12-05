@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { asElement, type Element } from '../elements'
 import { useTranslation } from 'react-i18next'
 import { collection, doc, getDoc, getDocs } from 'firebase/firestore'
 import { db } from '../site'
@@ -19,6 +20,7 @@ interface Given {
 interface Data {
   name: string
   color: string
+  element: Element | null
   courses: { course: Course; archived: boolean }[]
   singles: CourseEntry[]
 }
@@ -69,7 +71,7 @@ export function TeacherCourses({ classId }: { classId: string }) {
         )
       ).filter((x): x is CourseEntry => x !== null)
 
-      if (live) setData({ name: c.data().name, color: c.data().color || '#0E6B73', courses, singles })
+      if (live) setData({ name: c.data().name, color: c.data().color || '#0E6B73', element: asElement(c.data().element), courses, singles })
     })().catch(() => live && setBlocked(true))
     return () => {
       live = false
@@ -101,7 +103,7 @@ export function TeacherCourses({ classId }: { classId: string }) {
   return (
     <main className="page narrow">
       <BackButton />
-      <ClassTabs classId={classId} name={data.name} color={data.color} active="courses" />
+      <ClassTabs classId={classId} name={data.name} color={data.color} element={data.element} active="courses" />
       <section className="card list-card-padded class-courses">
         <p className="muted">{nothing ? t('follow.nothingGiven') : t('follow.coursesIntro')}</p>
         {active.map(({ course }) => (

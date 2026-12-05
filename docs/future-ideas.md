@@ -175,6 +175,20 @@
 
 ---
 
+## 10. Skins: choosing a colour scheme (Gil, 2026-12-05)
+
+**Description:**
+- Since the new look (REQ-12.7, D-114), all colours, fonts and corner shapes are set in one place. A "skin" would be a named set of them (for example Four elements, Calm, High contrast) that can be switched.
+- Gil asked whether a school admin, or even a student, could choose the skin.
+- Claude's answer: yes, and it does not slow the app down; switching a skin only swaps colour values. A skin with other fonts downloads them once (about the size of a small picture).
+
+**Open questions:**
+1. Who may choose: the system admin per school, the teacher per class, each student, or several of these (and which wins)?
+2. Which skins to offer first? A high-contrast skin would also help students with weak eyesight (REQ-12.9).
+3. For the pilot, or later?
+
+---
+
 ## General questions
 1. Priority order among the six topics?
 2. Dependencies between topics (e.g. levels → tags → search)?

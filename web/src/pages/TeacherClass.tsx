@@ -1,3 +1,4 @@
+import { ELEMENTS, ElementIcon, asElement, type Element } from '../elements'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { collection, doc, getDoc, getDocs } from 'firebase/firestore'
@@ -37,6 +38,7 @@ interface AssignmentRow {
 interface ClassData {
   name: string
   color: string
+  element: Element | null
   teacherNames: string[]
   teacherIds: string[]
   code: string
@@ -74,6 +76,7 @@ export function TeacherClass({ classId }: { classId: string }) {
       setData({
         name: d.name,
         color: d.color || '#0E6B73',
+        element: asElement(d.element),
         teacherNames: d.teacherNames || [],
         teacherIds: d.teacherIds || [],
         code: d.code || '',
@@ -131,11 +134,12 @@ export function TeacherClass({ classId }: { classId: string }) {
   return (
     <main className="page narrow">
       <BackButton />
-      <ClassTabs classId={classId} name={data.name} color={data.color} active="manage" />
+      <ClassTabs classId={classId} name={data.name} color={data.color} element={data.element} active="manage" />
       <section className="card">
         <CodeBox classId={classId} code={data.code} joiningOpen={data.joiningOpen} onChange={load} />
       </section>
 
+      <ClassElement classId={classId} value={data.element} onChange={load} />
       <ClassLanguage classId={classId} value={data.language} onChange={load} />
       <SentBackSetting classId={classId} value={data.sentBackWarnAt} onChange={load} />
       <SentBackSetting classId={classId} value={data.awayWarnAt} onChange={load} kind="away" />
@@ -882,6 +886,45 @@ function SentBackSetting({ classId, value, onChange, kind = 'sentBack' }: { clas
         {state === 'bad' && <span className="error" role="alert">{t('teacher.sentBackBad')}</span>}
         {state === 'failed' && <span className="error" role="alert">{t('teacher.sentBackFailed')}</span>}
       </div>
+    </section>
+  )
+}
+
+// The class element (REQ-5.37, D-114): fire, earth, air, water, or none. Saved at once when picked.
+function ClassElement({ classId, value, onChange }: { classId: string; value: Element | null; onChange: () => Promise<void> }) {
+  const { t } = useTranslation()
+  const [busy, setBusy] = useState(false)
+  const [state, setState] = useState<'idle' | 'saved' | 'failed'>('idle')
+  async function pick(element: Element | null) {
+    if (busy || element === value) return
+    setBusy(true)
+    setState('idle')
+    try {
+      await call('setClassElement', { classId, element })
+      await onChange()
+      setState('saved')
+    } catch {
+      setState('failed')
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <section className="card list-card-padded" aria-labelledby="class-element-title">
+      <h2 id="class-element-title" className="section-title">
+        {t('elements.title')}
+      </h2>
+      <p className="muted small-note">{t('elements.explain')}</p>
+      <div className="element-picker" role="group" aria-labelledby="class-element-title">
+        {[...ELEMENTS, null].map((e) => (
+          <button key={e || 'none'} type="button" className={`element-choice ${e || 'none'}`} aria-pressed={value === e} disabled={busy} onClick={() => void pick(e)}>
+            {e && <ElementIcon element={e} size={20} />}
+            {t(`elements.${e || 'none'}`)}
+          </button>
+        ))}
+      </div>
+      {state === 'saved' && <span className="notice good" role="status">{t('teacher.sentBackSaved')}</span>}
+      {state === 'failed' && <span className="error" role="alert">{t('teacher.sentBackFailed')}</span>}
     </section>
   )
 }

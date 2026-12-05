@@ -1,9 +1,13 @@
-export function Logo({ size = 34 }: { size?: number }) {
+// The four-leaf sprout (REQ-12.7, D-114): one leaf per element, in softer shades that sit well
+// together (fire, air, earth, water).
+export function Logo({ size = 36 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <rect width="32" height="32" rx="9" fill="#0E6B73" />
-      <path d="M16 25 V15 M16 18 C16 13 19.5 10.5 24 10.5 C24 15 20.5 18 16 18 M16 21 C16 17 12.5 14.5 8 14.5 C8 19 11.5 21 16 21" stroke="#FFFFFF" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="24" cy="10.5" r="2" fill="#F2B33D" />
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
+      <path d="M50 92V52" stroke="#6B7A3A" strokeWidth="6" strokeLinecap="round" />
+      <path d="M50 52C50 32 62 20 82 20c0 20-12 32-32 32z" fill="#D06A45" />
+      <path d="M50 52C50 32 38 20 18 20c0 20 12 32 32 32z" fill="#3C9AA4" />
+      <path d="M50 66c0-14 9-22 26-22 0 14-9 22-26 22z" fill="#4B77BF" />
+      <path d="M50 66c0-14-9-22-26-22 0 14 9 22 26 22z" fill="#8CA04A" />
     </svg>
   )
 }
