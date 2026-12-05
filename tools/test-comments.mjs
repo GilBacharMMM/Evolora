@@ -77,6 +77,13 @@ try {
   check("another teacher doesn't see it among their own comments", !other.comments.some((c) => c.id === sent.id))
   check('a made-up mark is refused', !!(await refused(as('test-admin', ({ call }) => call('setCommentStatus', { id: sent.id, status: 'maybe' })))))
 
+  console.log('Reopening a handled comment (D-116)')
+  await as('test-admin', ({ call }) => call('setCommentStatus', { id: sent.id, status: 'new' }))
+  const reopened = await as('test-admin', ({ call }) => call('commentsInbox'))
+  check('after Reopen the comment is new again in the inbox', reopened.comments.find((c) => c.id === sent.id)?.status === 'new')
+  const teacherAgain = await as('test-teacher-1', ({ call }) => call('myComments'))
+  check('the teacher sees it as "new" again', teacherAgain.comments.find((c) => c.id === sent.id)?.status === 'new')
+
   console.log('Nobody reads comments directly')
   await as('test-student-1', async ({ db }) => check("a student can't read comments", !!(await refused(getDoc(doc(db, 'lessonComments', sent.id))))))
   await as('test-teacher-1', async ({ db }) => check("a teacher can't read comments directly", !!(await refused(getDoc(doc(db, 'lessonComments', sent.id))))))

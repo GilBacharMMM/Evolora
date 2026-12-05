@@ -443,7 +443,7 @@ While reading or trying a lesson (REQ-5.32), a teacher can comment on any part o
 - **The comment window:** shows the marked words, a box for the comment, and **Send** and **Cancel**. After sending, the teacher sees "The comment was sent".
 - **What is kept with a comment:** the lesson, its version (REQ-4.7), the topic and block it is on, the marked words, the comment, who sent it and when. The marked words are kept so the comment still makes sense after the lesson changes.
 - **Who receives comments, for now:** lessons are not linked to their creator's Evolora account yet, so every comment goes to the system admin (Gil, REQ-2.2), who fixes the lesson or passes the comment on to its creator. Later, each lesson can be linked to its creator's account, privately in the database and never in the public lesson file (D-79), and comments go straight to the creator.
-- **The comments inbox:** a page for the system admin listing all comments, newest first: the lesson, where in it, the marked words, the comment, who sent it and when. Clicking a comment opens the lesson at that place. Each comment can be marked **"done"** or **"not taken"**.
+- **The comments inbox:** a page for the system admin listing all comments, newest first: the lesson, where in it, the marked words, the comment, who sent it and when. Clicking a comment opens the lesson at that place. Each comment can be marked **"done"** or **"not taken"**. The inbox has three folders (D-116): **New** (shown first), **Handled** (comments marked "done" or "not taken") and **All** (last). A marked comment moves to Handled; there it has an **"Open"** button that makes it new again, back in New, so the admin can come back to it later. A reopened comment shows as "New" in the teacher's sent comments too.
 - **Notifying the receiver:** the system admin's home page shows how many new comments arrived. Each new comment is also sent by email, with a link to the inbox. Email needs an email service set up in Google Cloud first (docs/setup-google-cloud.md); until then, comments arrive in the inbox only.
 - **The teacher's own comments:** a teacher can see the comments they sent, with their mark ("done" or "not taken") once the admin sets it.
 - Students never see comments. A comment is about the lesson, so it should not name students; the comment window reminds the teacher of this.
@@ -454,6 +454,7 @@ While reading or trying a lesson (REQ-5.32), a teacher can comment on any part o
 - [ ] As the system admin, the home page shows "1 new comment" (or more). The comments inbox lists them with the lesson, the marked words, the comment, the teacher and the time.
 - [ ] Click a comment in the inbox: the lesson opens at that place.
 - [ ] Mark a comment "done": as the teacher who sent it, see it marked "done" in your sent comments.
+- [ ] Open the comments inbox: the New folder is shown first. Mark a comment "done" or "not taken": it leaves New and appears in Handled. In Handled, press "Open": it is back in New, and the teacher sees it as "New". All lists every comment.
 - [ ] Once the email service is set up: sending a comment sends the system admin an email with a link to the inbox.
 - [ ] As a student, mark words in a lesson: no comment button appears.
 

@@ -1294,3 +1294,15 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Decision:** written as REQ-6.17. Claude's details, for Gil's approval: four sizes from 100% to 150%; only the lesson's content changes size; saved with the student's account.
 **Reason:** helps students who struggle with reading, together with "Select to speak" (REQ-12.3).
 **Affects:** REQ-6.17, REQ-6.2, REQ-4.26, REQ-12.3, REQ-12.9
+
+### D-116: Comments inbox folders: New, Handled, All
+**Date:** 2026-12-05 · **Status:** Decided · **Decided by:** Gil (Claude's questions)
+**Context:** Gil asked that the comments inbox open on the new comments, have a "Handled" folder for the handled comments, and have an "Open" button that makes a comment new again, so the admin can come back to it later.
+**Options considered and Gil's choices:**
+1. Handled holds: **comments marked "done" or "not taken"** (not: only "done").
+2. An "All" folder: **kept, as the last folder** (not: only New and Handled).
+3. Unmarking: **only the "Open" button makes a comment new again** (not: also pressing its mark a second time).
+4. The teacher's view of a reopened comment: **"New" again** (not: a separate "Reopened" mark).
+**Decision:** written into REQ-4.27.
+**Reason:** the admin sees first what still needs work, and handled comments stay at hand.
+**Affects:** REQ-4.27

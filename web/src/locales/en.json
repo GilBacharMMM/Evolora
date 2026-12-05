@@ -650,8 +650,17 @@
     "loadFailed": "The comments couldn't be loaded. Please try again.",
     "noneInbox": "No comments yet.",
     "noneMine": "You haven't sent comments yet. To comment, mark words in a lesson.",
-    "all": "All",
-    "onlyNew": "New",
+    "folder": {
+      "new": "New",
+      "handled": "Handled",
+      "all": "All"
+    },
+    "noneIn": {
+      "new": "No new comments. Handled comments are in the Handled folder.",
+      "handled": "No handled comments yet.",
+      "all": "No comments yet."
+    },
+    "reopen": "Reopen",
     "openLesson": "Open the lesson",
     "newCount_one": "1 new",
     "newCount_other": "{{count}} new",
