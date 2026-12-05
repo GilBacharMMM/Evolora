@@ -3377,13 +3377,30 @@ details.image-source summary {
 }
 .summary-tools p { margin: 0; }
 
+/* Printed compactly (Gil, 2026-12-05): small margins, tighter spacing, smaller pictures, and only
+   small boxes kept whole on a page, so nothing jumps to the next page leaving a gap. */
+@page { size: A4; margin: 12mm; }
 @media print {
   .top-bar, .site-footer, .test-banner, .no-print, .player-top, .topic-progress, .try-banner, .comment-tool, .comment-button, .ask-button, button { display: none !important; }
   body, .page, main { background: #fff !important; }
-  .page.narrow { max-width: none; padding: 0; margin: 0; }
-  article.lesson { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; }
-  article.lesson .place { break-inside: avoid; }
-  article.lesson img { max-width: 100%; }
+  body { font-size: 11pt; line-height: 1.4; }
+  .page.narrow { max-width: none; padding: 0 !important; margin: 0 !important; gap: 0 !important; }
+  article.lesson { box-shadow: none !important; border: none !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important; gap: 7px !important; font-size: 11pt; }
+  article.lesson .lesson-head { gap: 0; }
+  article.lesson .lesson-head h1 { font-size: 17pt; }
+  article.lesson .lesson-meta, article.lesson .lesson-credit { font-size: 9pt; }
+  article.lesson .topic-heading { font-size: 13.5pt; margin: 4px 0 0; padding-block-start: 6px; break-after: avoid; }
+  article.lesson .md p, article.lesson .md ul, article.lesson .md ol { margin-block: 0.25em; }
+  article.lesson .block-image { gap: 2px; break-inside: avoid; }
+  article.lesson .block-image img { max-height: 5.5cm; border-radius: 0; }
+  article.lesson .block-image figcaption, article.lesson .image-source { font-size: 8.5pt; }
+  article.lesson .block-formula { padding: 3px 8px; gap: 2px; background: none !important; break-inside: avoid; }
+  article.lesson .block-formula .katex-display { margin: 0; }
+  article.lesson .block-solved, article.lesson .block-note, article.lesson .block-quote { padding: 6px 10px !important; gap: 2px; border-radius: 6px; break-inside: avoid; }
+  article.lesson .block-label { font-size: 8.5pt; }
+  article.lesson table { font-size: 10pt; }
+  article.lesson th, article.lesson td { padding: 3px 8px !important; }
+  article.lesson tr { break-inside: avoid; }
   .word-explain { text-decoration: none !important; }
 }
 
