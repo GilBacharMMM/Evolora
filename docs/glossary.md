@@ -68,6 +68,7 @@ These are the terms we use in all documents and in the app. When a term is used,
 |---|---|---|
 | **Class** | A group of students run by a teacher. | proposed |
 | **Class list (roster)** | The list of students who belong to a class. | proposed |
+| **Class element** | The element a teacher picks for a class: fire, earth, air, water, or none. The class then shows in that element's colour and symbol (REQ-5.37). In Hebrew: היסוד של הכיתה (אש, אדמה, אוויר, מים). | agreed |
 | **Class card** | A box on the student's home page for one class, with its name, teacher and colour. In Hebrew: כרטיס כיתה. | proposed |
 | **To do list** | The list on the student's home page of lessons waiting in all their classes, nearest due date first, and their pending notes. In Hebrew: רשימת משימות. | proposed |
 | **Open classroom** | (Stage 2) The card on a student's home page that holds all the open courses they joined on their own, without a teacher. In Hebrew: כיתה פתוחה. | proposed |

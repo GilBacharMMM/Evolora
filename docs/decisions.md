@@ -1272,3 +1272,25 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Reason:** a short, printable summary helps students review before the exam, and checking it against the teaching lesson and the exam keeps the three in line.
 **Affects:** REQ-4.36, REQ-4.20, REQ-4.10, REQ-5.8, REQ-5.9, REQ-5.10, REQ-5.24, REQ-4.24, REQ-4.25
 **Gil's review (2026-12-05):** the circles summary approved, without the Bible verse: summaries leave out what isn't needed for the exam, such as history, unless the subject is history; saying that 3 is a good approximation is very good and stays.
+
+### D-114: A new look for the app: Four elements
+**Date:** 2026-12-05 · **Status:** Decided · **Decided by:** Gil (his future idea 7; Claude's questions and demos)
+**Context:** Evolora looked like many recent AI apps. Gil asked for a look of its own, made for school students and teachers. Gil's school, the first in the pilot, has a theme of the four elements and opens four classes named fire, earth, wind (air) and water.
+**Options considered and Gil's choices:**
+1. Feeling: Claude made four clickable demos of the same screens (a student in a lesson, the teacher's class dashboard): **Four elements** (chosen), warm and friendly, playful, and scientific. Gil had no outside apps or books to point to; the demos took their place.
+2. Students and teachers: **the same family, students' screens a little livelier** (not: exactly the same; two different looks).
+3. Logo: Claude proposes, a designer may polish later. From six ideas (sprout, a four-colour E, four tiles, pinwheel, open book, spark), **the four-leaf sprout**. Gil found the four strong class colours clashing in the logo; from ten colourings he chose **softer versions of the four elements** (colouring 8; not: one colour, gradients, earth tones).
+4. Fonts: shown side by side with a title and lesson text: **Varela Round** for Hebrew and English (not: Rubik, used until now; Heebo; Assistant; Fredoka; IBM Plex), and **Tajawal** for Arabic (not: Noto Sans Arabic, used until now; Cairo; Almarai; Baloo Bhaijaan 2; IBM Plex).
+5. The four elements: **a whole look, plus a colour and symbol per class** (not: only one or the other). **The teacher picks the element** of each class (not: guessed from the class name).
+6. Names: **air** (אוויר, هواء), not wind; fire, earth and water as they are.
+**Decision:** written as REQ-12.7 (the look) and REQ-5.37 (class element). For a class with an element, its colour replaces the colour given in turn (D-57, point 5). Claude's details, for Gil's approval: a class with no element uses dark ink; students' screens get bigger titles and more colour; a student in two classes sees each lesson in its class's colour; dashboard status colours do not change. Varela Round has one weight only, so headings stand out by size more than by boldness.
+**Reason:** a warm look of its own that fits the first school's theme, works for other schools (None, or any element), and changes in one place without changing how anything works.
+**Affects:** REQ-12.7, REQ-5.37, REQ-12.3, REQ-12.9, REQ-6.1, REQ-5.10, D-38, D-57; docs/future-ideas.md idea 7; docs/glossary.md
+
+### D-115: Students choose the text size in lessons
+**Date:** 2026-12-05 · **Status:** Decided · **Decided by:** Gil (asked while choosing the new look)
+**Context:** some students read better with bigger letters; the browser's own enlarging (Ctrl and +) enlarges the whole page and many students don't know it.
+**Options considered:** the browser's enlarging only (not enough, Gil); **A− and A+ buttons in the lesson** (chosen).
+**Decision:** written as REQ-6.17. Claude's details, for Gil's approval: four sizes from 100% to 150%; only the lesson's content changes size; saved with the student's account.
+**Reason:** helps students who struggle with reading, together with "Select to speak" (REQ-12.3).
+**Affects:** REQ-6.17, REQ-6.2, REQ-4.26, REQ-12.3, REQ-12.9

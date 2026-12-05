@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evolora look demos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&family=Tajawal:wght@400;500;700&family=Fredoka:wght@400;500;600;700&family=Baloo+Bhaijaan+2:wght@400;500;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Hebrew:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Rubik:wght@400;500;700&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a school product, shown as 4 candidate looks of the same 2 screens
+   IDEA a fitting room: one Chromebook-sized screen, change the look, class element and language around it
+   PICTURE the live app screen itself, large, in a Chromebook frame
+   COLOUR each look sets its own tokens; four class element colours layer on top
+   TYPE each look brings its own Hebrew, Arabic and Latin fonts
+   LAYOUT control strip on top, screen below; stacks on narrow widths */
+:root{color-scheme:light dark;--pg:light-dark(#eceae4,#17171a);--pgInk:light-dark(#1d1d22,#ecebe6);--pgMuted:light-dark(#55555e,#a9a8b0);--pgCard:light-dark(#ffffff,#232328);--pgLine:light-dark(#d4d2ca,#3a3a42)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--pg);color:var(--pgInk);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1420px;margin:0 auto;padding:20px max(16px,2vw) 40px}
+h1.pt{font-size:32px;line-height:1.1;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--pgMuted);margin:0 0 16px;max-width:75ch}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px 20px;background:var(--pgCard);border:1px solid var(--pgLine);border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.ctl fieldset{border:0;margin:0;padding:0}
+.ctl legend{font-weight:600;font-size:14px;margin-bottom:6px;padding:0}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pills button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--pgLine);background:transparent;color:var(--pgInk);font:inherit;font-size:15px;cursor:pointer}
+.pills button[aria-pressed=true]{background:var(--pgInk);color:var(--pg);border-color:var(--pgInk)}
+.pills button:focus-visible,.app :focus-visible{outline:3px solid #f2a600;outline-offset:2px}
+.about{font-size:14px;color:var(--pgMuted);margin:-4px 0 12px}
+.about b{color:var(--pgInk)}
+.frames{display:grid;gap:22px}
+.frame{background:#2a2b30;border-radius:18px;padding:12px 12px 18px;box-shadow:0 1px 0 #0003}
+.frame .cap{color:#c9c9cf;font-size:13px;margin:0 6px 8px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.screen{border-radius:6px;overflow:hidden;background:#fff}
+.screen .scroller{overflow-x:auto}
+/* ===== The app, themed only through these variables ===== */
+.app{--r:14px;--rb:12px;--bw:1px;--shadow:none;min-height:620px;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.55;min-width:1000px}
+.app[data-look=warm]{--bg:#fff6ec;--surface:#fff;--ink:#2d1f17;--muted:#6e5446;--line:#f0dccb;--primary:#b8440f;--primarySoft:#fde7d6;--onPrimary:#fff;--hl:#ffd27a;--r:24px;--rb:999px;--shadow:0 8px 24px #8a4a1a14;--head:700}
+.app[data-look=play]{--bg:#eaf1ff;--surface:#fff;--ink:#1b1f3b;--muted:#474d70;--line:#1b1f3b;--primary:#2350d8;--primarySoft:#dde6ff;--onPrimary:#fff;--hl:#ffd23f;--r:20px;--rb:16px;--bw:3px;--shadow:0 5px 0 #1b1f3b;--head:600}
+.app[data-look=sci]{--bg:#fbfcfd;--surface:#fff;--ink:#0f2236;--muted:#4b5d70;--line:#b9c7d6;--primary:#12406b;--primarySoft:#e4edf6;--onPrimary:#fff;--hl:#ff8a3d;--r:4px;--rb:4px;--head:600}
+.app[data-look=elem]{--bg:#f6f3ec;--surface:#fff;--ink:#24221f;--muted:#5d5850;--line:#e0d9cb;--primary:#2f2b3a;--primarySoft:#ebe7f0;--onPrimary:#fff;--hl:#e8b13a;--r:14px;--rb:12px;--shadow:0 2px 6px #3a2f1a14;--head:700}
+.app[data-el=fire]{--primary:#b93815;--primarySoft:#fde4da}
+.app[data-el=earth]{--primary:#566419;--primarySoft:#ecefd6}
+.app[data-el=air]{--primary:#0d6c79;--primarySoft:#d9f0f2}
+.app[data-el=water]{--primary:#1c4f9c;--primarySoft:#e0e9f8}
+.app[data-look=warm]{background-image:radial-gradient(circle at 92% 18%,#ffe2c4 0 160px,transparent 161px),radial-gradient(circle at 4% 96%,#ffe9d4 0 220px,transparent 221px)}
+.app[data-look=play]{background-image:radial-gradient(#c7d6ff 2px,transparent 2.5px);background-size:22px 22px}
+.app[data-look=sci]{background-image:linear-gradient(#e6edf5 1px,transparent 1px),linear-gradient(90deg,#e6edf5 1px,transparent 1px);background-size:24px 24px}
+.top{display:flex;align-items:center;gap:14px;padding:12px 24px;background:var(--surface);border-bottom:var(--bw) solid var(--line)}
+.app[data-look=elem] .top{border-bottom:0;box-shadow:inset 0 -5px 0 0 transparent;position:relative}
+.app[data-look=elem] .top::after{content:"";position:absolute;inset:auto 0 0 0;height:5px;background:linear-gradient(90deg,#b93815 0 25%,#566419 25% 50%,#0d6c79 50% 75%,#1c4f9c 75%)}
+.app[data-look=play] .top{background:var(--primary);color:var(--onPrimary);border-bottom:3px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:var(--head);font-size:22px}
+.brand svg{flex:none}
+.grow{flex:1}
+.who{display:flex;align-items:center;gap:8px;font-size:15px}
+.av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--primarySoft);color:var(--primary);font-weight:700}
+.app[data-look=play] .av{background:var(--hl);color:var(--ink);border:2px solid var(--ink)}
+.app[data-look=sci] .av{border-radius:4px}
+.elchip{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:var(--rb);background:var(--primarySoft);color:var(--primary);font-weight:600;font-size:15px}
+.app[data-look=play] .top .elchip{background:#fff;color:var(--primary);border:2px solid var(--ink)}
+.card{background:var(--surface);border:var(--bw) solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.btn{min-height:46px;padding:8px 22px;border-radius:var(--rb);border:var(--bw) solid transparent;font:inherit;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn.pri{background:var(--primary);color:var(--onPrimary)}
+.btn.sec{background:var(--surface);color:var(--primary);border-color:var(--primary)}
+.app[data-look=play] .btn{border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+.app[data-look=play] .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.app[data-look=play] .btn.sec{color:var(--ink);background:var(--hl)}
+.app[data-look=sci] .btn{letter-spacing:.01em}
+/* lesson */
+.lesson{display:grid;grid-template-columns:250px minmax(0,1fr);gap:24px;padding:24px;max-width:1180px;margin:0 auto}
+.map{padding:18px;align-self:start}
+.map h3,.side h3{margin:0 0 12px;font-size:17px;font-weight:var(--head)}
+.map ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.map li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:calc(var(--rb) / 2 + 4px);font-size:15px;color:var(--muted)}
+.app[data-look=warm] .map li{border-radius:14px}
+.map li.done{color:var(--ink)}
+.map li.now{background:var(--primarySoft);color:var(--primary);font-weight:600}
+.dot{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;border:2px solid currentColor;font-size:13px}
+.map li.done .dot{background:var(--primary);border-color:var(--primary);color:var(--onPrimary)}
+.app[data-look=sci] .dot{border-radius:3px}
+.main{display:grid;gap:18px;align-content:start}
+.crumb{color:var(--muted);font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ltitle{font-size:36px;line-height:1.1;margin:0;font-weight:var(--head);letter-spacing:-.01em}
+.app[data-look=sci] .ltitle::before{content:"§4 ";color:var(--hl)}
+.prog{display:flex;align-items:center;gap:12px;font-size:15px;color:var(--muted)}
+.bar{flex:1;height:12px;border-radius:999px;background:var(--primarySoft);overflow:hidden;position:relative}
+.bar i{position:absolute;inset-block:0;inset-inline-start:0;width:37.5%;background:var(--primary);border-radius:inherit}
+.app[data-look=sci] .bar{height:10px;border-radius:0;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px 12.5%),var(--primarySoft)}
+.app[data-look=play] .bar{height:18px;border:3px solid var(--ink)}
+.app[data-look=play] .bar i{background:var(--hl);border-inline-end:3px solid var(--ink)}
+.read{padding:22px 26px;font-size:18px;line-height:1.7}
+.read p{margin:0}
+.read .fig{display:flex;gap:22px;align-items:center;margin-top:16px;padding-top:16px;border-top:1px dashed var(--line)}
+.app[data-look=sci] .read .fig{border-top-style:solid}
+.figcap{font-size:14px;color:var(--muted)}
+.q{padding:22px 26px}
+.qn{font-size:14px;font-weight:600;color:var(--primary);margin-bottom:4px}
+.qt{font-size:21px;font-weight:var(--head);margin:0 0 14px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:start;min-height:52px;padding:10px 14px;border:2px solid var(--line);border-radius:calc(var(--r) * .7);background:var(--surface);color:var(--ink);font:inherit;font-size:17px;cursor:pointer}
+.app[data-look=play] .opt{border-width:3px;border-color:var(--ink)}
+.opt .let{width:32px;height:32px;flex:none;border-radius:50%;display:grid;place-items:center;background:var(--primarySoft);color:var(--primary);font-weight:700}
+.app[data-look=sci] .opt .let{border-radius:3px}
+.app[data-look=play] .opt .let{background:var(--hl);color:var(--ink);border:2px solid var(--ink)}
+.opt[aria-pressed=true]{border-color:var(--primary);background:var(--primarySoft)}
+.opt[aria-pressed=true] .let{background:var(--primary);color:var(--onPrimary)}
+.opt.ok{border-color:#1d7a43;background:#e3f5ea}
+.opt.no{border-color:#b42318;background:#fdecea}
+.acts{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.fb{margin-top:14px;padding:12px 16px;border-radius:calc(var(--r) * .6);display:flex;gap:10px;align-items:flex-start;font-size:17px}
+.fb.ok{background:#e3f5ea;color:#145c32}
+.fb.no{background:#fff1dc;color:#6b3d00}
+.fb.hint{background:var(--primarySoft);color:var(--ink)}
+/* dashboard */
+.dash{padding:22px 24px;max-width:1240px;margin:0 auto;display:grid;gap:18px}
+.chead{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.chead h2{font-size:32px;line-height:1.1;margin:0;font-weight:var(--head)}
+.emb{width:52px;height:52px;border-radius:var(--r);display:grid;place-items:center;background:var(--primary);color:var(--onPrimary)}
+.app[data-look=warm] .emb,.app[data-look=elem] .emb{border-radius:50%}
+.app[data-look=play] .emb{border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+.classes{display:flex;gap:8px;flex-wrap:wrap;margin-inline-start:auto}
+.cls{min-height:42px;padding:6px 14px;border-radius:var(--rb);border:var(--bw) solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.cls[aria-pressed=true]{background:var(--primary);color:var(--onPrimary);border-color:var(--primary)}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line)}
+.tabs span{padding:10px 16px;font-weight:500;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs span.on{color:var(--primary);border-color:var(--primary);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.tile{padding:14px 18px}
+.tile b{display:block;font-size:30px;line-height:1.1;font-weight:var(--head)}
+.tile span{color:var(--muted);font-size:15px}
+.app[data-look=sci] .tile b{font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-weight:600;color:var(--muted);text-align:start;padding:10px 12px;border-bottom:var(--bw) solid var(--line);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.app[data-look=play] td{border-bottom:2px dashed #c4cbe6}
+tr:last-child td{border-bottom:0}
+td.num{text-align:end;font-variant-numeric:tabular-nums}
+.st{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-weight:600;font-size:14px}
+.app[data-look=sci] .st{border-radius:3px}
+.st.red{background:#fde2e1;color:#9b1c1c}.st.orange{background:#ffe8cf;color:#8f3209}.st.yellow{background:#fdf3bf;color:#5f4a00}.st.green{background:#dcf5e5;color:#13612f}
+.star{color:#a05a00}
+.lvl{display:inline-flex;align-items:center;gap:6px}
+.lvl button{width:32px;height:32px;border-radius:calc(var(--rb) / 2 + 2px);border:var(--bw) solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.app[data-look=warm] .lvl button{border-radius:50%}
+.pm{display:flex;gap:4px}
+.pm i{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.pm i.d{background:var(--primary)}.pm i.n{background:var(--surface);box-shadow:inset 0 0 0 3px var(--primary)}
+.app[data-look=sci] .pm i{border-radius:2px}
+.tbl{padding:4px 8px;overflow-x:auto}
+@media(max-width:700px){h1.pt{font-size:26px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 class="pt">Evolora: four possible looks</h1>
+<p class="sub">The same two screens, a student in a lesson and the teacher's class dashboard, in four looks. Pick a look, a class element and a language; the buttons inside the screen work too. All names and numbers are made up.</p>
+<div class="ctl">
+  <fieldset><legend>Look</legend><div class="pills" id="cLook"></div></fieldset>
+  <fieldset><legend>Class element (the teacher picks it per class)</legend><div class="pills" id="cEl"></div></fieldset>
+  <fieldset><legend>Language</legend><div class="pills" id="cLang"></div></fieldset>
+  <fieldset><legend>Screen</legend><div class="pills" id="cScr"></div></fieldset>
+</div>
+<p class="about" id="about"></p>
+<div class="frames" id="frames"></div>
+</div>
+<script>
+{
+const LOOKS={
+ warm:{name:'Warm and friendly',font:{he:'"Varela Round","Rubik",sans-serif',ar:'"Tajawal","Noto Sans Arabic",sans-serif',en:'"Varela Round",sans-serif'},fonts:'Varela Round (Hebrew, English), Tajawal (Arabic)',feel:'Soft apricot ground, white rounded cards, round pill buttons, gentle shadows. Like a well-loved school notebook.'},
+ play:{name:'Playful',font:{he:'"Fredoka","Rubik",sans-serif',ar:'"Baloo Bhaijaan 2","Noto Sans Arabic",sans-serif',en:'"Fredoka",sans-serif'},fonts:'Fredoka (Hebrew, English), Baloo Bhaijaan 2 (Arabic)',feel:'Bright blue and sunny yellow, thick dark outlines, chunky buttons that press down. Closer to a game.'},
+ sci:{name:'Scientific / curious',font:{he:'"IBM Plex Sans Hebrew",sans-serif',ar:'"IBM Plex Sans Arabic",sans-serif',en:'"IBM Plex Sans",sans-serif'},fonts:'IBM Plex Sans in Hebrew, Arabic and English (one family for all three)',feel:'Graph-paper ground, ink blue, square corners and thin ruled lines, like a lab notebook.'},
+ elem:{name:'Four elements',font:{he:'"Rubik",sans-serif',ar:'"Cairo",sans-serif',en:'"Rubik",sans-serif'},fonts:'Rubik (Hebrew, English), Cairo (Arabic)',feel:'Warm stone ground; fire, earth, air and water together in the logo and the top stripe; each class wears its own element.'}
+};
+const ELS={none:'None',fire:'Fire',earth:'Earth',air:'Air',water:'Water'};
+const LANGS={he:'עברית',ar:'العربية',en:'English'};
+const SCR={both:'Both',lesson:'Student in a lesson',dash:'Teacher dashboard'};
+const IC={
+ fire:'<path d="M12 22c4 0 7-2.8 7-6.8 0-3.5-2.3-5.6-4-8.2-.6 2-1.6 3-3 3.5.6-3-1-6-3.5-8.5C8.2 6 5 9 5 15.2 5 19.2 8 22 12 22z"/><path d="M12 22c-1.8 0-3-1.3-3-3 0-1.9 1.4-3 3-5 1.6 2 3 3.1 3 5 0 1.7-1.2 3-3 3z"/>',
+ earth:'<path d="M2 20h20"/><path d="M3 20l6-10 4 6 3-4 5 8"/><path d="M15 7c0-2 1.5-3.5 3.5-3.5 0 2-1.5 3.5-3.5 3.5z"/>',
+ air:'<path d="M3 8h11a3 3 0 1 0-3-3"/><path d="M3 12h16a3 3 0 1 1-3 3"/><path d="M3 16h7"/>',
+ water:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9 14.5a3 3 0 0 0 3 3"/>',
+ hint:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+ flag:'<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/>',
+ lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>'
+};
+const ic=(n,s=20,c='')=>`<svg class="${c}" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]}</svg>`;
+const LOGO={
+ warm:c=>`<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="17" r="9" fill="${c.hl}"/><path d="M5 30c5-3 10-3 15 0 5-3 10-3 15 0v4c-5-3-10-3-15 0-5-3-10-3-15 0z" fill="${c.p}"/><path d="M20 30v4" stroke="#fff" stroke-width="1.5"/></svg>`,
+ play:c=>`<svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><path d="M21 6c9 0 15 6 15 15s-6 15-15 15S6 30 6 21 12 6 21 6z" fill="${c.hl}" stroke="#1b1f3b" stroke-width="3"/><circle cx="16" cy="20" r="2.4" fill="#1b1f3b"/><circle cx="26" cy="20" r="2.4" fill="#1b1f3b"/><path d="M16 26q5 4 10 0" stroke="#1b1f3b" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M21 6c0-3 2-5 5-5-0 3-2 5-5 5z" fill="#3cb36b" stroke="#1b1f3b" stroke-width="2"/></svg>`,
+ sci:c=>`<svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="3" fill="${c.p}"/><ellipse cx="20" cy="20" rx="13" ry="5" fill="none" stroke="#fff" stroke-width="1.6"/><ellipse cx="20" cy="20" rx="13" ry="5" fill="none" stroke="#fff" stroke-width="1.6" transform="rotate(60 20 20)"/><ellipse cx="20" cy="20" rx="13" ry="5" fill="none" stroke="#fff" stroke-width="1.6" transform="rotate(-60 20 20)"/><circle cx="20" cy="20" r="3" fill="${c.hl}"/></svg>`,
+ elem:()=>`<svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><path d="M21 21V2a19 19 0 0 1 19 19z" fill="#b93815"/><path d="M21 21h19a19 19 0 0 1-19 19z" fill="#1c4f9c"/><path d="M21 21v19A19 19 0 0 1 2 21z" fill="#566419"/><path d="M21 21H2A19 19 0 0 1 21 2z" fill="#0d6c79"/><circle cx="21" cy="21" r="7" fill="#f6f3ec"/></svg>`
+};
+const T={
+ he:{dir:'rtl',hi:'נועה ל.',lvl:'רמה 2',back:'לשיעורים שלי',unit:'מדעים · יחידה: צפיפות',title:'ציפה ושקיעה',qof:'שאלה 3 מתוך 8',map:'המסלול שלי',steps:['סרטון פתיחה','מהי צפיפות?','ציפה ושקיעה','ניסוי בבית','בוחן קצר'],text:'מסמר מפלדה שוקע במים, אבל אונייה ענקית מפלדה צפה. הסוד הוא לא החומר, אלא כמה מים הגוף דוחק הצידה.',cap:'איור: מסמר ואונייה, שניהם מפלדה',qn:'שאלה 3',q:'למה אוניית פלדה צפה?',opts:['פלדה קלה יותר ממים','הצורה שלה דוחקת הצידה הרבה מים','יש לה מנועים שמחזיקים אותה למעלה','מים מלוחים מחזיקים הכול'],hintB:'רמז',check:'בדיקה',hint:'חשבו על צורת האונייה: מה יש בתוכה?',ok:'נכון!',no:'לא בדיוק. הנה רמז, ונסו שוב:',
+  teacher:'המורה',cls:{none:'ז׳2 מדעים',fire:'ז׳ אש',earth:'ז׳ אדמה',air:'ז׳ אוויר',water:'ז׳ מים'},el:{fire:'אש',earth:'אדמה',air:'אוויר',water:'מים'},tabs:['תלמידים','ציונים','מעקב','הודעות'],tiles:[['28','תלמידים'],['3','צריכים עזרה'],['78','ממוצע הכיתה'],['64%','סיימו את "ציפה ושקיעה"']],cols:['תלמיד','מצב','רמה','איפה הם בקורס','ממוצע','דגלים פתוחים','עבודה אחרונה'],st:{red:'דגל אדום',orange:'מאחור',yellow:'באיחור',green:'תקין'},ahead:'מקדים את הכיתה',names:['נועה ל.','איתי כ.','מאיה ש.','עומר ד.','תמר ג.','יואב ב.'],when:['היום 10:40','לפני 3 ימים','אתמול','היום 09:15','היום 11:02','אתמול']},
+ ar:{dir:'rtl',hi:'ليان ع.',lvl:'المستوى 2',back:'إلى دروسي',unit:'علوم · الوحدة: الكثافة',title:'الطفو والغرق',qof:'السؤال 3 من 8',map:'مساري',steps:['فيديو افتتاحي','ما هي الكثافة؟','الطفو والغرق','تجربة في البيت','اختبار قصير'],text:'مسمار من الفولاذ يغرق في الماء، لكن سفينة ضخمة من الفولاذ تطفو. السر ليس في المادة، بل في كمية الماء التي يزيحها الجسم.',cap:'رسم: مسمار وسفينة، كلاهما من الفولاذ',qn:'السؤال 3',q:'لماذا تطفو سفينة الفولاذ؟',opts:['الفولاذ أخف من الماء','شكلها يزيح كمية كبيرة من الماء','لها محركات ترفعها إلى الأعلى','الماء المالح يحمل كل شيء'],hintB:'تلميح',check:'تحقّق',hint:'فكّروا في شكل السفينة: ماذا يوجد داخلها؟',ok:'صحيح!',no:'ليس تمامًا. إليكم تلميحًا، ثم حاولوا مرة أخرى:',
+  teacher:'المعلّمة',cls:{none:'السابع 2 علوم',fire:'السابع · نار',earth:'السابع · تراب',air:'السابع · هواء',water:'السابع · ماء'},el:{fire:'نار',earth:'تراب',air:'هواء',water:'ماء'},tabs:['الطلاب','العلامات','المتابعة','الرسائل'],tiles:[['28','طالبًا'],['3','يحتاجون مساعدة'],['78','معدل الصف'],['64%','أنهوا "الطفو والغرق"']],cols:['الطالب','الحالة','المستوى','أين هم في المساق','المعدل','أعلام مفتوحة','آخر عمل'],st:{red:'علم أحمر',orange:'متأخر',yellow:'بعد الموعد',green:'جيد'},ahead:'متقدم على الصف',names:['ليان ع.','آدم ح.','سلمى ك.','كريم م.','نور س.','يوسف د.'],when:['اليوم 10:40','قبل 3 أيام','أمس','اليوم 09:15','اليوم 11:02','أمس']},
+ en:{dir:'ltr',hi:'Noa L.',lvl:'Level 2',back:'My lessons',unit:'Science · Unit: Density',title:'Floating and sinking',qof:'Question 3 of 8',map:'My path',steps:['Opening video','What is density?','Floating and sinking','Try it at home','Short quiz'],text:'A steel nail sinks in water, but a huge steel ship floats. The secret is not the material, but how much water the object pushes aside.',cap:'Picture: a nail and a ship, both made of steel',qn:'Question 3',q:'Why does a steel ship float?',opts:['Steel is lighter than water','Its shape pushes aside a lot of water','It has engines that hold it up','Salt water holds everything up'],hintB:'Hint',check:'Check',hint:'Think about the ship\'s shape: what is inside it?',ok:'Correct!',no:'Not quite. Here\'s a hint, then try once more:',
+  teacher:'Teacher',cls:{none:'7B Science',fire:'Grade 7 · Fire',earth:'Grade 7 · Earth',air:'Grade 7 · Air',water:'Grade 7 · Water'},el:{fire:'Fire',earth:'Earth',air:'Air',water:'Water'},tabs:['Students','Grades','Follow-up','Messages'],tiles:[['28','students'],['3','need help'],['78','class average'],['64%','finished "Floating and sinking"']],cols:['Student','Status','Level','Where they are in the course','Average','Open flags','Last worked'],st:{red:'Red flag',orange:'Behind',yellow:'Late',green:'OK'},ahead:'Ahead of the class',names:['Noa L.','Itai K.','Maya S.','Omar D.','Tamar G.','Yoav B.'],when:['today 10:40','3 days ago','yesterday','today 09:15','today 11:02','yesterday']}
+};
+const ROWS=[{s:'red',l:2,p:3,a:71,f:1},{s:'orange',l:1,p:1,a:58,f:0},{s:'yellow',l:2,p:3,a:80,f:0},{s:'green',star:1,l:3,p:6,a:96,f:0},{s:'green',l:2,p:4,a:85,f:0},{s:'green',l:2,p:3,a:77,f:0}];
+const STIC={red:'flag',orange:'alert',yellow:'clock',green:'check'};
+const S={look:'warm',el:'none',lang:'he',scr:'both',pick:-1,checked:false,hint:false,levels:ROWS.map(r=>r.l)};
+try{Object.assign(S,JSON.parse(localStorage.getItem('evoLook')||'{}'),{pick:-1,checked:false,hint:false,levels:ROWS.map(r=>r.l)})}catch(e){}
+const colors=()=>{const el={fire:'#b93815',earth:'#566419',air:'#0d6c79',water:'#1c4f9c'}[S.el];const base={warm:['#b8440f','#ffb547'],play:['#2350d8','#ffd23f'],sci:['#12406b','#ff8a3d'],elem:['#2f2b3a','#e8b13a']}[S.look];return{p:el||base[0],hl:base[1]}};
+const elFor=()=>S.el;
+function top(t,extra){const c=colors();const e=elFor();return `<header class="top"><div class="brand">${LOGO[S.look](c)}<span>Evolora</span></div>${e!=='none'?`<span class="elchip">${ic(e,18)}${t.el[e]}</span>`:''}<div class="grow"></div>${extra}</header>`}
+function lesson(t){
+ const done=S.checked&&S.pick===1, wrong=S.checked&&S.pick!==1;
+ const stepIcon=i=>S.look==='elem'?ic(['air','earth','fire','water','fire'][i],14):(i<2?ic('check',14):i===2?'3':ic('lock',13));
+ return `${top(t,`<div class="who"><span>${t.hi}</span><span class="av">${t.hi[0]}</span></div>`)}
+ <div class="lesson">
+  <nav class="card map" aria-label="${t.map}"><h3>${t.map}</h3><ol>${t.steps.map((s,i)=>`<li class="${i<2?'done':i===2?'now':''}"><span class="dot">${stepIcon(i)}</span>${s}</li>`).join('')}</ol></nav>
+  <main class="main">
+   <div class="crumb"><span>${ic('back',16,'flip')} ${t.back}</span><span>·</span><span>${t.unit}</span><span>·</span><span>${t.lvl}</span></div>
+   <h1 class="ltitle">${t.title}</h1>
+   <div class="prog"><span>${t.qof}</span><div class="bar"><i></i></div></div>
+   <section class="card read"><p>${t.text}</p><div class="fig">${shipPic()}<span class="figcap">${t.cap}</span></div></section>
+   <section class="card q"><div class="qn">${t.qn}</div><p class="qt">${t.q}</p>
+    <div class="opts">${t.opts.map((o,i)=>`<button class="opt ${S.checked&&S.pick===i?(i===1?'ok':'no'):''}" data-opt="${i}" aria-pressed="${S.pick===i}"><span class="let">${'אבגד'[i]&&S.lang==='he'?'אבגד'[i]:S.lang==='ar'?'أبجد'[i]:'ABCD'[i]}</span>${o}</button>`).join('')}</div>
+    ${done?`<div class="fb ok" role="status">${ic('check',22)}<b>${t.ok}</b></div>`:''}
+    ${wrong?`<div class="fb no" role="status">${ic('hint',22)}<div>${t.no}<br><b>${t.hint}</b></div></div>`:''}
+    ${S.hint&&!S.checked?`<div class="fb hint">${ic('hint',22)}<b>${t.hint}</b></div>`:''}
+    <div class="acts"><button class="btn pri" data-act="check">${t.check}</button><button class="btn sec" data-act="hint">${ic('hint',18)}${t.hintB}</button></div>
+   </section>
+  </main>
+ </div>`}
+function shipPic(){const p=colors().p;return `<svg width="230" height="86" viewBox="0 0 230 86" aria-hidden="true"><rect x="0" y="44" width="230" height="42" fill="${p}" opacity=".14"/><path d="M0 44h230" stroke="${p}" stroke-width="2"/><rect x="34" y="66" width="4" height="16" fill="#555"/><rect x="30" y="64" width="12" height="3" fill="#555"/><path d="M110 30h100l-14 24h-72z" fill="#5a6470"/><rect x="140" y="14" width="34" height="16" fill="#8a949e"/><rect x="150" y="4" width="8" height="10" fill="${p}"/><path d="M118 44h86" stroke="#fff" stroke-width="1.5" stroke-dasharray="4 4"/></svg>`}
+function dash(t){
+ const e=elFor();
+ return `${top(t,`<div class="who"><span>${t.teacher}</span><span class="av">${t.teacher[0]}</span></div>`)}
+ <div class="dash">
+  <div class="chead"><span class="emb">${e!=='none'?ic(e,28):ic('star',26)}</span><h2>${t.cls[e]}</h2>
+   <div class="classes">${['fire','earth','air','water'].map(k=>`<button class="cls" data-cls="${k}" aria-pressed="${e===k}">${ic(k,16)}${t.el[k]}</button>`).join('')}</div></div>
+  <div class="tabs">${t.tabs.map((x,i)=>`<span class="${i?'':'on'}">${x}</span>`).join('')}</div>
+  <div class="tiles">${t.tiles.map(x=>`<div class="card tile"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('')}</div>
+  <div class="card tbl"><table><thead><tr>${t.cols.map((c,i)=>`<th${i===4||i===5?' style="text-align:end"':''}>${c}</th>`).join('')}</tr></thead><tbody>
+   ${ROWS.map((r,i)=>`<tr><td><b>${t.names[i]}</b>${r.star?` <span class="star" title="${t.ahead}">${ic('star',16)}<span class="vh" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${t.ahead}</span></span>`:''}</td>
+   <td><span class="st ${r.s}">${ic(STIC[r.s],15)}${t.st[r.s]}</span></td>
+   <td><span class="lvl"><button data-lv="${i}" data-d="-1" aria-label="−">−</button><b>${S.levels[i]}</b><button data-lv="${i}" data-d="1" aria-label="+">+</button></span></td>
+   <td><span class="pm">${Array.from({length:8},(_,k)=>`<i class="${k<r.p?'d':k===r.p?'n':''}"></i>`).join('')}</span></td>
+   <td class="num">${r.a}</td><td class="num">${r.f||'–'}</td><td>${t.when[i]}</td></tr>`).join('')}
+  </tbody></table></div>
+ </div>`}
+function pills(id,map,key){document.getElementById(id).innerHTML=Object.entries(map).map(([k,v])=>`<button data-k="${key}" data-v="${k}" aria-pressed="${S[key]===k}" ${key==='lang'?`lang="${k}"`:''}>${typeof v==='string'?v:v.name}</button>`).join('')}
+function render(){
+ pills('cLook',LOOKS,'look');pills('cEl',ELS,'el');pills('cLang',LANGS,'lang');pills('cScr',SCR,'scr');
+ const L=LOOKS[S.look],t=T[S.lang];
+ document.getElementById('about').innerHTML=`<b>${L.name}:</b> ${L.feel} <b>Fonts:</b> ${L.fonts}.`;
+ const fr=(kind,html,cap)=>`<div class="frame"><div class="cap"><span>${cap}</span><span>Chromebook screen, 1366 × 768</span></div><div class="screen"><div class="scroller"><div class="app" data-look="${S.look}" data-el="${S.el}" dir="${t.dir}" lang="${S.lang}" style="--font:${L.font[S.lang]}">${html}</div></div></div></div>`;
+ let h='';
+ if(S.scr!=='dash')h+=fr('lesson',lesson(t),'Student in a lesson');
+ if(S.scr!=='lesson')h+=fr('dash',dash(t),'Teacher: class dashboard');
+ document.getElementById('frames').innerHTML=h;
+ document.querySelectorAll('.app[dir=rtl] .flip').forEach(s=>s.style.transform='scaleX(-1)');
+ try{localStorage.setItem('evoLook',JSON.stringify({look:S.look,el:S.el,lang:S.lang,scr:S.scr}))}catch(e){}
+}
+document.addEventListener('click',ev=>{
+ const b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.k){S[b.dataset.k]=b.dataset.v;if(b.dataset.k!=='scr'){S.pick=-1;S.checked=false;S.hint=false}}
+ else if(b.dataset.opt){S.pick=+b.dataset.opt;S.checked=false}
+ else if(b.dataset.act==='check'){if(S.pick<0)return;S.checked=true;S.hint=false}
+ else if(b.dataset.act==='hint'){S.hint=!S.hint;S.checked=false}
+ else if(b.dataset.cls){S.el=S.el===b.dataset.cls?'none':b.dataset.cls}
+ else if(b.dataset.lv){const i=+b.dataset.lv;S.levels[i]=Math.min(3,Math.max(1,S.levels[i]+ +b.dataset.d))}
+ else return;
+ const f=b.dataset.k?`[data-k="${b.dataset.k}"][data-v="${b.dataset.v}"]`:null;
+ render();
+ if(f)document.querySelector(f)?.focus();
+});
+render();
+}
+</script>
+</body>
+</html>
