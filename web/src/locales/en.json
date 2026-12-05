@@ -702,5 +702,22 @@
     "finish": "Finish",
     "finishHint": "Have you read the summary? Press Finish to mark it as done.",
     "done": "The summary is marked as done."
+  },
+  "elements": {
+    "fire": "Fire",
+    "earth": "Earth",
+    "air": "Air",
+    "water": "Water",
+    "none": "None",
+    "title": "Class element",
+    "explain": "Pick an element for the class. The class then shows in the element's colour and symbol, for you and for its students.",
+    "label": "Element:",
+    "myClass": "My class",
+    "myClasses": "My classes' elements"
+  },
+  "textSize": {
+    "smaller": "Smaller text",
+    "bigger": "Bigger text",
+    "label": "Text size"
   }
 }

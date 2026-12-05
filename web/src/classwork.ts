@@ -4,6 +4,7 @@ import { httpsCallable } from 'firebase/functions'
 import { db, functions } from './site'
 import { useSession } from './session'
 import type { Course, LessonType } from './lesson/types'
+import { asElement, type Element } from './elements'
 import { dueFor, groupLessons, isLate, lateGrade, lockedByDue, orderStatuses, withoutSkipped, type DueRule, type Order } from './courseOrder'
 
 // A student's work in their classes (REQ-5.6, 5.7, 6.1, 6.4, 6.11, 6.12, system-design 2.6):
@@ -67,6 +68,8 @@ export interface ClassWork {
   name: string
   teacherNames: string[]
   color: string
+  // The class element, if the teacher picked one (REQ-5.37)
+  element: Element | null
   courses: CourseWork[]
   singles: SingleWork[]
 }
@@ -300,7 +303,7 @@ export async function loadClasswork(uid: string, classIds: string[]): Promise<Cl
         const convo = await getDoc(doc(db, 'conversations', `${classId}__${uid}`)).catch(() => null)
         const unreadMessage = !!convo?.exists() && convo.data().unreadByStudent === true
         const lang = data.language && ['he', 'ar', 'en'].includes(data.language.code) ? { code: data.language.code, required: data.language.required === true } : null
-        return { language: lang, unreadMessage, id: classId, name: data.name, teacherNames: data.teacherNames || [], color: data.color || '#0E6B73', courses, singles }
+        return { language: lang, unreadMessage, id: classId, name: data.name, teacherNames: data.teacherNames || [], color: data.color || '#0E6B73', element: asElement(data.element), courses, singles }
       } catch {
         return null
       }
@@ -314,6 +317,13 @@ export async function loadClasswork(uid: string, classIds: string[]): Promise<Cl
 
 // The language a class requires (REQ-9.5), for a class page, or for a lesson given by a class
 // that requires one (the first such class).
+// The colour of the class that gave this lesson, so the lesson wears it (REQ-5.37, D-114).
+export function lessonClassColor(classes: ClassWork[] | null, lessonId: string): string | null {
+  if (!classes) return null
+  const c = classes.find((x) => [...x.courses.flatMap((k) => k.items.flatMap((it) => [it, ...it.practice])), ...x.singles].some((l) => l.lessonId === lessonId))
+  return c?.color ?? null
+}
+
 export function requiredLanguage(classes: ClassWork[] | null, where: { classId?: string; lessonId?: string }): 'he' | 'ar' | 'en' | null {
   if (!classes) return null
   const gives = (c: ClassWork, l: string) => [...c.courses.flatMap((k) => k.items.flatMap((it) => [it, ...it.practice])), ...c.singles].some((x) => x.lessonId === l)

@@ -6,6 +6,7 @@ import { useSession } from '../session'
 import { navigate } from '../router'
 import { todoList, useClasswork } from '../classwork'
 import { WorkRow } from '../components/LessonStatus'
+import { ELEMENTS, ElementIcon } from '../elements'
 
 // The student's home (REQ-6.1): a card for each class, the "To do" list beside them, and
 // "Join a class". A person who hasn't joined a class sees only the "Join a class" box (REQ-3.2, 10.1).
@@ -33,6 +34,24 @@ export function StudentHome() {
       {classes === null ? (
         <p className="loading">{t('common.loading')}</p>
       ) : (
+        <>
+        {/* The four elements together, the student's own class elements marked (REQ-12.7, 5.37). */}
+        <ul className="element-strip" aria-label={t('elements.myClasses')}>
+          {ELEMENTS.map((e) => {
+            const mine = classes.some((c) => c.element === e)
+            return (
+              <li key={e} className={`element-tile ${e}${mine ? ' mine' : ''}`}>
+                <span className="element-symbol">
+                  <ElementIcon element={e} size={24} />
+                </span>
+                <span>
+                  {t(`elements.${e}`)}
+                  {mine && <small>{t('elements.myClass')}</small>}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
         <div className="home-layout">
           <section className="home-classes" aria-labelledby="classes-title">
             <h2 id="classes-title" className="section-title">
@@ -45,7 +64,7 @@ export function StudentHome() {
                   <button key={c.id} type="button" className="card class-card class-card-button" onClick={() => navigate(`/class/${c.id}`)}>
                     <span className="class-card-top" style={{ background: c.color }}>
                       <span className="class-card-name" dir="auto">
-                        {c.name}
+                        {c.element && <ElementIcon element={c.element} size={20} />} {c.name}
                       </span>
                       <span dir="auto">{c.teacherNames.join(', ')}</span>
                     </span>
@@ -83,6 +102,7 @@ export function StudentHome() {
             </ul>
           </aside>
         </div>
+        </>
       )}
     </main>
   )

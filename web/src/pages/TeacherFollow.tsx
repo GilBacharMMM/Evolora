@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import type { Element } from '../elements'
 import { useTranslation } from 'react-i18next'
 import { httpsCallable } from 'firebase/functions'
 import { functions } from '../site'
@@ -95,6 +96,7 @@ export interface Flag {
 export interface Overview {
   name: string
   color: string
+  element?: Element | null
   teacherNames: string[]
   sentBackWarnAt?: number
   awayWarnAt?: number
@@ -232,7 +234,7 @@ export function ClassDashboard({ classId }: { classId: string }) {
   return (
     <main className="page">
       <BackButton />
-      <ClassTabs classId={classId} name={data.name} color={data.color} active="dashboard" />
+      <ClassTabs classId={classId} name={data.name} color={data.color} element={data.element} active="dashboard" />
       {data.students.length === 0 ? (
         <p className="card message-card">{t('teacher.noStudents')}</p>
       ) : (
@@ -562,7 +564,7 @@ export function GradeTable({ classId }: { classId: string }) {
   return (
     <main className="page">
       <BackButton />
-      <ClassTabs classId={classId} name={data.name} color={data.color} active="grades" />
+      <ClassTabs classId={classId} name={data.name} color={data.color} element={data.element} active="grades" />
       <div className="page-head">
         <p className="muted">{t('follow.gradesExplain')}</p>
         <button type="button" className="button primary" onClick={download} disabled={data.students.length === 0}>

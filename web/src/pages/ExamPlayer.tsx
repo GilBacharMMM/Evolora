@@ -13,6 +13,7 @@ import { BackButton } from '../components/BackButton'
 import { TypeChip } from '../components/TypeChip'
 import type { LessonVersion, Question } from '../lesson/types'
 import { SortList, sortStartOrder } from '../components/SortQuestion'
+import { TextSizeButtons, textZoom, useTextSize } from '../textSize'
 
 interface ExamResult {
   released: boolean
@@ -43,6 +44,8 @@ export function ExamPlayer({
   exam?: { end: number | null; timer: boolean } | null
 }) {
   const { t } = useTranslation()
+  // Bigger or smaller exam text (REQ-6.17)
+  const [textSize, changeTextSize] = useTextSize()
   const [answers, setAnswers] = useState<Record<string, unknown>>(saved)
   const answersRef = useRef(answers)
   answersRef.current = answers
@@ -123,13 +126,14 @@ export function ExamPlayer({
     <main className="page narrow">
       <div className="player-top">
         <BackButton />
+        <TextSizeButtons size={textSize} onChange={changeTextSize} />
         {!submitted && exam?.timer && left !== null && (
           <div className={`exam-timer${left <= 5 * 60_000 ? ' ending' : ''}`}>
             {t('exam.timeLeft', { time: mmss(left) })}
           </div>
         )}
       </div>
-      <article className="lesson" dir={d.language === 'en' ? 'ltr' : 'rtl'} lang={d.language}>
+      <article className="lesson" dir={d.language === 'en' ? 'ltr' : 'rtl'} lang={d.language} style={textZoom(textSize)}>
         <header className="lesson-head">
           <div className="lesson-meta">
             <TypeChip type={d.type} />

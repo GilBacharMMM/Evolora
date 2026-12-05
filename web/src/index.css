@@ -1,32 +1,46 @@
-/* Evolora design language (REQ-12.7): teal for learning, sunflower for help and
-   highlights, white cards on a light grey ground, thin lines instead of shadows,
-   16px card corners, 12px button corners, buttons at least 44px tall.
+/* Evolora design language: the Four elements look (REQ-12.7, D-114).
+   Everything that sets the look (colours, fonts, corners, the four-colour stripe) is in this
+   first block; the rest of the file only uses these names, so the look changes here and nowhere else.
+   Warm stone ground, white cards, round (pill) buttons, Varela Round (Hebrew, English) and
+   Tajawal (Arabic). The four class elements each have a colour (REQ-5.37); a class page
+   sets --primary to its class colour, and the lighter shades follow it (see .class-theme).
    Layout uses logical properties (inline-start/end) so it mirrors automatically
    between right-to-left and left-to-right (REQ-9.2). */
 
 :root {
-  --teal: #0e6b73;
-  --teal-dark: #0b5961;
-  --teal-light: #e1f0f1;
-  --teal-faint: #f3fafa;
-  --sun: #f2b33d;
-  --sun-light: #fff4db;
-  --sun-text: #5c3d00;
+  /* The main colour: dark ink outside a class, the class colour inside one */
+  --primary: #2f2b3a;
+  --primary-dark: #1c1a24;
+  --primary-light: #ebe7f0;
+  --primary-faint: #f6f4f8;
+  /* Gold, for help, highlights and the keyboard focus ring */
+  --accent: #e8b13a;
+  --accent-light: #fff4db;
+  --accent-text: #5c3d00;
   --practice-text: #8a4b00;
   --green: #1e6b3f;
   --green-light: #e3f4ea;
-  --ink: #1f2933;
-  --ink-2: #3d4752;
-  --slate: #5b6675;
-  --locked: #616b77;
-  --line: #e3e7ec;
-  --line-strong: #c9d1da;
-  --ground: #f6f7f9;
+  --ink: #24221f;
+  --ink-2: #3d3a34;
+  --slate: #5d5850;
+  --locked: #625c54;
+  --line: #e0d9cb;
+  --line-strong: #cbc2b0;
+  --ground: #f6f3ec;
   --white: #ffffff;
   --test-bg: #ffd84d;
   --test-text: #3a2e00;
+  /* The four elements (REQ-5.37); all dark enough for white text */
+  --fire: #b93815;
+  --earth: #566419;
+  --air: #0d6c79;
+  --water: #1c4f9c;
+  --stripe: linear-gradient(90deg, var(--fire) 0 25%, var(--earth) 25% 50%, var(--air) 50% 75%, var(--water) 75%);
+  /* Shapes */
+  --radius-card: 16px;
+  --radius-button: 999px;
 
-  font-family: 'Rubik', 'Noto Sans Arabic', system-ui, sans-serif;
+  font-family: 'Varela Round', 'Rubik', system-ui, sans-serif;
   font-size: 17px;
   line-height: 1.55;
   color: var(--ink);
@@ -34,7 +48,14 @@
 }
 
 :lang(ar) {
-  font-family: 'Noto Sans Arabic', 'Rubik', system-ui, sans-serif;
+  font-family: 'Tajawal', 'Noto Sans Arabic', system-ui, sans-serif;
+}
+
+/* Inside a class: style="--primary: <class colour>" on this wrapper; the shades follow it. */
+.class-theme {
+  --primary-dark: color-mix(in srgb, var(--primary) 78%, black);
+  --primary-light: color-mix(in srgb, var(--primary) 13%, white);
+  --primary-faint: color-mix(in srgb, var(--primary) 5%, white);
 }
 
 * {
@@ -56,15 +77,15 @@ textarea {
 }
 
 a {
-  color: var(--teal);
+  color: var(--primary);
 }
 
 a:hover {
-  color: var(--teal-dark);
+  color: var(--primary-dark);
 }
 
 :focus-visible {
-  outline: 3px solid var(--sun);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 
@@ -95,9 +116,9 @@ a:hover {
   padding-block: 10px;
   padding-inline: 14px;
   border-radius: 12px;
-  background: var(--sun-light);
-  border: 1px solid var(--sun);
-  color: var(--sun-text);
+  background: var(--accent-light);
+  border: 1px solid var(--accent);
+  color: var(--accent-text);
 }
 
 .loading {
@@ -124,7 +145,9 @@ a:hover {
   padding-block: 10px;
   padding-inline: 24px;
   background: var(--white);
-  border-block-end: 1px solid var(--line);
+  position: relative;
+  border-block-end: 5px solid transparent;
+  border-image: var(--stripe) 1;
 }
 
 .brand {
@@ -141,7 +164,7 @@ a:hover {
 .app-name {
   font-size: 22px;
   font-weight: 700;
-  color: var(--teal);
+  color: var(--ink);
 }
 
 .top-actions {
@@ -196,8 +219,8 @@ a:hover {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: var(--teal-light);
-  color: var(--teal);
+  background: var(--primary-light);
+  color: var(--primary);
   font-weight: 700;
   display: flex;
   align-items: center;
@@ -245,7 +268,7 @@ a:hover {
   align-items: center;
   justify-content: center;
   gap: 10px;
-  border-radius: 12px;
+  border-radius: var(--radius-button);
   padding-block: 10px;
   padding-inline: 20px;
   min-height: 44px;
@@ -256,12 +279,12 @@ a:hover {
 }
 
 .button.primary {
-  background: var(--teal);
+  background: var(--primary);
   color: var(--white);
 }
 
 .button.primary:hover {
-  background: var(--teal-dark);
+  background: var(--primary-dark);
   color: var(--white);
 }
 
@@ -272,8 +295,8 @@ a:hover {
 }
 
 .button.secondary:hover {
-  border-color: var(--teal);
-  color: var(--teal-dark);
+  border-color: var(--primary);
+  color: var(--primary-dark);
 }
 
 .button:disabled {
@@ -292,7 +315,7 @@ a:hover {
 }
 
 .button.google:hover {
-  border-color: var(--teal);
+  border-color: var(--primary);
 }
 
 .button.test-button {
@@ -304,7 +327,7 @@ a:hover {
 .link-button {
   background: none;
   border: none;
-  color: var(--teal-dark);
+  color: var(--primary-dark);
   font-weight: 500;
   padding-block: 6px;
   padding-inline: 0;
@@ -323,7 +346,7 @@ a:hover {
   gap: 6px;
   background: none;
   border: none;
-  color: var(--teal);
+  color: var(--primary);
   font-weight: 500;
   padding-block: 6px;
   padding-inline: 0;
@@ -369,7 +392,7 @@ a:hover {
 .card {
   background: var(--white);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   padding: 22px;
 }
 
@@ -403,7 +426,7 @@ a:hover {
 .signin-card h1 {
   margin: 0;
   font-size: 32px;
-  color: var(--teal);
+  color: var(--primary);
 }
 
 .tagline {
@@ -470,13 +493,13 @@ a:hover {
 }
 
 .switch-item:hover {
-  border-color: var(--teal);
-  background: var(--teal-faint);
+  border-color: var(--primary);
+  background: var(--primary-faint);
 }
 
 .switch-item.current {
-  border-color: var(--teal);
-  background: var(--teal-light);
+  border-color: var(--primary);
+  background: var(--primary-light);
 }
 
 .switch-name {
@@ -557,7 +580,7 @@ a:hover {
   display: flex;
   align-items: center;
   gap: 14px;
-  background: var(--teal-faint);
+  background: var(--primary-faint);
   border: 1px solid transparent;
   border-radius: 12px;
   padding-block: 10px;
@@ -568,7 +591,7 @@ a:hover {
 }
 
 .lesson-row:hover {
-  border-color: var(--teal);
+  border-color: var(--primary);
 }
 
 .lesson-row-icon {
@@ -576,8 +599,8 @@ a:hover {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--teal-light);
-  color: var(--teal);
+  background: var(--primary-light);
+  color: var(--primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -605,13 +628,13 @@ a:hover {
 }
 
 .type-teaching {
-  color: var(--teal-dark);
-  background: var(--teal-light);
+  color: var(--primary-dark);
+  background: var(--primary-light);
 }
 
 .type-practice {
   color: var(--practice-text);
-  background: var(--sun-light);
+  background: var(--accent-light);
 }
 
 .type-exam {
@@ -695,8 +718,8 @@ a:hover {
   padding-block: 10px;
   padding-inline: 16px;
   border-radius: 12px;
-  background: var(--teal-light);
-  color: var(--teal-dark);
+  background: var(--primary-light);
+  color: var(--primary-dark);
   font-weight: 500;
 }
 
@@ -746,7 +769,7 @@ a:hover {
 }
 
 .topic-number {
-  color: var(--teal);
+  color: var(--primary);
 }
 
 .md > :first-child {
@@ -784,7 +807,7 @@ a:hover {
 }
 
 .block-note {
-  background: var(--sun-light);
+  background: var(--accent-light);
   border: 1px solid #f5d48f;
   border-radius: 14px;
   padding-block: 14px;
@@ -795,7 +818,7 @@ a:hover {
   display: block;
   font-size: 15px;
   font-weight: 700;
-  color: var(--teal-dark);
+  color: var(--primary-dark);
   margin-block-end: 6px;
 }
 
@@ -924,7 +947,7 @@ figcaption {
 }
 
 .block-question {
-  border: 2px solid var(--teal);
+  border: 2px solid var(--primary);
   border-radius: 14px;
   padding: 20px;
   display: flex;
@@ -963,13 +986,13 @@ figcaption {
 }
 
 .choice:hover {
-  border-color: var(--teal);
+  border-color: var(--primary);
 }
 
 .choice input {
   width: 20px;
   height: 20px;
-  accent-color: var(--teal);
+  accent-color: var(--primary);
 }
 
 .number-answer,
@@ -1020,7 +1043,7 @@ figcaption {
   padding-block: 12px;
   padding-inline: 14px;
   border-radius: 12px;
-  background: var(--teal-faint);
+  background: var(--primary-faint);
   border: 1px solid #b9dde0;
 }
 
@@ -1084,7 +1107,7 @@ figcaption {
 }
 
 .class-card-button:hover {
-  border-color: var(--teal);
+  border-color: var(--primary);
 }
 
 .class-card-button .class-card-top,
@@ -1127,9 +1150,9 @@ figcaption {
 
 /* Part 2: answering questions */
 .offline-banner {
-  background: var(--sun-light);
-  color: var(--sun-text);
-  border-block-end: 1px solid var(--sun);
+  background: var(--accent-light);
+  color: var(--accent-text);
+  border-block-end: 1px solid var(--accent);
   font-weight: 500;
   text-align: center;
   padding-block: 8px;
@@ -1166,11 +1189,11 @@ figcaption {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 2px solid var(--teal);
+  border: 2px solid var(--primary);
 }
 
 .dot.full {
-  background: var(--teal);
+  background: var(--primary);
 }
 
 .answer-form,
@@ -1237,9 +1260,9 @@ figcaption {
 }
 
 .feedback.hint {
-  background: var(--sun-light);
-  border: 1px solid var(--sun);
-  color: var(--sun-text);
+  background: var(--accent-light);
+  border: 1px solid var(--accent);
+  color: var(--accent-text);
 }
 
 .feedback.solution {
@@ -1249,8 +1272,8 @@ figcaption {
 
 .feedback.saved,
 .feedback.teacher {
-  background: var(--teal-light);
-  color: var(--teal-dark);
+  background: var(--primary-light);
+  color: var(--primary-dark);
   font-weight: 500;
 }
 
@@ -1260,13 +1283,13 @@ figcaption {
 }
 
 .check-again {
-  border: 2px dashed var(--teal);
+  border: 2px dashed var(--primary);
   border-radius: 14px;
   padding: 16px;
   display: flex;
   flex-direction: column;
   gap: 10px;
-  background: var(--teal-faint);
+  background: var(--primary-faint);
 }
 
 .video-blocked {
@@ -1381,8 +1404,8 @@ figcaption {
 }
 
 .status-open {
-  color: var(--teal-dark);
-  background: var(--teal-light);
+  color: var(--primary-dark);
+  background: var(--primary-light);
 }
 
 .status-done {
@@ -1446,7 +1469,7 @@ figcaption {
 }
 
 .course-button:hover {
-  border-color: var(--teal);
+  border-color: var(--primary);
 }
 
 .course-button-title {
@@ -1481,14 +1504,14 @@ figcaption {
 .progress-bar {
   height: 12px;
   border-radius: 999px;
-  background: var(--teal-light);
+  background: var(--primary-light);
   overflow: hidden;
 }
 
 .progress-bar span {
   display: block;
   height: 100%;
-  background: var(--teal);
+  background: var(--primary);
   border-radius: 999px;
 }
 
@@ -1549,9 +1572,9 @@ figcaption {
   padding-block: 4px;
   padding-inline: 14px;
   border-radius: 12px;
-  background: var(--teal-faint);
-  border: 2px solid var(--teal-light);
-  color: var(--teal-dark);
+  background: var(--primary-faint);
+  border: 2px solid var(--primary-light);
+  color: var(--primary-dark);
 }
 
 .class-code.closed {
@@ -1567,9 +1590,9 @@ figcaption {
   gap: 10px;
   padding: 14px;
   border-radius: 12px;
-  background: var(--sun-light);
-  border: 1px solid var(--sun);
-  color: var(--sun-text);
+  background: var(--accent-light);
+  border: 1px solid var(--accent);
+  color: var(--accent-text);
 }
 
 .confirm-box p {
@@ -1691,7 +1714,7 @@ figcaption {
 .check-line input {
   width: 20px;
   height: 20px;
-  accent-color: var(--teal);
+  accent-color: var(--primary);
 }
 
 .check-list {
@@ -1745,8 +1768,8 @@ figcaption {
 }
 
 .class-tab.active {
-  color: var(--teal-dark);
-  border-block-end-color: var(--teal);
+  color: var(--primary-dark);
+  border-block-end-color: var(--primary);
   font-weight: 700;
 }
 
@@ -1773,8 +1796,8 @@ figcaption {
 }
 
 .badge-yellow {
-  background: var(--sun-light);
-  color: var(--sun-text);
+  background: var(--accent-light);
+  color: var(--accent-text);
 }
 
 .badge-green {
@@ -1788,8 +1811,8 @@ figcaption {
 }
 
 .badge-grade {
-  background: var(--teal-light);
-  color: var(--teal-dark);
+  background: var(--primary-light);
+  color: var(--primary-dark);
 }
 
 .status-cell {
@@ -1883,13 +1906,13 @@ figcaption {
 }
 
 .map-done {
-  background: var(--teal);
-  border-color: var(--teal);
+  background: var(--primary);
+  border-color: var(--primary);
 }
 
 .map-working {
-  border-color: var(--teal);
-  background: repeating-linear-gradient(45deg, var(--teal-light), var(--teal-light) 3px, var(--white) 3px, var(--white) 6px);
+  border-color: var(--primary);
+  background: repeating-linear-gradient(45deg, var(--primary-light), var(--primary-light) 3px, var(--white) 3px, var(--white) 6px);
 }
 
 .map-text {
@@ -1967,14 +1990,14 @@ figcaption {
 }
 
 .grade-chip.pending {
-  background: var(--sun-light);
-  color: var(--sun-text);
+  background: var(--accent-light);
+  color: var(--accent-text);
 }
 
 .grade-chip.graded,
 .grade-chip.done {
-  background: var(--teal-faint);
-  color: var(--teal-dark);
+  background: var(--primary-faint);
+  color: var(--primary-dark);
 }
 
 .answer-mark {
@@ -2028,7 +2051,7 @@ figcaption {
 }
 
 .attn-grade {
-  color: var(--teal-dark);
+  color: var(--primary-dark);
   font-weight: 700;
 }
 
@@ -2048,8 +2071,8 @@ figcaption {
   margin-block-start: 12px;
   padding: 12px 14px;
   border-radius: 12px;
-  background: var(--teal-faint);
-  border: 1px solid var(--teal-light);
+  background: var(--primary-faint);
+  border: 1px solid var(--primary-light);
 }
 
 .grading-answer,
@@ -2084,9 +2107,9 @@ figcaption {
 }
 
 .button.chosen {
-  border-color: var(--teal);
-  background: var(--teal-light);
-  color: var(--teal-dark);
+  border-color: var(--primary);
+  background: var(--primary-light);
+  color: var(--primary-dark);
 }
 
 .score-input {
@@ -2109,9 +2132,9 @@ figcaption {
   margin-block: -8px 16px;
   padding: 12px 16px;
   border-radius: 12px;
-  background: var(--teal-light);
-  border: 1px solid var(--teal);
-  color: var(--teal-dark);
+  background: var(--primary-light);
+  border: 1px solid var(--primary);
+  color: var(--primary-dark);
 }
 
 .teacher-note p {
@@ -2130,16 +2153,16 @@ figcaption {
   margin: 0;
   font-size: 20px;
   font-weight: 700;
-  color: var(--teal-dark);
+  color: var(--primary-dark);
 }
 
 .sent-back {
   margin-block-end: 18px;
   padding: 14px 18px;
   border-radius: 14px;
-  background: var(--sun-light);
-  border: 2px solid var(--sun);
-  color: var(--sun-text);
+  background: var(--accent-light);
+  border: 2px solid var(--accent);
+  color: var(--accent-text);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -2166,19 +2189,19 @@ figcaption {
   border-radius: 999px;
   padding-block: 1px;
   padding-inline: 10px;
-  background: var(--sun);
-  color: var(--sun-text);
+  background: var(--accent);
+  color: var(--accent-text);
 }
 
 .lesson-row.has-notes {
-  background: var(--sun-light);
-  border-color: var(--sun);
+  background: var(--accent-light);
+  border-color: var(--accent);
 }
 
 .row-grade {
   font-size: 15px;
   font-weight: 700;
-  color: var(--teal-dark);
+  color: var(--primary-dark);
 }
 
 .cell-button {
@@ -2191,7 +2214,7 @@ figcaption {
 }
 
 .cell-button:hover {
-  border-color: var(--teal);
+  border-color: var(--primary);
 }
 
 .score-editor {
@@ -2223,8 +2246,8 @@ figcaption {
 }
 
 .due-chip.late {
-  color: var(--sun-text);
-  background: var(--sun-light);
+  color: var(--accent-text);
+  background: var(--accent-light);
   border-radius: 999px;
   padding-inline: 8px;
 }
@@ -2293,14 +2316,14 @@ details.image-source summary {
   display: block;
   font-size: 15px;
   font-weight: 700;
-  color: var(--sun-text);
+  color: var(--accent-text);
 }
 
 /* Success rate per question (REQ-5.29) */
 .success-row th,
 .success-row td {
   vertical-align: top;
-  background: var(--teal-faint);
+  background: var(--primary-faint);
 }
 
 .rate {
@@ -2427,8 +2450,8 @@ details.image-source summary {
 
 .message.mine {
   align-self: flex-end;
-  background: var(--teal-light);
-  border-color: var(--teal-light);
+  background: var(--primary-light);
+  border-color: var(--primary-light);
 }
 
 .message p {
@@ -2478,8 +2501,8 @@ details.image-source summary {
 }
 
 .mark-highlight {
-  background: var(--sun-light);
-  box-shadow: inset 0 -3px 0 var(--sun);
+  background: var(--accent-light);
+  box-shadow: inset 0 -3px 0 var(--accent);
 }
 
 /* Exams (REQ-4.26, 5.23) */
@@ -2487,13 +2510,13 @@ details.image-source summary {
   font-weight: 700;
   padding: 4px 12px;
   border-radius: 999px;
-  background: var(--teal-light);
-  color: var(--teal-dark);
+  background: var(--primary-light);
+  color: var(--primary-dark);
 }
 
 .exam-timer.ending {
-  background: var(--sun);
-  color: var(--sun-text);
+  background: var(--accent);
+  color: var(--accent-text);
 }
 
 .exam-question .choices {
@@ -2576,7 +2599,7 @@ details.image-source summary {
   min-height: 36px;
   padding: 4px 10px;
   border-radius: 10px;
-  border: 2px dashed var(--teal);
+  border: 2px dashed var(--primary);
   background: rgba(255, 255, 255, 0.92);
   font: inherit;
   font-size: 15px;
@@ -2586,7 +2609,7 @@ details.image-source summary {
 
 .drag-spot.filled {
   border-style: solid;
-  background: var(--teal-light);
+  background: var(--primary-light);
 }
 
 .drag-spot.right {
@@ -2620,8 +2643,8 @@ details.image-source summary {
 }
 
 .drag-card.picked {
-  border: 2px solid var(--teal);
-  background: var(--teal-light);
+  border: 2px solid var(--primary);
+  background: var(--primary-light);
 }
 
 .drag-card.used {
@@ -2741,7 +2764,7 @@ details.image-source summary {
   text-decoration: line-through;
 }
 .drag-spot.solution {
-  outline: 3px solid #0e6b73;
+  outline: 3px solid var(--primary);
 }
 
 /* Marking up in place, with track changes (REQ-5.12, D-64) */
@@ -2754,7 +2777,7 @@ details.image-source summary {
   outline: none;
 }
 .track-box:focus {
-  border-color: var(--teal);
+  border-color: var(--primary);
   box-shadow: 0 0 0 3px rgb(14 107 115 / 0.15);
 }
 .track-bar {
@@ -2769,9 +2792,9 @@ details.image-source summary {
   z-index: 20;
   transform: translate(-50%, calc(-100% - 6px));
   padding: 0.2rem 0.6rem;
-  border: 1px solid var(--sun);
+  border: 1px solid var(--accent);
   border-radius: 6px;
-  background: var(--sun-light);
+  background: var(--accent-light);
   font: inherit;
   font-size: 15px;
   font-weight: 700;
@@ -2790,7 +2813,7 @@ details.image-source summary {
   margin-block: 0.5rem 0.75rem;
   padding: 0.75rem;
   border-radius: 10px;
-  background: var(--teal-light);
+  background: var(--primary-light);
 }
 .previous-answer-next {
   margin: 0.25rem 0 0;
@@ -2805,7 +2828,7 @@ details.image-source summary {
 }
 .blank {
   margin-inline: 0.2rem;
-  border: 2px solid var(--teal);
+  border: 2px solid var(--primary);
   border-radius: 8px;
   padding: 0.1rem 0.45rem;
   font: inherit;
@@ -2828,7 +2851,7 @@ details.image-source summary {
 }
 .blank-slot.filled {
   border-style: solid;
-  background: var(--teal-light);
+  background: var(--primary-light);
 }
 .blank-slot.right {
   background: var(--green-light);
@@ -2948,7 +2971,7 @@ details.image-source summary {
 .class-course-lesson:hover,
 .class-course-lesson:focus-visible {
   background: #eef5f5;
-  color: var(--teal-dark);
+  color: var(--primary-dark);
 }
 .class-courses-archived > summary {
   cursor: pointer;
@@ -3067,7 +3090,7 @@ details.image-source summary {
   padding-inline: 14px;
   border: 0;
   border-radius: 999px;
-  background: var(--teal-dark);
+  background: var(--primary-dark);
   color: #fff;
   font: inherit;
   font-size: 15px;
@@ -3148,7 +3171,7 @@ details.image-source summary {
   gap: 6px;
 }
 .comment-item.status-new {
-  border-inline-start: 4px solid var(--teal);
+  border-inline-start: 4px solid var(--primary);
 }
 .comment-head {
   display: flex;
@@ -3171,7 +3194,7 @@ details.image-source summary {
 }
 .comment-status.status-new {
   background: #e3f2f2;
-  color: var(--teal-dark);
+  color: var(--primary-dark);
 }
 .comment-status.status-done {
   background: #e6f4ea;
@@ -3237,9 +3260,9 @@ details.image-source summary {
   text-align: start;
   cursor: pointer;
 }
-.match-item:hover:not(:disabled) { border-color: var(--teal, #0e6b73); }
-.match-item.picked { border-color: var(--teal, #0e6b73); box-shadow: 0 0 0 3px rgba(14, 107, 115, 0.25); }
-.match-item.connected { border-color: var(--teal, #0e6b73); }
+.match-item:hover:not(:disabled) { border-color: var(--primary, var(--primary)); }
+.match-item.picked { border-color: var(--primary, var(--primary)); box-shadow: 0 0 0 3px rgba(14, 107, 115, 0.25); }
+.match-item.connected { border-color: var(--primary, var(--primary)); }
 .match-item.right { border-color: #1f8a4c; }
 .match-item.wrong { border-color: #c0392b; }
 .match-item:disabled { cursor: default; opacity: 1; }
@@ -3253,7 +3276,7 @@ details.image-source summary {
   overflow: visible;
 }
 .match-line { stroke-width: 3; stroke-linecap: round; }
-.match-line.mine { stroke: var(--teal, #0e6b73); }
+.match-line.mine { stroke: var(--primary, var(--primary)); }
 .match-line.right { stroke: #1f8a4c; }
 .match-line.wrong { stroke: #c0392b; stroke-dasharray: 6 5; }
 .match-line.solution { stroke: #1f8a4c; stroke-dasharray: 6 5; }
@@ -3296,7 +3319,7 @@ details.image-source summary {
   background: var(--card, #fff);
   transition: transform 0.12s ease;
 }
-.sort-row.dragging { border-color: var(--teal, #0e6b73); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15); transform: scale(1.01); }
+.sort-row.dragging { border-color: var(--primary, var(--primary)); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15); transform: scale(1.01); }
 .sort-row.right { border-color: #1f8a4c; background: #eef8f1; }
 .sort-row.wrong { border-color: #c0392b; }
 .sort-handle {
@@ -3323,8 +3346,8 @@ details.image-source summary {
   align-items: center;
   justify-content: center;
   font-weight: 700;
-  background: var(--teal-light, #e3f1f2);
-  color: var(--teal-dark, #0a4f55);
+  background: var(--primary-light, #e3f1f2);
+  color: var(--primary-dark, #0a4f55);
 }
 .sort-text { flex: 1; }
 .sort-arrows { flex: none; display: flex; flex-direction: column; gap: 2px; }
@@ -3362,4 +3385,142 @@ details.image-source summary {
   article.lesson .place { break-inside: avoid; }
   article.lesson img { max-width: 100%; }
   .word-explain { text-decoration: none !important; }
+}
+
+/* Class elements (REQ-5.37, D-114) */
+.element-badge {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-inline-end: 8px;
+}
+
+.class-card-name svg {
+  vertical-align: -3px;
+}
+
+.element-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 10px;
+}
+
+.element-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding-block: 6px;
+  padding-inline: 16px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--line-strong);
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.element-choice.fire { --el: var(--fire); }
+.element-choice.earth { --el: var(--earth); }
+.element-choice.air { --el: var(--air); }
+.element-choice.water { --el: var(--water); }
+.element-choice.none { --el: var(--primary-dark); }
+
+.element-choice:hover {
+  border-color: var(--el);
+}
+
+.element-choice[aria-pressed='true'] {
+  background: var(--el);
+  border-color: var(--el);
+  color: var(--white);
+}
+
+.element-strip {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.element-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 12px;
+  padding-inline: 16px;
+  border-radius: var(--radius-card);
+  border: 2px solid transparent;
+  font-size: 18px;
+}
+
+.element-tile small {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.element-symbol {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--white);
+}
+
+.element-tile.fire { background: #fde4da; color: #8f2a0f; }
+.element-tile.earth { background: #ecefd6; color: #434e12; }
+.element-tile.air { background: #d9f0f2; color: #0a5660; }
+.element-tile.water { background: #e0e9f8; color: #163f7d; }
+.element-tile.fire .element-symbol { background: var(--fire); }
+.element-tile.earth .element-symbol { background: var(--earth); }
+.element-tile.air .element-symbol { background: var(--air); }
+.element-tile.water .element-symbol { background: var(--water); }
+
+.element-tile.mine {
+  border-color: currentColor;
+  box-shadow: 0 4px 0 currentColor;
+}
+
+@media (max-width: 700px) {
+  .element-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Bigger or smaller lesson text (REQ-6.17) */
+.text-size {
+  display: inline-flex;
+  gap: 6px;
+  margin-inline-start: auto;
+}
+
+.text-size-button {
+  min-width: 48px;
+  min-height: 44px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--line-strong);
+  background: var(--white);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.text-size-button.big {
+  font-size: 20px;
+}
+
+.text-size-button:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.text-size-button:disabled {
+  color: var(--locked);
+  background: var(--ground);
+  cursor: default;
 }
