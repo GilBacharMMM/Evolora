@@ -1286,6 +1286,7 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Decision:** written as REQ-12.7 (the look) and REQ-5.37 (class element). For a class with an element, its colour replaces the colour given in turn (D-57, point 5). Claude's details, for Gil's approval: a class with no element uses dark ink; students' screens get bigger titles and more colour; a student in two classes sees each lesson in its class's colour; dashboard status colours do not change. Varela Round has one weight only, so headings stand out by size more than by boldness.
 **Reason:** a warm look of its own that fits the first school's theme, works for other schools (None, or any element), and changes in one place without changing how anything works.
 **Affects:** REQ-12.7, REQ-5.37, REQ-12.3, REQ-12.9, REQ-6.1, REQ-5.10, D-38, D-57; docs/future-ideas.md idea 7; docs/glossary.md
+**Gil's test (2026-12-06):** tried on the test site, together with the text size buttons (D-115): looks OK. Text size stays as it is: normal is the smallest size (Gil chose to change nothing for now).
 
 ### D-115: Students choose the text size in lessons
 **Date:** 2026-12-05 · **Status:** Decided · **Decided by:** Gil (asked while choosing the new look)
