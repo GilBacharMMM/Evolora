@@ -3524,3 +3524,8 @@ details.image-source summary {
   background: var(--ground);
   cursor: default;
 }
+
+/* A chosen text size is for the screen; printing always uses the printed sizes. */
+@media print {
+  article.lesson { zoom: 1 !important; }
+}
