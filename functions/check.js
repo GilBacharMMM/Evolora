@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 // The checking rules (REQ-4.16, 4.17, 4.21, 4.22, 6.3), kept apart from the cloud
 // plumbing so they can be tested automatically (system-design 8.1).
 //
@@ -58,6 +59,7 @@ export function judge(kind, secret, value) {
 function correctAnswerFor(kind, secret, q) {
   if (kind === 'drag') return { cards: secret.correct }
   if (kind === 'match') return { pairs: secret.correct }
+  if (kind === 'sort') return { order: secret.correct }
   if (kind === 'blanks') return { blanks: blankTexts(q, secret) }
   return kind === 'number' ? { number: secret.answer } : { choices: secret.correct }
 }
@@ -80,6 +82,7 @@ export function answerMain(state, q, s, value, pickCheckAgain) {
 
   if (q.kind === 'drag') return answerDrag(st, q, s, value)
   if (q.kind === 'match') return answerMatch(st, q, s, value)
+  if (q.kind === 'sort') return answerSort(st, q, s, value)
   if (q.kind === 'blanks') return answerBlanks(st, q, s, value)
 
   const ok = judge(q.kind, s, value)
@@ -149,6 +152,51 @@ function answerMatch(st, q, s, value) {
   if (!Array.isArray(value) || value.length !== correct.length || !value.every((v) => typeof v === 'string' && ids.has(v))) return { invalid: true }
   if (new Set(value).size !== value.length) return { invalid: true }
   return answerParts(st, q, s, value, (v, i) => v === correct[i], matchAttempts(q), 'matchWrong', 'match')
+}
+
+// Sorting sentences (REQ-4.34, D-111): checked like drag and drop (D-70). The answer is every
+// sentence's ID, in the order the student put them. Attempts: the sentences minus 2, at least 2.
+export function sortAttempts(q) {
+  return Math.max(2, (q.items || []).length - 2)
+}
+export function validSort(q, value) {
+  const ids = (q.items || []).map((it) => it.id)
+  return Array.isArray(value) && value.length === ids.length && value.every((v) => typeof v === 'string' && ids.includes(v)) && new Set(value).size === value.length
+}
+function answerSort(st, q, s, value) {
+  if (!validSort(q, value)) return { invalid: true }
+  const correct = s.correct || []
+  return answerParts(st, q, s, value, (v, i) => v === correct[i], sortAttempts(q), 'sortWrong', 'sort')
+}
+
+// Where a student's sentences start (REQ-4.34, D-111): shuffled for each student, the same every
+// time, and never already in the right order. Made here, as the student's browser never has the
+// right order.
+export function sortStart(items, correct, seed) {
+  const key = (id) => createHash('sha256').update(`${seed}:${id}`).digest('hex')
+  const order = (items || []).map((it) => it.id).sort((a, b) => (key(a) < key(b) ? -1 : 1))
+  if (order.length > 1 && order.every((id, i) => id === correct[i])) [order[0], order[1]] = [order[1], order[0]]
+  return order
+}
+
+// A lesson version with every sorting question's starting order for this student.
+export function withSortStarts(version, secretQuestions, seed) {
+  return {
+    ...version,
+    topics: version.topics.map((t) => ({
+      ...t,
+      blocks: t.blocks.map((b) => (b.type === 'question' && b.kind === 'sort' ? { ...b, start: sortStart(b.items, secretQuestions?.[b.id]?.correct || [], `${seed}:${b.id}`) } : b)),
+    })),
+  }
+}
+// An exam's sorting answer (REQ-4.34, D-111): one attempt; the share of sentences in their right place.
+export function examSort(q, s, given) {
+  const correct = s.correct || []
+  if (!correct.length) return { score: 0, marks: [] }
+  const value = validSort(q, given) ? given : []
+  const marks = correct.map((id, i) => value[i] === id)
+  const right = marks.filter(Boolean).length
+  return { score: Math.round((right / correct.length) * 1000) / 1000, marks, correct: { order: correct } }
 }
 
 // Fill in the blanks (REQ-4.30, D-78): checked in lessons like drag and drop (D-70). Attempts: the
@@ -326,14 +374,17 @@ export function checkAgainLeft(bank, removals, questionId) {
 // Level 1 questions checked automatically, counted for a topic's minimum (REQ-4.21), as in the
 // lesson check: multiple choice, number, drag-and-drop, fill in the blanks and matching, extra practice
 // questions included (D-99).
-export const AUTO_KINDS = ['choice', 'number', 'drag', 'blanks', 'match']
-const countsForMinimum = (b) => b.type === 'question' && (b.level ?? 1) === 1 && AUTO_KINDS.includes(b.kind)
+export const AUTO_KINDS = ['choice', 'number', 'drag', 'blanks', 'match', 'sort']
+const isAuto = (b) => b.type === 'question' && AUTO_KINDS.includes(b.kind)
 
 // A topic's minimum for a class (REQ-5.36, D-92): when the teacher removed questions and fewer
-// level 1 questions are left than the minimum, the minimum drops to the number left.
+// level 1 questions are left than the minimum, the minimum drops to the number left. In a lesson
+// with a level (REQ-4.32), its questions start at that level: the lowest level in the topic counts.
 export function topicMinimum(topic, minimum, removals = NO_REMOVALS) {
   if (!minimum) return 0
-  const left = (topic.blocks || []).filter((b) => countsForMinimum(b) && !removals.questions.has(b.id)).length
+  const auto = (topic.blocks || []).filter(isAuto)
+  const lowest = Math.min(...auto.map((b) => b.level ?? 1), 3)
+  const left = auto.filter((b) => (b.level ?? 1) === lowest && !removals.questions.has(b.id)).length
   return Math.min(minimum, left)
 }
 

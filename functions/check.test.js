@@ -407,3 +407,47 @@ test('matching two lists (REQ-4.33, D-110): attempts, locked pairs, grades, red 
   assert.deepEqual(st.state.correct, { pairs: ['b2', 'b4', 'b1'] })
   assert.equal(st.flagKind, 'matchWrong')
 })
+
+test('in a level 2 lesson, the topic minimum counts its level 2 questions (REQ-4.32)', async () => {
+  const { topicMinimum } = await import('./check.js')
+  const q = (id, level, kind = 'choice') => ({ type: 'question', id, kind, level })
+  assert.equal(topicMinimum({ blocks: [q('a', 2), q('b', 2), q('c', 3)] }, 3), 2)
+  assert.equal(topicMinimum({ blocks: [q('a', 1), q('b', 2), q('c', 2)] }, 3), 1)
+  assert.equal(topicMinimum({ blocks: [q('a', 2), q('b', 2, 'open')] }, 3), 1)
+})
+
+test('sorting sentences: checked like drag and drop, credit per sentence in exams (REQ-4.34, D-111)', async () => {
+  const { answerMain, examSort, sortAttempts } = await import('./check.js')
+  const q = { kind: 'sort', items: ['s1', 's2', 's3', 's4', 's5', 's6'].map((id) => ({ id, text: id })) }
+  const s = { correct: ['s3', 's1', 's6', 's2', 's5', 's4'], hint: 'h', solution: 'sol' }
+  assert.equal(sortAttempts(q), 4)
+  assert.equal(answerMain(undefined, q, s, ['s3', 's1']).invalid, true)
+  assert.equal(answerMain(undefined, q, s, ['s3', 's3', 's6', 's2', 's5', 's4']).invalid, true)
+  const a = answerMain(undefined, q, s, ['s3', 's1', 's6', 's2', 's4', 's5'])
+  assert.deepEqual(a.reply.marks, [true, true, true, true, false, false])
+  assert.equal(a.reply.hint, 'h')
+  assert.equal(answerMain(a.state, q, s, ['s1', 's3', 's6', 's2', 's5', 's4']).invalid, true, 'a sentence in its right place is locked')
+  const b = answerMain(a.state, q, s, s.correct)
+  assert.equal(b.reply.result, 'correct')
+  assert.equal(b.state.score, 0.5)
+  let st
+  for (let i = 0; i < 4; i++) st = answerMain(st?.state, q, s, ['s1', 's2', 's3', 's4', 's5', 's6'])
+  assert.equal(st.reply.result, 'wrong')
+  assert.deepEqual(st.reply.correct, { order: s.correct })
+  assert.equal(st.flagKind, 'sortWrong')
+  const e = examSort(q, s, ['s3', 's1', 's6', 's2', 's4', 's5'])
+  assert.equal(e.score, 0.667)
+  assert.equal(examSort(q, s, 'nonsense').score, 0)
+})
+
+test('each student starts from their own order, never the right one (REQ-4.34, D-111)', async () => {
+  const { sortStart } = await import('./check.js')
+  const items = ['s1', 's2', 's3'].map((id) => ({ id }))
+  for (let k = 0; k < 200; k++) {
+    const correct = ['s2', 's3', 's1']
+    const start = sortStart(items, correct, `student-${k}:q`)
+    assert.deepEqual([...start].sort(), ['s1', 's2', 's3'])
+    assert.notDeepEqual(start, correct)
+  }
+  assert.deepEqual(sortStart(items, [], 'a:q'), sortStart(items, [], 'a:q'), 'the same every time')
+})

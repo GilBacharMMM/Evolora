@@ -32,7 +32,7 @@ export type Block =
 export interface Question {
   type: 'question'
   id: string
-  kind: 'choice' | 'number' | 'open' | 'audio' | 'drag' | 'blanks' | 'match'
+  kind: 'choice' | 'number' | 'open' | 'audio' | 'drag' | 'blanks' | 'match' | 'sort'
   level: number | null
   extra: boolean
   prompt: string
@@ -50,6 +50,9 @@ export interface Question {
   // Matching two lists (REQ-4.33, D-110): the first list, and the second (matches and extra items).
   left?: MatchItem[]
   right?: MatchItem[]
+  // Sorting sentences (REQ-4.34, D-111): the sentences, and where this student's start (from the service).
+  items?: { id: string; text: string }[]
+  start?: string[]
 }
 
 // An item of a matching question: text (with formulas), or a small picture with its description.

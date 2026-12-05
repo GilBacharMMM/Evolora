@@ -4,6 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { dueFor, groupLessons, isLate, lateGrade, lockedByDue, orderStatuses, withoutSkipped } from '../web/src/courseOrder.ts'
+import { moveSentence } from '../web/src/sortRules.ts'
 
 // learning A + practice A1, A2; learning B + practice B1; learning C
 const items = [
@@ -69,4 +70,14 @@ test('a lesson skipped for the student\'s level is left out of the course order 
   const statuses = orderStatuses(withoutSkipped(items, new Set(['B', 'B1'])), 'oneByOne', new Set(['A', 'A1', 'A2']), new Set())
   assert.equal(statuses.get('C'), 'open')
   assert.equal(statuses.has('B'), false)
+})
+test('moving a sentence up moves the ones in between down a line; locked sentences stay (REQ-4.34)', () => {
+  const none = [false, false, false, false]
+  assert.deepEqual(moveSentence(['a', 'b', 'c', 'd'], none, 3, 0), ['d', 'a', 'b', 'c'])
+  assert.deepEqual(moveSentence(['a', 'b', 'c', 'd'], none, 0, 2), ['b', 'c', 'a', 'd'])
+  // 'b' is locked in place 2: it doesn't move, and moving 'd' to the top passes over it.
+  const fixed = [false, true, false, false]
+  assert.deepEqual(moveSentence(['a', 'b', 'c', 'd'], fixed, 3, 0), ['d', 'b', 'a', 'c'])
+  assert.deepEqual(moveSentence(['a', 'b', 'c', 'd'], fixed, 1, 0), ['a', 'b', 'c', 'd'])
+  assert.deepEqual(moveSentence(['a', 'b', 'c', 'd'], fixed, 0, 1), ['a', 'b', 'c', 'd'])
 })

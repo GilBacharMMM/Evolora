@@ -15,6 +15,7 @@ import { MarkedAnswer } from '../components/MarkedAnswer'
 import { ExamPlayer } from './ExamPlayer'
 import { DragQuestion } from '../components/DragQuestion'
 import { MatchQuestion } from '../components/MatchQuestion'
+import { SortQuestion } from '../components/SortQuestion'
 import { Recorder, StoredAudio, uploadRecording } from '../components/Recorder'
 import { QuestionCard } from '../lesson/QuestionCard'
 import { isFinished, type QuestionState } from '../lesson/answers'
@@ -549,6 +550,16 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
                   label={t('q.questionNumber', { number: numbers[it.block.id] })}
                   onState={(st) => setLocal((l) => ({ ...l, [(it.block as Question).id]: st }))}
                 />
+              ) : it.block.kind === 'sort' && !(states[it.block.id] as TryState | undefined)?.tryShown ? (
+                <SortQuestion
+                  q={it.block}
+                  state={states[it.block.id]}
+                  lessonId={lessonId}
+                  trying={trying}
+                  uid={user?.uid || ''}
+                  label={t('q.questionNumber', { number: numbers[it.block.id] })}
+                  onState={(st) => setLocal((l) => ({ ...l, [(it.block as Question).id]: st }))}
+                />
               ) : it.block.kind === 'match' && !(states[it.block.id] as TryState | undefined)?.tryShown ? (
                 <MatchQuestion
                   q={it.block}
@@ -710,7 +721,7 @@ function shuffledState(st: QuestionState | undefined, uid: string): QuestionStat
 }
 
 // Trying a lesson (REQ-5.32): Skip and Show answer, only for the teacher.
-type TryState = QuestionState & { tryShown?: 'skipped' | 'shown'; tryCorrect?: { choices?: string[]; number?: number; cards?: string[]; blanks?: string[]; pairs?: string[] } | null; trySolution?: string | null }
+type TryState = QuestionState & { tryShown?: 'skipped' | 'shown'; tryCorrect?: { choices?: string[]; number?: number; cards?: string[]; blanks?: string[]; pairs?: string[]; order?: string[] } | null; trySolution?: string | null }
 
 function TryButtons({ lessonId, q, onDone }: { lessonId: string; q: Question; onDone: (s: TryState) => void }) {
   const { t } = useTranslation()
@@ -745,7 +756,7 @@ function ShownAnswer({ q, state, label }: { q: Question; state: TryState; label:
   const correct = state.tryCorrect
   const cardText = (id: string) => (q.cards || []).find((k) => k.id === id)?.text || ''
   const itemText = (id: string, list: Question['right']) => { const it = (list || []).find((k) => k.id === id); return it?.text ?? it?.image?.caption ?? '' }
-  const text = correct?.pairs ? correct.pairs.map((id, i) => `${itemText((q.left || [])[i]?.id || '', q.left)} – ${itemText(id, q.right)}`).join(' · ') : correct?.blanks ? correct.blanks.map((w: string, i: number) => `${i + 1}: ${w}`).join(' · ') : correct?.cards ? correct.cards.map((id, i) => `${i + 1}: ${cardText(id)}`).join(' · ') : correct?.number !== undefined ? `${correct.number}${q.unit ? ' ' + q.unit : ''}` :(correct?.choices || []).map((id) => q.choices.find((c) => c.id === id)?.text || '').join(' · ')
+  const text = correct?.order ? correct.order.map((id, i) => `${i + 1}. ${(q.items || []).find((k) => k.id === id)?.text || ''}`).join(' · ') : correct?.pairs ? correct.pairs.map((id, i) => `${itemText((q.left || [])[i]?.id || '', q.left)} – ${itemText(id, q.right)}`).join(' · ') : correct?.blanks ? correct.blanks.map((w: string, i: number) => `${i + 1}: ${w}`).join(' · ') : correct?.cards ? correct.cards.map((id, i) => `${i + 1}: ${cardText(id)}`).join(' · ') : correct?.number !== undefined ? `${correct.number}${q.unit ? ' ' + q.unit : ''}` :(correct?.choices || []).map((id) => q.choices.find((c) => c.id === id)?.text || '').join(' · ')
   return (
     <section className="block-question answered">
       <span className="block-label">{label}</span>
