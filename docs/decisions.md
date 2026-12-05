@@ -1306,3 +1306,11 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Decision:** written into REQ-4.27.
 **Reason:** the admin sees first what still needs work, and handled comments stay at hand.
 **Affects:** REQ-4.27
+
+### D-117: The system admin is also a teacher
+**Date:** 2026-12-06 · **Status:** Decided · **Decided by:** Gil
+**Context:** Gil asked why the test admin has a "Create a class" button. In Evolora a system admin is a teacher with extra powers, so the admin's home page has every teacher feature.
+**Options considered:** keep the teacher features for admins, or give admin accounts only the admin pages.
+**Decision:** **keep the teacher features.** A system admin has every teacher feature plus the admin pages. Written into REQ-2.2.
+**Reason:** the admin (Gil) may also teach and create classes on the real site.
+**Affects:** REQ-2.2, REQ-4.27

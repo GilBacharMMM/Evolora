@@ -53,7 +53,7 @@ Evolora has four roles: **system admin**, **teacher**, **creator** and **student
 - [ ] A person with several roles can reach the features of all of them without signing in again.
 
 **REQ-2.2: System admin registers teachers** (Priority 1: foundation)
-Only a system admin can make someone a teacher. Anyone else who signs in is a student. In stage 1 there are no admin screens: the system admin's tasks (adding teachers, loading lessons and courses, resetting the test site) are done by asking Claude (D-47). Admin screens come in stage 2.
+Only a system admin can make someone a teacher. Anyone else who signs in is a student. In stage 1 there are no admin screens: the system admin's tasks (adding teachers, loading lessons and courses, resetting the test site) are done by asking Claude (D-47). Admin screens come in stage 2. A system admin is also a teacher (D-117): the admin has every teacher feature, such as creating classes, plus the admin pages (the comments inbox, REQ-4.27).
 
 *Acceptance criteria:*
 - [ ] The admin enters a teacher's email address; when that person signs in, they see the teacher features.
