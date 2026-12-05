@@ -619,6 +619,11 @@ a:hover {
   background: #ece7f7;
 }
 
+.type-summary {
+  color: #5b3b12;
+  background: #f6ead8;
+}
+
 .join-card h2 {
   margin: 0 0 4px;
   font-size: 20px;
@@ -3336,3 +3341,25 @@ details.image-source summary {
 }
 .sort-arrow:disabled { opacity: 0.35; cursor: default; }
 .sort-solution { margin: 6px 0 0; padding-inline-start: 22px; }
+
+/* Summary lessons (REQ-4.36, D-113): a muted "not done" for the teacher, and a clean printed page
+   for "Save as PDF": the summary only, without the site's frame, buttons or help tools. */
+.grade-chip.summary-notdone { color: #555; background: #f0f0f0; }
+.summary-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-top: 12px;
+}
+.summary-tools p { margin: 0; }
+
+@media print {
+  .top-bar, .site-footer, .test-banner, .no-print, .player-top, .topic-progress, .try-banner, .comment-tool, .comment-button, .ask-button, button { display: none !important; }
+  body, .page, main { background: #fff !important; }
+  .page.narrow { max-width: none; padding: 0; margin: 0; }
+  article.lesson { box-shadow: none !important; border: none !important; padding: 0 !important; margin: 0 !important; }
+  article.lesson .place { break-inside: avoid; }
+  article.lesson img { max-width: 100%; }
+  .word-explain { text-decoration: none !important; }
+}

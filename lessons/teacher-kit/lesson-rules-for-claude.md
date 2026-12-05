@@ -20,7 +20,7 @@ In this stage, lessons are not created inside Evolora. Each lesson is written as
 Before writing anything, ask the teacher (a few questions at a time, not all at once):
 1. Subject, grade, and the lesson's language.
 2. The topic, and what students should know or be able to do at the end.
-3. **Lesson type:** a **teaching lesson** (teaches new material), a **practice lesson** (only questions, on material already learned) or an **exam** (questions only, with exam rules; see "Exams").
+3. **Lesson type:** a **teaching lesson** (teaches new material), a **practice lesson** (only questions, on material already learned), an **exam** (questions only, with exam rules; see "Exams") or a **summary lesson** (the important material of a teaching lesson, no questions; see "Summary lessons").
 4. What students already know before the lesson.
 5. Existing material: a Word or PDF document, notes, images the teacher made, videos, simulations. Ask the teacher to put files into this folder.
 6. How long the lesson should take (for example, one 45-minute period).
@@ -92,7 +92,7 @@ subject: <subject>
 grade: <grade, 7 to 12>
 creator: <the teacher's full name, or מורה אנונימי/ת>
 licence: CC BY-SA 4.0
-type: teaching lesson   (or: practice lesson, or: exam)
+type: teaching lesson   (or: practice lesson, exam, or summary lesson)
 minimum questions per topic: 3 (default; the teacher can change it when assigning)
 status: draft 1
 ---
@@ -221,6 +221,15 @@ An exam (`type: exam`) has questions only, and every student gets the same quest
 - make sure the exam covers the lesson goals the teacher wants to test, and ask the teacher how many questions and how long it should be
 
 In a course file, an exam is its own numbered line, for example `4. [EXAM] <lesson folder name>`.
+
+## Summary lessons
+A summary lesson (`type: summary lesson`, folder `<topic>-summary-<language>-1`) holds all the important material of one teaching lesson, so students can review it before the exam and save it as a PDF or print it. In a summary:
+- write text, formulas, pictures, tables, note boxes, quotations and solved examples; no questions, videos, audio or simulations (they can't be printed), no `level:` line and no minimum questions
+- keep it short: definitions, rules and formulas, each with a short explanation, and one solved example per kind of calculation
+- leave out what isn't needed for the exam, such as history, stories and openings, unless the subject is history; useful tips, like a good quick approximation, stay
+- in a course file, list it under its teaching lesson: `   - [SUMMARY] <lesson folder name>`
+
+Then check it and tell the teacher what you found, as a short report: (a) important material of the teaching lesson missing from the summary; (b) exam questions the summary doesn't cover; (c) material in the summary that no exam question asks about, with suggested exam questions for it. Do the same check whenever the exam changes.
 
 ## Images
 Every image must have clear rights, because lessons are shared openly. Allowed sources:

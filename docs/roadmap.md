@@ -55,6 +55,7 @@ REQ-1.2, 1.3 key principles; REQ-2.1, 2.2 roles and admin through Claude; REQ-2.
 | any | REQ-4.33 | Matching two lists: a new question type, graded like drag-and-drop, with text, formulas or pictures (Gil, 2026-12-05, D-110) |
 | any | REQ-4.34 | Sorting sentences in order: a new question type, dragged up and down or moved with arrows, graded like drag-and-drop, credit per sentence in exams (Gil, 2026-12-05, D-111) |
 | any | REQ-4.35 | Language code in lesson names (`circles-teaching-he-1`), with an HE/AR/EN label for teachers; existing work moved to the new names (Gil, 2026-12-05, D-112) |
+| any | REQ-4.36 | Summary lessons: the important material of a teaching lesson, no questions, "done" with Finish, Save as PDF, Claude's review report against the teaching lesson and the exam (Gil, 2026-12-05, D-113) |
 | any | REQ-6.16 | Students mark words in a lesson and ask the teacher about them; the question goes to their conversation with the class's teachers (Gil, 2026-12-05, D-108) |
 | any | REQ-4.27 | Teachers comment on marked words in a lesson; comments go to the system admin's inbox, and by email once the email service is set up (moved from stage 2, D-93) |
 

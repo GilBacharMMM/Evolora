@@ -215,3 +215,10 @@ test('sent-back count (REQ-5.34): totals per course and the warning at the class
   assert.deepEqual(sentBackTotals(courses, (l) => ({ l1: 9, l2: 1 })[l], 10).warnings, ['a'])
   assert.deepEqual(sentBackTotals(courses, (l) => ({ l1: 8, l2: 1 })[l], 10).warnings, [])
 })
+
+test('a summary lesson is only done or not done, and never counts in the average (REQ-4.36, D-113)', () => {
+  assert.deepEqual(lessonCell(null, 'summary'), { kind: 'summaryNotDone', percent: null })
+  assert.deepEqual(lessonCell({ finished: false }, 'summary'), { kind: 'summaryNotDone', percent: null })
+  assert.deepEqual(lessonCell({ finished: true }, 'summary'), { kind: 'summaryDone', percent: null })
+  assert.equal(averageGrade([lessonCell(null, 'summary'), { kind: 'grade', percent: 80 }]), 80)
+})

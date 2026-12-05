@@ -1,7 +1,7 @@
 // The shape of a lesson as the loading program saves it (tools/lib/lesson-parser.mjs).
 // Correct answers, hints and solutions are not here: students can never read them (D-17).
 
-export type LessonType = 'teaching' | 'practice' | 'exam'
+export type LessonType = 'teaching' | 'practice' | 'exam' | 'summary'
 
 export interface LessonDetails {
   title: string
