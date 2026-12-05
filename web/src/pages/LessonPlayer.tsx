@@ -377,6 +377,27 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
     await Promise.all(imgs.filter((img) => !img.complete).map((img) => new Promise((done) => { img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true }); setTimeout(done, 5000) })))
     window.print()
   }
+  // While printing, the page's title is the lesson's title, so a saved PDF is named after the lesson
+  // (Gil, 2026-12-05); it goes back afterwards. Works for the browser's own print command too.
+  const lessonTitle = lesson?.details.title
+  useEffect(() => {
+    if (!lessonTitle) return
+    let saved: string | null = null
+    const before = () => {
+      saved = document.title
+      document.title = lessonTitle.replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim()
+    }
+    const after = () => {
+      if (saved !== null) document.title = saved
+      saved = null
+    }
+    window.addEventListener('beforeprint', before)
+    window.addEventListener('afterprint', after)
+    return () => {
+      window.removeEventListener('beforeprint', before)
+      window.removeEventListener('afterprint', after)
+    }
+  }, [lessonTitle])
   useEffect(() => {
     if (isSummary || !finished || role !== 'student' || progress === null || progress.finished || askedToFinish.current) return
     askedToFinish.current = true
