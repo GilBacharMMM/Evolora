@@ -4,7 +4,7 @@ import { httpsCallable } from 'firebase/functions'
 import { functions } from '../site'
 import { navigate } from '../router'
 import { BackButton } from '../components/BackButton'
-import { TypeChip } from '../components/TypeChip'
+import { LevelChip, TypeChip } from '../components/TypeChip'
 import { Markdown } from '../lesson/Rich'
 import { QuestionImage } from '../lesson/Blocks'
 import { ClassTabs } from '../components/ClassTabs'
@@ -23,7 +23,7 @@ import type { LessonType } from '../lesson/types'
 
 const call = <T,>(name: string, data: unknown) => httpsCallable<unknown, T>(functions, name)(data).then((r) => r.data)
 
-export type Cell = { kind: 'notDone' | 'pending' | 'grade' | 'doneNoGrade'; percent: number | null; started: boolean; waiting: number; tips: number; sentBack?: 'review' | 'corrections' | null; sentBackCount?: number; time?: LessonTime | null; due?: number | null; late?: boolean }
+export type Cell = { kind: 'notDone' | 'pending' | 'grade' | 'doneNoGrade' | 'notForLevel'; percent: number | null; started: boolean; waiting: number; tips: number; sentBack?: 'review' | 'corrections' | null; sentBackCount?: number; time?: LessonTime | null; due?: number | null; late?: boolean }
 
 // Time on a lesson (REQ-5.33).
 export type LessonTime = { totalMs: number; netMs: number; awayCount: number; awayMs: number }
@@ -46,7 +46,7 @@ interface StudentRow {
   courseIds: string[]
   lessonIds: string[]
   cells: Record<string, Cell>
-  positions: Record<string, { done: number; current: string | null; working: boolean }>
+  positions: Record<string, { done: number; current: string | null; working: boolean; total?: number }>
   average: number | null
   openFlags: number
   // Answers sent back for corrections, per course, and the courses where it reached the class's number (REQ-5.34).
@@ -81,7 +81,7 @@ export interface Flag {
   lessonTitle: string | null
   questionId: string
   topicName: string | null
-  kind: 'checkAgainWrong' | 'minimumNotReached' | 'examWrong' | 'awayALot' | 'dragWrong' | 'blanksWrong' | 'levelMixed'
+  kind: 'checkAgainWrong' | 'minimumNotReached' | 'examWrong' | 'awayALot' | 'dragWrong' | 'blanksWrong' | 'matchWrong' | 'levelMixed'
   awayCount?: number | null
   // For 'levelMixed': the reasons that disagree (D-98).
   reasons?: LevelReason[] | null
@@ -99,7 +99,7 @@ export interface Overview {
   sentBackWarnAt?: number
   awayWarnAt?: number
   courses: CourseInfo[]
-  lessons: Record<string, { title: string; type: LessonType; language: string }>
+  lessons: Record<string, { title: string; type: LessonType; language: string; level?: number }>
   columns: string[]
   openings: { id: string; lessonId: string; everyone: boolean; studentIds: string[] }[]
   students: StudentRow[]
@@ -344,14 +344,14 @@ function ProgressMap({ course, student, lessons }: { course: CourseInfo; student
   return (
     <div className="progress-map">
       <div className="map-marks" aria-hidden="true">
-        {course.order.map((l) => {
+        {course.order.filter((l) => student.cells[l]?.kind !== 'notForLevel').map((l) => {
           const c = student.cells[l]
           const state = c && c.kind !== 'notDone' ? 'done' : l === pos.current && pos.working ? 'working' : 'ahead'
           return <span key={l} className={`map-mark map-${state}`} title={lessons[l]?.title} />
         })}
       </div>
       <span className="map-text">
-        {t('follow.lessonsOf', { done: pos.done, total: course.order.length })}
+        {t('follow.lessonsOf', { done: pos.done, total: pos.total ?? course.order.length })}
         {pos.current && (
           <>
             {' · '}
@@ -431,6 +431,7 @@ function flagText(f: Flag, t: (k: string, o?: Record<string, unknown>) => string
   if (f.kind === 'examWrong') return t('follow.flagExam', { question: f.questionId })
   if (f.kind === 'blanksWrong') return t('follow.flagBlanks', { question: f.questionId })
   if (f.kind === 'dragWrong') return t('follow.flagDrag', { question: f.questionId })
+  if (f.kind === 'matchWrong') return t('follow.flagMatch', { question: f.questionId })
   if (f.kind === 'awayALot') return t('follow.flagAway', { count: f.awayCount ?? 0 })
   if (f.kind === 'levelMixed') return t('follow.flagLevelMixed', { reasons: (f.reasons || []).map((r) => reasonText(r, t)).join('; ') })
   return f.kind === 'checkAgainWrong' ? t('follow.flagCheckAgain', { question: f.questionId }) : t('follow.flagMinimum', { topic: f.topicName || '' })
@@ -522,6 +523,7 @@ function ClearFlag({ flagId, onCleared }: { flagId: string; onCleared: () => Pro
 export function GradeCell({ cell }: { cell: Cell | undefined }) {
   const { t } = useTranslation()
   if (!cell) return <span className="muted">—</span>
+  if (cell.kind === 'notForLevel') return <span className="grade-chip not-for-level">{t('follow.notForLevel')}</span>
   if (cell.kind === 'notDone') return <span className="grade-chip notdone">{t('follow.notDone')}</span>
   if (cell.kind === 'pending') return <span className="grade-chip pending">{t('follow.pending')}</span>
   if (cell.kind === 'doneNoGrade') return <span className="grade-chip done">{t('status.done')}</span>
@@ -574,6 +576,7 @@ export function GradeTable({ classId }: { classId: string }) {
                 <th key={l}>
                   <button type="button" className="link-button column-lesson" onClick={() => navigate(`/teacher/class/${classId}/lesson/${l}`)}>
                     <TypeChip type={data.lessons[l].type} />
+                    <LevelChip level={data.lessons[l].level} />
                     <span dir="auto">{data.lessons[l].title}</span>
                   </button>
                 </th>
@@ -913,6 +916,9 @@ interface Results {
   type: LessonType
   isExam?: boolean
   questions: QuestionInfo[]
+  // The lesson's level, and the students who don't get it because of theirs (REQ-4.32).
+  level?: number
+  notForLevel?: { id: string; name: string; level: number }[]
   students: {
     id: string
     name: string
@@ -1086,6 +1092,11 @@ export function LessonResultsPage({ classId, lessonId }: { classId: string; less
         )}
       </div>
       <p className="muted small-note">{t('follow.resultsExplain')}</p>
+      {(data.level ?? 1) > 1 && (
+        <p className="muted small-note">
+          <LevelChip level={data.level} /> {data.notForLevel?.length ? t('follow.notForLevelList', { count: data.notForLevel.length, names: data.notForLevel.map((s) => s.name).join(', ') }) : t('follow.allAtLevel')}
+        </p>
+      )}
       {editStudent && editing && (
         <ScoreEditor
           classId={classId}

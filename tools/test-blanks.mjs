@@ -71,13 +71,15 @@ try {
   check('what students can read holds no right answers', !JSON.stringify(blanks).includes('correct') && !JSON.stringify(blanks).includes('זהב | הזהב') && !JSON.stringify(typed).includes('משקל'))
   check('the word list has 4 blanks and 5 cards (one extra)', words.blanks.length === 4 && words.cards.length === 5)
 
+  // The saved mark: the reply to a student leaves marks out (D-106).
+  const savedScore = async (uid, qid) => (await getDoc(doc(ldb, 'progress', `${uid}__${LESSON}`))).data()?.questions?.[qid]?.score
   console.log('Typed blanks (REQ-4.30)')
   await as('test-student-1', async ({ call }) => {
     let refused = false
     try { await call('answer', { lessonId: LESSON, questionId: typed.id, value: ['זהב', '', 'צפיפות', 'נפח'] }) } catch (e) { refused = e.code === 'functions/invalid-argument' }
     check('every blank needs an answer (it does not use up an attempt)', refused)
     const r = await call('answer', { lessonId: LESSON, questionId: typed.id, value: ['הזהב', 'משקל', 'צָפִיפוּת', 'נפח. '] })
-    check('"הזהב" (allowed by the writer), nikud and punctuation are accepted: full marks', r.reply.result === 'correct' && r.state.score === 1)
+    check('"הזהב" (allowed by the writer), nikud and punctuation are accepted: full marks', r.reply.result === 'correct' && (await savedScore('test-student-1', typed.id)) === 1)
   })
   await as('test-student-2', async ({ call }) => {
     const a = await call('answer', { lessonId: LESSON, questionId: typed.id, value: ['זהבב', 'משקל', 'צפיפות', 'נפח'] })
@@ -93,7 +95,7 @@ try {
   console.log('Choose in each blank and word list')
   await as('test-student-3', async ({ call }) => {
     const c = await call('answer', { lessonId: LESSON, questionId: choice.id, value: secret[choice.id].correct })
-    check('choose in each blank: all right on the 1st attempt gives full marks', c.reply.result === 'correct' && c.state.score === 1)
+    check('choose in each blank: all right on the 1st attempt gives full marks', c.reply.result === 'correct' && (await savedScore('test-student-3', choice.id)) === 1)
     const id = (text) => words.cards.find((k) => k.text === text).id
     const wrong = [id('זהב'), id('משקל'), id('צבע'), id('נפח')]
     const w1 = await call('answer', { lessonId: LESSON, questionId: words.id, value: wrong })
@@ -102,7 +104,7 @@ try {
     try { await call('answer', { lessonId: LESSON, questionId: words.id, value: [id('זהב'), id('משקל'), id('נפח'), id('נפח')] }) } catch (e) { twice = e.code === 'functions/invalid-argument' }
     check('each card is used once', twice)
     const w2 = await call('answer', { lessonId: LESSON, questionId: words.id, value: [id('זהב'), id('משקל'), id('צפיפות'), id('נפח')] })
-    check('right on the 2nd attempt: half marks; the extra card was left out', w2.reply.result === 'correct' && w2.state.score === 0.5)
+    check('right on the 2nd attempt: half marks; the extra card was left out', w2.reply.result === 'correct' && (await savedScore('test-student-3', words.id)) === 0.5)
   })
   await as('test-teacher-1', async ({ call }) => {
     const shown = await call('tryAnswer', { lessonId: LESSON, questionId: choice.id, show: true })

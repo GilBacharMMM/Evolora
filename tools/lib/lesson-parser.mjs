@@ -18,7 +18,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 
-const FIELD = /^- (Hint|Solution|Why it['’]s right|Answer|Unit|Grading instructions|Tip|Spot|Extra card|Words|Extra words|file|caption|source|link|title|start|end|intro text|instructions for the student):\s*(.*)$/i
+const FIELD = /^- (Hint|Solution|Why it['’]s right|Answer|Unit|Grading instructions|Tip|Spot|Extra card|Pair|Extra item|Words|Extra words|file|caption|source|link|title|start|end|intro text|instructions for the student):\s*(.*)$/i
 const LATEX = /\\[a-zA-Z]+|\^|_\{/
 const WORDS = /[֐-׿؀-ۿA-Za-z]{2,}/
 const TYPE_KEYS = {
@@ -33,6 +33,14 @@ const QUESTION_KINDS = {
   'QUESTION: audio': 'audio',
   'QUESTION: drag and drop': 'drag',
   'QUESTION: fill in the blanks': 'blanks',
+  'QUESTION: matching': 'match',
+}
+
+// An item of a matching question (REQ-4.33): text (with formulas), or a small picture written as
+// "picture: file.png (what it shows)", the description being read by screen readers.
+export function matchItem(raw) {
+  const m = String(raw).trim().match(/^picture:\s*(\S+)\s*\((.+)\)\s*$/i)
+  return m ? { picture: m[1], alt: m[2].trim() } : { text: String(raw).trim() }
 }
 
 const stripNew = (s) => s.replace(/\[NEW[^\]]*\]\s*/g, '').trim()
@@ -64,6 +72,9 @@ function readBody(lines) {
   // Drag-and-drop questions (REQ-4.12, D-70): spots on the image, and extra cards that fit nowhere.
   const spots = []
   const extraCards = []
+  // Matching questions (REQ-4.33): pairs, and extra items in the second list that match nothing.
+  const pairs = []
+  const extraItems = []
   let lastField = null
   let seenFieldOrChoice = false
   for (const raw of lines) {
@@ -81,6 +92,14 @@ function readBody(lines) {
         lastField = null
       } else if (key === 'extra card') {
         extraCards.push(value.trim())
+        lastField = null
+      } else if (key === 'pair') {
+        // - Pair: first item | its match
+        const [a, ...rest] = value.split('|')
+        pairs.push({ left: a.trim(), right: rest.join('|').trim() })
+        lastField = null
+      } else if (key === 'extra item') {
+        extraItems.push(value.trim())
         lastField = null
       } else if (key === 'tip') {
         const [title, ...rest] = value.split('|')
@@ -108,7 +127,7 @@ function readBody(lines) {
     lastField = null
     if (!seenFieldOrChoice) text.push(stripNew(raw))
   }
-  return { text: tidy(text.join('\n')), choices, fields, tips, spots, extraCards }
+  return { text: tidy(text.join('\n')), choices, fields, tips, spots, extraCards, pairs, extraItems }
 }
 
 // Removes extra blank lines at the start and end, and runs of blank lines.
@@ -161,6 +180,9 @@ export function parseLesson(target) {
     type: TYPE_KEYS[meta.type] || meta.type,
     minimumPerTopic: parseInt(meta['minimum questions per topic'] || '', 10) || null,
   }
+  // The lesson's level (REQ-4.32, D-109): 2 or 3, otherwise 1. Kept out of the details, which
+  // students can read; the loading program saves it apart, in lessonLevels.
+  const lessonLevel = [2, 3].includes(Number(meta.level)) ? Number(meta.level) : 1
 
   // Group lines into topics and blocks.
   const topics = []
@@ -273,7 +295,21 @@ export function parseLesson(target) {
           const wordCards = bKind === 'words' ? [...words, ...wordList(body.fields['extra words'])].sort((x, y) => x.localeCompare(y)).map((text, n) => ({ id: `k${n + 1}`, text })) : null
           // The drag-and-drop board, or a picture that belongs to the question (D-82): shown with the
           // question, and left out with it when the question is above the student's level.
-          const qImage = body.fields.file ? { type: 'image', file: body.fields.file, caption: body.fields.caption || '', source: body.fields.source || '', storagePath: null } : null
+          // Matching (REQ-4.33, D-110): the first list in the file's order; the second list (the
+          // matches and the extra items) in alphabetical order, so its order gives nothing away.
+          // Students see both lists shuffled. The right match of each first-list item is secret.
+          const toItem = (raw, id) => {
+            const it = matchItem(raw)
+            if (!it.picture) return { id, text: it.text }
+            const image = { type: 'image', file: it.picture, caption: it.alt, source: body.fields.source || '', storagePath: null }
+            images.push({ block: image, localPath: path.join(dir, it.picture) })
+            return { id, image }
+          }
+          const sortKey = (raw) => (matchItem(raw).text ?? matchItem(raw).alt).toLowerCase()
+          const leftItems = kind === 'match' ? body.pairs.map((p, n) => toItem(p.left, `a${n + 1}`)) : []
+          const rightRaw = kind === 'match' ? [...new Set([...body.pairs.map((p) => p.right), ...body.extraItems])].sort((x, y) => sortKey(x).localeCompare(sortKey(y))) : []
+          const rightItems = rightRaw.map((raw, n) => toItem(raw, `b${n + 1}`))
+          const qImage = kind !== 'match' && body.fields.file ? { type: 'image', file: body.fields.file, caption: body.fields.caption || '', source: body.fields.source || '', storagePath: null } : null
           if (qImage) images.push({ block: qImage, localPath: path.join(dir, body.fields.file) })
           const q = {
             type: 'question',
@@ -288,11 +324,14 @@ export function parseLesson(target) {
             tips: body.tips,
             ...(qImage ? { image: qImage } : {}),
             ...(kind === 'drag' ? { spots: body.spots.map((sp) => ({ x: sp.x, y: sp.y })), cards } : {}),
+            ...(kind === 'match' ? { left: leftItems, right: rightItems } : {}),
             ...(kind === 'blanks' ? { blanksKind: bKind, blanks: bl.brackets.map((_, i) => (blankOptions ? { options: blankOptions[i] } : {})), ...(wordCards ? { cards: wordCards } : {}) } : {}),
           }
           secret[id] = {
             correct:
-              kind === 'drag'
+              kind === 'match'
+                ? body.pairs.map((p) => rightItems[rightRaw.indexOf(p.right)]?.id)
+                : kind === 'drag'
                 ? body.spots.map((sp) => cards.find((c) => c.text === sp.card)?.id)
                 : kind === 'blanks'
                   ? bKind === 'typed'
@@ -337,6 +376,7 @@ export function parseLesson(target) {
   return {
     id,
     details,
+    level: lessonLevel,
     content: { topics: contentTopics },
     secret: { questions: secret },
     images,

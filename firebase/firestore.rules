@@ -228,6 +228,13 @@ service cloud.firestore {
       }
     }
 
+    // Lesson levels (REQ-4.32, D-109): kept apart from the lesson, which students can read, so
+    // students never learn a lesson's level and from it their own (REQ-5.18).
+    match /lessonLevels/{lessonId} {
+      allow read: if isTeacher() || isLoader();
+      allow write: if isLoader();
+    }
+
     // Courses
     match /courses/{courseId} {
       allow read: if isTeacher() || isLoader() || inAnyOf(resource.data.classIds);

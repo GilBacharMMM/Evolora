@@ -5,7 +5,8 @@ import { httpsCallable } from 'firebase/functions'
 import { db, functions } from '../site'
 import { useSession } from '../session'
 import { navigate } from '../router'
-import { TypeChip } from '../components/TypeChip'
+import { LevelChip, TypeChip } from '../components/TypeChip'
+import { useLessonLevels } from '../lessonLevels'
 import { BackButton } from '../components/BackButton'
 import type { Course, LessonSummary } from '../lesson/types'
 
@@ -206,6 +207,7 @@ function CreateClass({ onCreated }: { onCreated: (classId: string) => void }) {
 export function LessonLibrary() {
   const { t } = useTranslation()
   const [lessons, setLessons] = useState<LessonSummary[] | null>(null)
+  const levels = useLessonLevels()
   const [courses, setCourses] = useState<Course[]>([])
   // Search and filters (REQ-4.9): title, subject, grade, language and creator.
   const [search, setSearch] = useState('')
@@ -266,6 +268,7 @@ export function LessonLibrary() {
             <tr>
               <th>{t('teacher.lessonTitle')}</th>
               <th>{t('teacher.type')}</th>
+              <th>{t('follow.level')}</th>
               <th>{t('teacher.subject')}</th>
               <th>{t('teacher.questions')}</th>
               <th>{t('teacher.version')}</th>
@@ -282,6 +285,7 @@ export function LessonLibrary() {
                 <td>
                   <TypeChip type={l.type} />
                 </td>
+                <td>{l.type === 'exam' ? '—' : <LevelChip level={levels[l.id]} always />}</td>
                 <td dir="auto">{l.subject}</td>
                 <td>{l.counts?.questions ?? ''}</td>
                 <td>{l.currentVersion}</td>

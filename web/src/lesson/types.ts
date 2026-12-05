@@ -32,7 +32,7 @@ export type Block =
 export interface Question {
   type: 'question'
   id: string
-  kind: 'choice' | 'number' | 'open' | 'audio' | 'drag' | 'blanks'
+  kind: 'choice' | 'number' | 'open' | 'audio' | 'drag' | 'blanks' | 'match'
   level: number | null
   extra: boolean
   prompt: string
@@ -47,6 +47,16 @@ export interface Question {
   // Fill in the blanks (REQ-4.30, D-78): the kind, and per blank the words to choose from (dropdown).
   blanksKind?: 'typed' | 'choice' | 'words'
   blanks?: { options?: { id: string; text: string }[] }[]
+  // Matching two lists (REQ-4.33, D-110): the first list, and the second (matches and extra items).
+  left?: MatchItem[]
+  right?: MatchItem[]
+}
+
+// An item of a matching question: text (with formulas), or a small picture with its description.
+export interface MatchItem {
+  id: string
+  text?: string
+  image?: { file: string; caption: string; source: string; storagePath: string | null }
 }
 
 export interface Topic {

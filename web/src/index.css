@@ -3200,3 +3200,65 @@ details.image-source summary {
   padding: 0;
   margin: 0 0 8px;
 }
+
+/* Matching two lists (REQ-4.33, D-110): two columns with lines between them. The page's direction
+   puts the first list on the right in Hebrew and Arabic. */
+.match-board {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(40px, 12%, 120px) minmax(0, 1fr);
+  align-items: start;
+  margin: 12px 0;
+}
+.match-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  position: relative;
+  z-index: 1;
+}
+.match-item {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid var(--line, #c9d3d6);
+  border-radius: 10px;
+  background: var(--card, #fff);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.match-item:hover:not(:disabled) { border-color: var(--teal, #0e6b73); }
+.match-item.picked { border-color: var(--teal, #0e6b73); box-shadow: 0 0 0 3px rgba(14, 107, 115, 0.25); }
+.match-item.connected { border-color: var(--teal, #0e6b73); }
+.match-item.right { border-color: #1f8a4c; }
+.match-item.wrong { border-color: #c0392b; }
+.match-item:disabled { cursor: default; opacity: 1; }
+.match-picture { max-width: 100%; max-height: 90px; display: block; margin: 0 auto; }
+.match-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.match-line { stroke-width: 3; stroke-linecap: round; }
+.match-line.mine { stroke: var(--teal, #0e6b73); }
+.match-line.right { stroke: #1f8a4c; }
+.match-line.wrong { stroke: #c0392b; stroke-dasharray: 6 5; }
+.match-line.solution { stroke: #1f8a4c; stroke-dasharray: 6 5; }
+
+/* Lesson levels (REQ-4.32), for teachers only. */
+.level-chip {
+  color: #3d3d3d;
+  background: #ececec;
+  margin-inline-start: 4px;
+}
+.level-chip.level-2 { color: #6b4a00; background: #fbeccb; }
+.level-chip.level-3 { color: #7a1f3d; background: #f8dde6; }
+.grade-chip.not-for-level { color: #555; background: #f0f0f0; font-style: italic; }

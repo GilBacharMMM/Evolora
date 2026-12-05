@@ -453,6 +453,22 @@ Choose the correct sentence.
 - Solution: "She is doing her homework at the moment." Is + doing.
 - Why it's right: Correct. "At the moment" takes the Present Progressive: is + verb-ing.
 
+## [QUESTION: matching] [LEVEL 1] [NEW: requested by Gil, 2026-12-05; verbs suggested by Claude]
+
+Match each verb in the Present Progressive with its Present Simple form (for "he", "she" or "it").
+
+- Pair: is running | runs
+- Pair: is writing | writes
+- Pair: is swimming | swims
+- Pair: is studying | studies
+- Pair: is watching | watches
+- Extra item: studys
+- Extra item: watchs
+- Hint: Take away "is" and "-ing", then add "-s". Be careful with verbs ending in "y" and in "ch".
+- Solution: is running → runs, is writing → writes, is swimming → swims, is studying → studies, is watching → watches. A verb ending in a consonant + "y" changes "y" to "ies" (study → studies), and a verb ending in "ch" adds "-es" (watch → watches). "Studys" and "watchs" are spelling mistakes.
+- Why it's right: Correct. Present Simple with he, she or it: add "-s", "-es" after "ch", and "-ies" for a consonant + "y".
+- Tip: How do I spell he/she/it verbs? | Most verbs add "-s" (run → runs). Verbs ending in ch, sh, s, x or o add "-es" (watch → watches). A consonant + "y" becomes "-ies" (study → studies).
+
 ## [TEXT]
 
 **Part F: Write about yourself.**

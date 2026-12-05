@@ -35,6 +35,20 @@ export function orderStatuses(items: OrderItem[], order: Order, finished: Set<st
   return out
 }
 
+// A course without the lessons skipped for the student because of their level (REQ-4.32, D-109):
+// the next lesson opens as if the skipped one weren't there. Practice lessons of a skipped teaching
+// lesson that the student does get go with the teaching lesson before it.
+export function withoutSkipped<T extends OrderItem>(items: T[], skipped: Set<string>): T[] {
+  if (!skipped.size) return items
+  const out: T[] = []
+  for (const it of items) {
+    const practice = it.practice.filter((p) => !skipped.has(p.lessonId))
+    if (!skipped.has(it.lessonId)) out.push({ ...it, practice })
+    else if (out.length) out[out.length - 1] = { ...out[out.length - 1], practice: [...out[out.length - 1].practice, ...practice] }
+    else for (const p of practice) out.push({ ...it, ...p, practice: [] })
+  }
+  return out
+}
 // A selection of single lessons in the order given, with practice lessons grouped under the
 // teaching lesson before them (a practice lesson with no teaching lesson before it stands alone).
 export function groupLessons(lessons: { lessonId: string; type: string }[]): OrderItem[] {

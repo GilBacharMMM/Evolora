@@ -98,6 +98,8 @@ status: draft 1
 ---
 ```
 
+**Lesson level (optional):** add `level: 2` or `level: 3` for a lesson meant only for stronger students (REQ-4.32). Students below that level don't get it (unless their teacher gives it to them by name), and in a course it is skipped for them. Its questions must be at its level or above, and each topic needs at least the minimum of questions **at the lesson's level**. Leave the line out for a lesson for everyone (level 1). Never in exams. Ask the teacher before giving a lesson a level.
+
 ### Topics
 The lesson is divided into **topics**. A topic starts with a line like:
 
@@ -128,7 +130,7 @@ Each block starts with a second-level heading in square brackets. Only these blo
 | `## [QUESTION: ...]` | A question (see below) | |
 
 ### Questions
-Students must answer a question before they can see the rest of the lesson. There are four question types:
+Students must answer a question before they can see the rest of the lesson. There are these question types:
 
 | Heading | Type | Lines inside it |
 |---|---|---|
@@ -137,6 +139,7 @@ Students must answer a question before they can see the rest of the lesson. Ther
 | `## [QUESTION: open]` | A written answer, graded by the teacher | The question, then `- Grading instructions: <what a good answer includes>` |
 | `## [QUESTION: audio]` | A recorded spoken answer (up to 30 seconds), graded by the teacher | The question, then `- Grading instructions: ...` |
 | `## [QUESTION: drag and drop]` | The student drags word cards onto spots on an image; checked automatically; the student gets the number of cards minus 2 attempts (at least 2), with each card marked right or wrong after each try | The question, then `- file:` (the image, in the images folder), `- caption:`, `- source:`, one `- Spot: 30% 45% | card text` line per spot (across, then down, in percent from the top left of the image), optional `- Extra card: text` lines, then `- Hint:`, `- Solution:` and `- Why it's right:`. No check-again question (not needed: failing every attempt sends the teacher a red flag); not in exams. Each spot needs its own card. An extra card or two gives the student more attempts and makes guessing harder. |
+| `## [QUESTION: matching]` | Two lists to connect, for example words and their translations; checked automatically, like drag and drop | The question, then one `- Pair: first item \| its match` line per pair (at least 2), optional `- Extra item: text` lines (items of the second list that match nothing, so the last pair can't be guessed), then `- Hint:`, `- Solution:` and `- Why it's right:`. An item can be a picture: `picture: file.png (a description for screen readers)`, with the file in the images folder and a `- source:` line. No check-again question; not in exams. |
 | `## [QUESTION: fill in the blanks]` | A text with missing words; checked automatically, blank by blank | The text, with 3 or more underscores for each blank, written right after the text before it (`ה____`). **One kind per question:** typed `____ [זהב \| הזהב]` (all right answers, separated by `\|`), choose in each blank `____ [*זהב, כסף, אלומיניום]` (`*` before the right one), or a word list: blanks without brackets and `- Words: זהב, משקל, ...` in the order of the blanks, with optional `- Extra words:`. Then `- Hint:`, `- Solution:` and `- Why it's right:`. No check-again question. Can be used in exams. Never mix kinds in one question. |
 
 After the type, add the question's **level**, and `[EXTRA]` for extra practice questions:

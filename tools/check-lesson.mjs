@@ -11,11 +11,11 @@ import path from 'node:path'
 const BLOCK_TYPES = new Set([
   'TEXT', 'NOTE BOX', 'IMAGE', 'TABLE', 'FORMULA', 'VIDEO', 'AUDIO', 'SIMULATION',
   'LINK LIST', 'SOLVED EXAMPLE', 'QUOTE',
-  'QUESTION: multiple choice', 'QUESTION: number', 'QUESTION: open', 'QUESTION: audio', 'QUESTION: drag and drop', 'QUESTION: fill in the blanks',
+  'QUESTION: multiple choice', 'QUESTION: number', 'QUESTION: open', 'QUESTION: audio', 'QUESTION: drag and drop', 'QUESTION: fill in the blanks', 'QUESTION: matching',
 ])
 const LESSON_TYPES = ['teaching lesson', 'practice lesson', 'exam']
 const LANGUAGES = ['he', 'ar', 'en']
-const FIELD = /^- (Hint|Solution|Why it's right|Answer|Unit|Grading instructions|Tip|Spot|Extra card|Words|Extra words|file|caption|source|link|title|start|end|intro text|instructions for the student):\s*(.*)$/i
+const FIELD = /^- (Hint|Solution|Why it's right|Answer|Unit|Grading instructions|Tip|Spot|Extra card|Pair|Extra item|Words|Extra words|file|caption|source|link|title|start|end|intro text|instructions for the student):\s*(.*)$/i
 const NUMBER = /^-?\d+(\.\d+)?$/
 const TIME = /^\d{1,2}:\d{2}(:\d{2})?$/
 
@@ -36,6 +36,8 @@ function fieldsOf(lines) {
   const tips = []
   const spots = []
   const extraCards = []
+  const pairs = []
+  const extraItems = []
   for (const { text, n } of lines) {
     if (text.startsWith('>')) continue
     const f = text.match(FIELD)
@@ -45,12 +47,14 @@ function fieldsOf(lines) {
       if (key === 'tip') tips.push({ value, n })
       else if (key === 'spot') spots.push({ value, n })
       else if (key === 'extra card') extraCards.push({ value, n })
+      else if (key === 'pair') pairs.push({ value, n })
+      else if (key === 'extra item') extraItems.push({ value, n })
       else fields[key] = { value, n }
     } else if (/^- /.test(text) && !fields.hint && !fields.solution && tips.length === 0) {
       choices.push({ text: text.slice(2).trim(), n, correct: text.startsWith('- (✔)') })
     }
   }
-  return { fields, choices, tips, spots, extraCards }
+  return { fields, choices, tips, spots, extraCards, pairs, extraItems }
 }
 
 function checkLesson(target) {
@@ -81,6 +85,10 @@ function checkLesson(target) {
   if (meta.licence && meta.licence !== 'CC BY-SA 4.0') err(1, `Lesson details: licence must be "CC BY-SA 4.0" (found "${meta.licence}").`)
   if (meta.type && !LESSON_TYPES.includes(meta.type)) err(1, `Lesson details: type must be one of: ${LESSON_TYPES.join(', ')} (found "${meta.type}").`)
   const isExam = meta.type === 'exam'
+  // The lesson's level (REQ-4.32, D-109): 1 to 3, none for exams. No level means level 1.
+  const lessonLevel = meta.level ? Number(meta.level) : 1
+  if (meta.level && ![1, 2, 3].includes(lessonLevel)) err(1, `Lesson details: level must be 1, 2 or 3 (found "${meta.level}").`)
+  if (meta.level && isExam) err(1, 'Lesson details: exams have no level, as levels don\'t apply in exams (REQ-4.26, REQ-4.32).')
   // Folder name convention (Gil, 2026-11-22, D-81): <topic>-teaching-<n>, <topic>-practice-<n> or <topic>-exam-<n>,
   // always numbered from 1, even when the lesson is the only one of its type on the topic.
   const folder = path.basename(dir)
@@ -156,11 +164,11 @@ function checkLesson(target) {
   let noTips = 0
   let noWhy = 0
   for (const b of blocks) {
-    const { fields, choices, tips, spots, extraCards } = fieldsOf(b.lines)
+    const { fields, choices, tips, spots, extraCards, pairs, extraItems } = fieldsOf(b.lines)
     const isQuestion = b.type.startsWith('QUESTION')
-    const isAuto = b.type === 'QUESTION: multiple choice' || b.type === 'QUESTION: number' || b.type === 'QUESTION: drag and drop' || b.type === 'QUESTION: fill in the blanks'
-    // Questions with several parts (drag and drop, fill in the blanks) have no check-again question (D-70, D-78).
-    const multiPart = b.type === 'QUESTION: drag and drop' || b.type === 'QUESTION: fill in the blanks'
+    const isAuto = b.type === 'QUESTION: multiple choice' || b.type === 'QUESTION: number' || b.type === 'QUESTION: drag and drop' || b.type === 'QUESTION: fill in the blanks' || b.type === 'QUESTION: matching'
+    // Questions with several parts (drag and drop, fill in the blanks, matching) have no check-again question (D-70, D-78).
+    const multiPart = b.type === 'QUESTION: drag and drop' || b.type === 'QUESTION: fill in the blanks' || b.type === 'QUESTION: matching'
     const levelTag = b.tags.find((t) => /^LEVEL\s*\d$/.test(t))
     const level = levelTag ? Number(levelTag.replace(/\D/g, '')) : null
     const isExtra = b.tags.includes('EXTRA')
@@ -221,6 +229,7 @@ function checkLesson(target) {
     const what = `${b.type.replace('QUESTION: ', '')} question`
     if (!isExam && !level) err(b.n, `The ${what} has no level ([LEVEL 1], [LEVEL 2] or [LEVEL 3]).`)
     if (level && (level < 1 || level > 3)) err(b.n, `The ${what} has level ${level}; levels are 1 to 3.`)
+  if (level && !isExam && [2, 3].includes(lessonLevel) && level < lessonLevel) err(b.n, `The ${what} is level ${level}, below the lesson's level ${lessonLevel}: a lesson's questions are at its level or above (REQ-4.32).`)
 
     checkQuestionBody(b.type, fields, choices, b.n, what, err)
 
@@ -240,7 +249,7 @@ function checkLesson(target) {
     } else if (!isExam) noTips++
 
     // A picture inside a question (D-82): shown with the question, hidden with it.
-    if (b.type !== 'QUESTION: drag and drop' && (fields.file || fields.caption || fields.source)) {
+    if (b.type !== 'QUESTION: drag and drop' && b.type !== 'QUESTION: matching' && (fields.file || fields.caption || fields.source)) {
       if (!fields.file) err(b.n, 'Question picture: the "- file:" line is missing.')
       else if (!fs.existsSync(path.join(dir, fields.file.value))) err(fields.file.n, `Question picture: the file "${fields.file.value}" doesn't exist.`)
       if (!fields.caption || !fields.caption.value) err(b.n, 'Question picture: the "- caption:" line is missing.')
@@ -271,6 +280,47 @@ function checkLesson(target) {
       }
       for (const ex of extraCards) if (seen.has(ex.value)) err(ex.n, `Drag and drop: the extra card "${ex.value}" is also the card of a spot.`)
       if (b.checkAgain.length) err(b.checkAgain[0].n, 'Drag-and-drop questions have no check-again question yet (D-70).')
+    }
+
+    // Matching two lists (REQ-4.33, D-110): "- Pair: item | its match", and "- Extra item:" lines.
+    if (b.type === 'QUESTION: matching') {
+      if (isExam) err(b.n, 'Matching questions are not used in exams yet, like drag-and-drop (D-70, D-110).')
+      if (pairs.length < 2) err(b.n, 'Matching: write at least 2 pairs, as "- Pair: item | its match".')
+      const lefts = new Set()
+      const rights = new Set()
+      let pictures = 0
+      const item = (raw, n) => {
+        const pic = raw.match(/^picture:\s*(\S+)\s*\((.+)\)\s*$/i)
+        if (/^picture:/i.test(raw) && !pic) err(n, 'Matching: write a picture as "picture: file.png (what it shows)"; the description is read by screen readers.')
+        if (pic) {
+          pictures++
+          if (!fs.existsSync(path.join(dir, pic[1]))) err(n, `Matching: the picture "${pic[1]}" doesn't exist.`)
+        }
+        if (!raw) err(n, 'Matching: an item is empty.')
+      }
+      for (const p of pairs) {
+        const parts = p.value.split('|')
+        if (parts.length !== 2) { err(p.n, 'Matching: write the pair as "- Pair: item | its match", with one "|".'); continue }
+        const [a, z] = parts.map((s) => s.trim())
+        item(a, p.n)
+        item(z, p.n)
+        if (lefts.has(a)) err(p.n, `Matching: "${a}" is in the first list twice.`)
+        if (rights.has(z)) err(p.n, `Matching: "${z}" is the match of two items; each item has its own match.`)
+        lefts.add(a)
+        rights.add(z)
+      }
+      for (const ex of extraItems) {
+        item(ex.value, ex.n)
+        if (rights.has(ex.value)) err(ex.n, `Matching: the extra item "${ex.value}" is also a match.`)
+      }
+      if (pictures) {
+        const src = fields.source ? fields.source.value : ''
+        if (!src) err(b.n, 'Matching: the pictures\' "- source:" line is missing (REQ-4.15).')
+        else if (!/^own work/i.test(src) && !/^AI-generated/i.test(src) && !(/https?:\/\//.test(src) && /(licen[cs]e|public domain|CC[ -]|creative commons)/i.test(src))) {
+          err(fields.source.n, `Matching: the source "${src}" must be "own work", "AI-generated (...)", or an author with a link and a licence (REQ-4.15).`)
+        }
+      }
+      if (b.checkAgain.length) err(b.checkAgain[0].n, 'Matching questions have no check-again question (D-110).')
     }
 
     // Fill in the blanks (REQ-4.30, D-78): blanks of one kind only.
@@ -305,14 +355,14 @@ function checkLesson(target) {
       }
       b.topic.autoQuestions++
       // Every question checked automatically counts for the minimum, drag-and-drop and fill in the blanks too (REQ-4.21, D-99).
-      if (level === 1 || isExam) { if (isExtra) b.topic.extra++; else b.topic.level1++ }
+      if (level === lessonLevel || isExam) { if (isExtra) b.topic.extra++; else b.topic.level1++ }
     }
   }
 
   // Topics: enough questions for the minimum (REQ-4.21)
   if (!isExam && minimum >= 1) {
     for (const t of topics) {
-      if (t.level1 + t.extra < minimum) err(t.n, `Topic "${t.name}" has ${t.level1 + t.extra} level 1 questions checked automatically (multiple choice, number, drag-and-drop or fill in the blanks); the minimum is ${minimum} (REQ-4.21).`)
+      if (t.level1 + t.extra < minimum) err(t.n, `Topic "${t.name}" has ${t.level1 + t.extra} level ${[2, 3].includes(lessonLevel) ? lessonLevel : 1} questions checked automatically (multiple choice, number, drag-and-drop, fill in the blanks or matching); the minimum is ${minimum} (REQ-4.21).`)
       else if (t.extra === 0 && t.level1 <= minimum && minimum > 1) warn(t.n, `Topic "${t.name}" has no extra practice questions ([EXTRA]); a student who makes a mistake may run out of questions.`)
     }
   }

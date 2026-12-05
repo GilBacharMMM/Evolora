@@ -6,7 +6,8 @@ import { db, functions } from '../site'
 import { BackButton } from '../components/BackButton'
 import { navigate } from '../router'
 import { ClassTabs } from '../components/ClassTabs'
-import { TypeChip } from '../components/TypeChip'
+import { LevelChip, TypeChip } from '../components/TypeChip'
+import { useLessonLevels } from '../lessonLevels'
 import type { Course, LessonSummary } from '../lesson/types'
 
 interface StudentRow {
@@ -363,6 +364,7 @@ function StudentLine({ classId, student, onRemoved }: { classId: string; student
 // Giving a course or lessons, to the whole class or to chosen students (REQ-5.7).
 function GiveForm({ classId, students, lessons, courses, onGiven }: { classId: string; students: StudentRow[]; lessons: LessonSummary[]; courses: Course[]; onGiven: () => Promise<void> }) {
   const { t } = useTranslation()
+  const levels = useLessonLevels()
   const [what, setWhat] = useState<'course' | 'lessons'>('course')
   const [courseId, setCourseId] = useState('')
   const [lessonIds, setLessonIds] = useState<string[]>([])
@@ -465,6 +467,7 @@ function GiveForm({ classId, students, lessons, courses, onGiven }: { classId: s
                 <label key={l.id} className="check-line">
                   <input type="checkbox" checked={lessonIds.includes(l.id)} onChange={() => setLessonIds((v) => toggle(v, l.id))} />
                   <TypeChip type={l.type} />
+                  <LevelChip level={levels[l.id]} />
                   <span dir="auto">{l.title}</span>
                 </label>
               ))}
