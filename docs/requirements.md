@@ -301,6 +301,7 @@ Every lesson has a type, and students always see it marked on the lesson ("Teach
 - **Teaching lesson** (in Hebrew: שיעור הקניה): teaches new material, with text, media and questions, like the Archimedes lesson.
 - **Practice lesson** (in Hebrew: שיעור תרגול): only questions, on material the students have already learned. No new material. This matters most in mathematics.
 - **Exam** (in Hebrew: מבחן): questions only, like a practice lesson, but with exam rules (REQ-4.26).
+- **Summary lesson** (in Hebrew: שיעור סיכום): the important material of a teaching lesson, with no questions, to read and keep before the exam (REQ-4.36, Gil, 2026-12-05).
 
 *Acceptance criteria:*
 - [ ] Every lesson shows its type ("Teaching", "Practice" or "Exam") on the course page, the class page and the lesson itself, in the student's language.
@@ -597,6 +598,26 @@ Every lesson's folder name carries the two-letter code of the language the lesso
 - [ ] As a teacher, the library, the give-lessons form and the follow-up page show HE or EN next to each lesson.
 - [ ] Students' finished work, grades and given lessons are all still there after the move.
 - [ ] As a student, no language label shows.
+
+**REQ-4.36: Summary lessons** (Priority 1: must have; Gil, 2026-12-05, D-113)
+A fourth type of lesson. A summary lesson comes after a teaching lesson and holds all of its important material, to help students get ready for the exam.
+
+- **Content (Gil):** text, formulas and pictures; no questions. Claude's details (D-113): also tables, note boxes, quotations and solved examples; no videos, audio or simulations, since they can't be printed. Topics may divide it; no levels and no minimum questions. It keeps to what students need for the exam: no history, stories or openings unless the subject is history; useful tips, like "the circumference is about 3 times the diameter, a good quick approximation", stay (Gil, 2026-12-05).
+- **Not required, no grade (Gil):** students get only a "done" mark. A summary the student hasn't finished shows as "not done" to the teacher. It never counts in averages, never holds back the next lesson in a course, and is never late or locked by a due date (D-113).
+- **Done (Gil):** the student opens the summary and presses **Finish** at the bottom. Reaching the end without pressing it doesn't mark it done.
+- **Save as PDF (Gil):** a "Save as PDF" button opens the browser's print window with a clean printable page: the summary only, without menus or buttons, with its formulas and pictures. There the student can save it as a PDF file or print it. Evolora stores nothing.
+- **In courses (Gil):** listed under its teaching lesson, like a practice lesson: `- [SUMMARY] circles-summary-he-1` in the course file. It opens when its teaching lesson is finished, or at once when the course order opens everything.
+- **Checks (Gil):** when a summary or an exam is written or changed, Claude reads the teaching lesson, the summary and the course's exams, and writes a review report: (a) important material of the teaching lesson missing from the summary; (b) exam questions the summary doesn't cover; (c) material in the summary that no exam question asks about, with suggested exam questions for it. The report is for Gil or the teacher; it doesn't stop loading. The teacher kit asks for the same check.
+- **In the lesson file:** `type: summary lesson`, in a folder named `<topic>-summary-<language>-<number>`, for example `circles-summary-he-1`.
+
+*Acceptance criteria:*
+- [ ] As a student, the course page shows the summary under its teaching lesson, marked "Summary", open once the teaching lesson is finished.
+- [ ] Reading to the end doesn't mark it done; pressing Finish does.
+- [ ] Save as PDF opens the print window with only the summary, formulas and pictures included.
+- [ ] As a teacher, the follow-up page shows "done" or "not done" for the summary, with no grade, and averages don't change.
+- [ ] A summary not done doesn't hold back the next lesson.
+- [ ] The lesson check refuses a question in a summary lesson.
+
 ## 5. Class management (teachers)
 
 **REQ-5.1: Create a class** (Priority 1: must have)

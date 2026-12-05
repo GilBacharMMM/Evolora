@@ -81,3 +81,19 @@ test('moving a sentence up moves the ones in between down a line; locked sentenc
   assert.deepEqual(moveSentence(['a', 'b', 'c', 'd'], fixed, 1, 0), ['a', 'b', 'c', 'd'])
   assert.deepEqual(moveSentence(['a', 'b', 'c', 'd'], fixed, 0, 1), ['a', 'b', 'c', 'd'])
 })
+test('a summary opens when its teaching lesson is finished and never holds back the next lesson (REQ-4.36, D-113)', () => {
+  const items = [
+    { lessonId: 'T1', practice: [{ lessonId: 'S1', type: 'summary' }, { lessonId: 'P1', type: 'practice' }] },
+    { lessonId: 'T2', practice: [] },
+  ]
+  const none = orderStatuses(items, 'oneByOne', new Set(), new Set())
+  assert.equal(none.get('S1'), 'locked')
+  const afterTeaching = orderStatuses(items, 'oneByOne', new Set(['T1']), new Set())
+  assert.equal(afterTeaching.get('S1'), 'open')
+  assert.equal(afterTeaching.get('P1'), 'open')
+  const afterPractice = orderStatuses(items, 'oneByOne', new Set(['T1', 'P1']), new Set())
+  assert.equal(afterPractice.get('T2'), 'open', 'the summary not read does not hold back the next lesson')
+  assert.equal(orderStatuses(items, 'paired', new Set(['T1']), new Set()).get('S1'), 'open')
+  const grouped = groupLessons([{ lessonId: 'T', type: 'teaching' }, { lessonId: 'S', type: 'summary' }])
+  assert.deepEqual(grouped[0].practice, [{ lessonId: 'S', type: 'summary' }])
+})

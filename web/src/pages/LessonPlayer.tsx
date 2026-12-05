@@ -346,17 +346,38 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
   useLessonTime(lessonId, role === 'student' && gate === 'open' && progress !== null && !progress.finished)
 
   // Reaching the end of a lesson without questions marks it finished (D-55); lessons with
-  // questions are marked by the checking service with the last answer.
+  // questions are marked by the checking service with the last answer. A summary lesson is marked
+  // done only when the student presses Finish (REQ-4.36, D-113).
+  const isSummary = lesson?.details.type === 'summary'
   const askedToFinish = useRef(false)
+  const [finishing, setFinishing] = useState(false)
+  const [summaryDone, setSummaryDone] = useState(false)
+  const finishSummary = async () => {
+    setFinishing(true)
+    const ok = await httpsCallable(functions, 'finishLesson')({ lessonId }).then((r) => (r.data as { finished?: boolean }).finished === true, () => false)
+    setFinishing(false)
+    if (ok) {
+      setSummaryDone(true)
+      refreshProgress()
+    }
+  }
+  // Save as PDF (REQ-4.36): every picture is loaded first (pictures normally load only when scrolled
+  // to), then the browser's print window opens with the printable page.
+  const savePdf = async () => {
+    const imgs = Array.from(document.querySelectorAll<HTMLImageElement>('article.lesson img'))
+    imgs.forEach((img) => (img.loading = 'eager'))
+    await Promise.all(imgs.filter((img) => !img.complete).map((img) => new Promise((done) => { img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true }); setTimeout(done, 5000) })))
+    window.print()
+  }
   useEffect(() => {
-    if (!finished || role !== 'student' || progress === null || progress.finished || askedToFinish.current) return
+    if (isSummary || !finished || role !== 'student' || progress === null || progress.finished || askedToFinish.current) return
     askedToFinish.current = true
     httpsCallable(functions, 'finishLesson')({ lessonId })
       .then(refreshProgress)
       .catch(() => {
         askedToFinish.current = false
       })
-  }, [finished, role, progress, lessonId, refreshProgress])
+  }, [isSummary, finished, role, progress, lessonId, refreshProgress])
 
   // Opening a comment from the comments inbox (REQ-4.27), or a student's question from the
   // conversation (REQ-6.16): the lesson opens at its place.
@@ -471,6 +492,16 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
           <p className="lesson-credit">
             <Ui>{t('lesson.by', { creator: d.creator })}</Ui> · <bdi>{d.licence}</bdi>
           </p>
+          {isSummary && (
+            <div className="summary-tools no-print">
+              <p className="muted">
+                <Ui>{t('summary.intro')}</Ui>
+              </p>
+              <button type="button" className="button secondary" onClick={savePdf}>
+                <Ui>{t('summary.savePdf')}</Ui>
+              </button>
+            </div>
+          )}
         </header>
 
         {trying && (
@@ -611,7 +642,33 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
           </Fragment>
         ))}
 
-        {finished && (
+        {finished && isSummary && (
+          <footer className="lesson-end no-print">
+            {role === 'student' && !progress?.finished && !summaryDone ? (
+              <>
+                <p>
+                  <Ui>{t('summary.finishHint')}</Ui>
+                </p>
+                <button type="button" className="button primary" disabled={finishing} onClick={finishSummary}>
+                  <Ui>{t('summary.finish')}</Ui>
+                </button>
+              </>
+            ) : (
+              <p role="status">
+                <Ui>{role === 'student' ? t('summary.done') : t('lesson.end')}</Ui>
+              </p>
+            )}
+            <button type="button" className="button secondary" onClick={savePdf}>
+              <Ui>{t('summary.savePdf')}</Ui>
+            </button>
+            {(role !== 'student' || progress?.finished || summaryDone) && (
+              <button type="button" className="button primary" onClick={() => navigate('/')}>
+                <Ui>{t('common.toHome')}</Ui>
+              </button>
+            )}
+          </footer>
+        )}
+        {finished && !isSummary && (
           <footer className="lesson-end">
             <p>
               <Ui>{t('lesson.end')}</Ui>

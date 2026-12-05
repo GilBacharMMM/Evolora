@@ -1259,3 +1259,16 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Decision:** written as REQ-4.35. Changes the folder rule of D-81. Claude's details: the code is the lesson's own language (`language:` line), checked by the lesson check; course files keep their names. The move is a one-time program (`tools/rename-lessons.mjs`) that copies every record that holds a lesson's name to the new name, checks the counts, and only then deletes the old records. Pictures stay where they are in file storage (old versions keep pointing to them; new versions are uploaded under the new name). Because student work and red flags may only be written by the checking service, the database rules let the loading program write them for the time of the move only, and are put back right after.
 **Reason:** the name tells at a glance which language a lesson is in, before translations (REQ-7.5) give one lesson several languages.
 **Affects:** REQ-4.35, REQ-4.24, REQ-4.25, D-81; docs/future-ideas.md idea 3
+
+### D-113: Summary lessons, a new lesson type
+**Date:** 2026-12-05 · **Status:** Decided · **Decided by:** Gil (Claude's questions)
+**Context:** Gil asked for summary lessons: after a teaching lesson, all its important material, no questions; text, formulas and pictures; not required and not graded, only "done" when the student presses Finish at the bottom; a "Save as PDF" option for reading offline and printing; and a check that the summary covers the teaching lesson and the exam, and that the exam asks about the summary.
+**Options considered and Gil's choices:**
+1. In a course: **under its teaching lesson, like a practice lesson; never holds anything back** (not: a line of its own).
+2. Save as PDF: **the browser's print window, with a clean printable page** (not: a PDF file made by Evolora).
+3. The three checks: **Claude's review report when a summary or exam is written or changed** (not: also refusing to load while the report finds gaps).
+4. First summary: **for the circles teaching lesson** (it has an exam), marked [NEW] for Gil's approval (not: every teaching lesson; none yet).
+**Decision:** written as REQ-4.36. Claude's details, for Gil's approval: tables, note boxes, quotations and solved examples are allowed too; videos, audio and simulations are not (they can't be printed); topics allowed, no levels and no minimum questions; a summary is never late or locked by a due date, and is left out of the course position and pace (it is not required); "not done" in the grade table and the CSV has no number and is not counted in averages.
+**Reason:** a short, printable summary helps students review before the exam, and checking it against the teaching lesson and the exam keeps the three in line.
+**Affects:** REQ-4.36, REQ-4.20, REQ-4.10, REQ-5.8, REQ-5.9, REQ-5.10, REQ-5.24, REQ-4.24, REQ-4.25
+**Gil's review (2026-12-05):** the circles summary approved, without the Bible verse: summaries leave out what isn't needed for the exam, such as history, unless the subject is history; saying that 3 is a good approximation is very good and stays.

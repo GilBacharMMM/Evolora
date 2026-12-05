@@ -23,7 +23,7 @@ import type { LessonType } from '../lesson/types'
 
 const call = <T,>(name: string, data: unknown) => httpsCallable<unknown, T>(functions, name)(data).then((r) => r.data)
 
-export type Cell = { kind: 'notDone' | 'pending' | 'grade' | 'doneNoGrade' | 'notForLevel'; percent: number | null; started: boolean; waiting: number; tips: number; sentBack?: 'review' | 'corrections' | null; sentBackCount?: number; time?: LessonTime | null; due?: number | null; late?: boolean }
+export type Cell = { kind: 'notDone' | 'pending' | 'grade' | 'doneNoGrade' | 'notForLevel' | 'summaryDone' | 'summaryNotDone'; percent: number | null; started: boolean; waiting: number; tips: number; sentBack?: 'review' | 'corrections' | null; sentBackCount?: number; time?: LessonTime | null; due?: number | null; late?: boolean }
 
 // Time on a lesson (REQ-5.33).
 export type LessonTime = { totalMs: number; netMs: number; awayCount: number; awayMs: number }
@@ -344,7 +344,8 @@ function ProgressMap({ course, student, lessons }: { course: CourseInfo; student
   return (
     <div className="progress-map">
       <div className="map-marks" aria-hidden="true">
-        {course.order.filter((l) => student.cells[l]?.kind !== 'notForLevel').map((l) => {
+        {/* Summaries are not required, so they are not on the map (REQ-4.36). */}
+        {course.order.filter((l) => student.cells[l]?.kind !== 'notForLevel' && lessons[l]?.type !== 'summary').map((l) => {
           const c = student.cells[l]
           const state = c && c.kind !== 'notDone' ? 'done' : l === pos.current && pos.working ? 'working' : 'ahead'
           return <span key={l} className={`map-mark map-${state}`} title={lessons[l]?.title} />
@@ -527,7 +528,9 @@ export function GradeCell({ cell }: { cell: Cell | undefined }) {
   if (cell.kind === 'notForLevel') return <span className="grade-chip not-for-level">{t('follow.notForLevel')}</span>
   if (cell.kind === 'notDone') return <span className="grade-chip notdone">{t('follow.notDone')}</span>
   if (cell.kind === 'pending') return <span className="grade-chip pending">{t('follow.pending')}</span>
-  if (cell.kind === 'doneNoGrade') return <span className="grade-chip done">{t('status.done')}</span>
+  if (cell.kind === 'doneNoGrade' || cell.kind === 'summaryDone') return <span className="grade-chip done">{t('status.done')}</span>
+  // A summary not read: no grade, and not counted (REQ-4.36, D-113).
+  if (cell.kind === 'summaryNotDone') return <span className="grade-chip summary-notdone">{t('follow.notDone')}</span>
   return (
     <span className="grade-chip graded">
       {cell.percent}%{cell.late ? ` (${t('status.late')})` : ''}
@@ -1255,7 +1258,7 @@ function SendBackForm({ classId, lessonId, student, questions, onDone }: { class
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const answered = questions.filter((q) => student.states[q.id]?.result)
-  const finished = student.cell.kind !== 'notDone'
+  const finished = student.cell.kind !== 'notDone' && student.cell.kind !== 'summaryNotDone'
   return (
     <section className="card list-card-padded give-form" aria-labelledby="sendback-title">
       <h2 id="sendback-title" className="section-title">

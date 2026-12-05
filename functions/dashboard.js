@@ -15,7 +15,9 @@ export function median(numbers) {
 
 // A lesson's grade for the teacher (REQ-5.11): 'notDone' (counts as 0), 'pending' (open answers
 // wait for the teacher; left out of averages), or a percentage.
-export function lessonCell(progress) {
+// A summary lesson (REQ-4.36, D-113) is only 'summaryDone' or 'summaryNotDone', never counted.
+export function lessonCell(progress, lessonType = null) {
+  if (lessonType === 'summary') return { kind: progress?.finished ? 'summaryDone' : 'summaryNotDone', percent: null }
   if (!progress || !progress.finished) return { kind: 'notDone', percent: 0 }
   const g = effectiveGrade(progress) || {}
   if (g.pending) return { kind: 'pending', percent: null }

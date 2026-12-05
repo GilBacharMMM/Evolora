@@ -6,14 +6,19 @@ export type Status = 'open' | 'done' | 'locked'
 
 export interface OrderItem {
   lessonId: string
-  practice: { lessonId: string }[]
+  // Practice and summary lessons under a teaching lesson; a summary has type 'summary' (REQ-4.36).
+  practice: { lessonId: string; type?: string }[]
 }
+
+const isSummary = (p: { type?: string }) => p.type === 'summary'
 
 // Which lessons are open (REQ-5.8):
 // - one after another: every lesson in the list opens when the one before it is finished (D-55);
 // - paired: teaching lessons open in order, each when the previous teaching lesson is finished;
 //   the practice lessons of a finished teaching lesson are open, in any order;
 // - any order: everything is open.
+// A summary lesson (REQ-4.36, D-113) opens when its teaching lesson is finished and never holds back
+// the lessons after it.
 // Always: a finished lesson is done; a lesson the student started, or the teacher opened early for
 // them (REQ-5.20), is open.
 export function orderStatuses(items: OrderItem[], order: Order, finished: Set<string>, started: Set<string>, openedEarly: Set<string> = new Set()): Map<string, Status> {
@@ -30,7 +35,9 @@ export function orderStatuses(items: OrderItem[], order: Order, finished: Set<st
       for (const p of it.practice) set(p.lessonId, finished.has(it.lessonId))
     })
   } else {
-    flat.forEach((id, i) => set(id, i === 0 || finished.has(flat[i - 1])))
+    const chain = items.flatMap((it) => [it.lessonId, ...it.practice.filter((p) => !isSummary(p)).map((p) => p.lessonId)])
+    chain.forEach((id, i) => set(id, i === 0 || finished.has(chain[i - 1])))
+    for (const it of items) for (const p of it.practice.filter(isSummary)) set(p.lessonId, finished.has(it.lessonId))
   }
   return out
 }
@@ -50,12 +57,12 @@ export function withoutSkipped<T extends OrderItem>(items: T[], skipped: Set<str
   return out
 }
 // A selection of single lessons in the order given, with practice lessons grouped under the
-// teaching lesson before them (a practice lesson with no teaching lesson before it stands alone).
+// teaching lesson before them, summaries too (a practice lesson with no teaching lesson before it stands alone).
 export function groupLessons(lessons: { lessonId: string; type: string }[]): OrderItem[] {
   const items: OrderItem[] = []
   for (const l of lessons) {
     const last = items[items.length - 1]
-    if (l.type === 'practice' && last && (last as OrderItem & { teaching?: boolean }).teaching) last.practice.push({ lessonId: l.lessonId })
+    if ((l.type === 'practice' || l.type === 'summary') && last && (last as OrderItem & { teaching?: boolean }).teaching) last.practice.push({ lessonId: l.lessonId, type: l.type })
     else items.push({ lessonId: l.lessonId, practice: [], ...(l.type === 'teaching' ? { teaching: true } : {}) } as OrderItem)
   }
   return items

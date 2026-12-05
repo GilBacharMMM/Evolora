@@ -285,7 +285,7 @@ export function LessonLibrary() {
                 <td>
                   <TypeChip type={l.type} /> <LangChip language={l.language} />
                 </td>
-                <td>{l.type === 'exam' ? '—' : <LevelChip level={levels[l.id]} always />}</td>
+                <td>{l.type === 'exam' || l.type === 'summary' ? '—' : <LevelChip level={levels[l.id]} always />}</td>
                 <td dir="auto">{l.subject}</td>
                 <td>{l.counts?.questions ?? ''}</td>
                 <td>{l.currentVersion}</td>

@@ -617,6 +617,8 @@ async function classWork(classRef) {
         language: c.language,
         items: c.items,
         order: c.items.flatMap((it) => [it.lessonId, ...it.practice.map((p) => p.lessonId)]),
+        // The lessons that count for a student's place in the course: summaries are not required (REQ-4.36).
+        required: c.items.flatMap((it) => [it.lessonId, ...it.practice.filter((p) => p.type !== 'summary').map((p) => p.lessonId)]),
         // Archived when every assignment of this course in the class is archived (REQ-5.21).
         archived: assignments.filter((a) => a.kind === 'course' && a.courseId === s.id).every((a) => a.archived === true),
       }
@@ -695,7 +697,7 @@ export const classOverview = onCallAgreed(async (request) => {
   const p = (uid, l) => progress[progressId(uid, l)]
   // Lessons a student doesn't get because of their level show as "not for this level" (REQ-4.32).
   const skipped = Object.fromEntries(students.map((s) => [s.id, work.skippedFor(s.id, s.level, (l) => !!p(s.id, l))]))
-  const orderOf = (uid, c) => orderWithout(c.order, skipped[uid])
+  const orderOf = (uid, c) => orderWithout(c.required, skipped[uid])
   // Time on each lesson (REQ-5.33).
   const timePairs = students.flatMap((s) => given[s.id].lessonIds.map((l) => progressId(s.id, l)))
   const timeSnaps = timePairs.length ? await db.getAll(...timePairs.map((id) => db.doc(`lessonTime/${id}`))) : []
@@ -748,10 +750,12 @@ export const classOverview = onCallAgreed(async (request) => {
       mine.lessonIds.map((l) => {
         if (skipped[s.id].has(l)) return [l, { kind: 'notForLevel', percent: null, started: false, waiting: 0, tips: 0, sentBackCount: 0, time: null, due: null, late: false }]
         const pr = p(s.id, l)
-        const rule = ruleFor(s.id, l) || {}
-        const due = dueFor(rule, s.id)
+        // A summary is never late (REQ-4.36, D-113).
+        const isSummary = work.lessons[l]?.type === 'summary'
+        const rule = isSummary ? {} : ruleFor(s.id, l) || {}
+        const due = isSummary ? null : dueFor(rule, s.id)
         const finishedAt = toMillis(pr?.finishedAt)
-        const base = lessonCell(pr)
+        const base = lessonCell(pr, work.lessons[l]?.type)
         if (due && !pr?.finished && now > due) pastDue = true
         const late = !!due && (finishedAt ? finishedAt > due : now > due)
         const cell = base.kind === 'grade' ? { ...base, percent: lateGrade(base.percent, rule, due, finishedAt) } : base
@@ -837,7 +841,7 @@ export const classOverview = onCallAgreed(async (request) => {
       ...columns.map((l) => {
         const c = r.cells[l]
         if (!c) return ''
-        return c.kind === 'notForLevel' ? 'not for this level' : c.kind === 'notDone' ? 'not done (0)' : c.kind === 'pending' ? 'pending' : c.kind === 'doneNoGrade' ? 'done' : c.percent
+        return c.kind === 'notForLevel' ? 'not for this level' : c.kind === 'notDone' ? 'not done (0)' : c.kind === 'pending' ? 'pending' : c.kind === 'doneNoGrade' || c.kind === 'summaryDone' ? 'done' : c.kind === 'summaryNotDone' ? 'not done' : c.percent
       }),
     ]),
   ])
@@ -962,7 +966,7 @@ export const lessonResults = onCallAgreed(async (request) => {
           { attempts: st.attempts || [], result: st.result, score: st.score, graded: !!st.graded, changedByTeacher: !!st.changedByTeacher, teacherComment: st.teacherComment || null, markup: st.markup || null, teacherAudio: st.teacherAudio || null, audioUrl: st.audioUrl || null, checkAgain: st.checkAgain ? { result: st.checkAgain.result } : null },
         ]),
       )
-      return { id: s.id, name: s.name, cell: lessonCell(pr), states, submitted: !!pr?.submitted, released: !!pr?.released, sentBack: pr?.sentBack || null, earlier: Object.fromEntries(Object.entries(pr?.history || {}).map(([q, h]) => [q, h.length])),
+      return { id: s.id, name: s.name, cell: lessonCell(pr, lesson.type), states, submitted: !!pr?.submitted, released: !!pr?.released, sentBack: pr?.sentBack || null, earlier: Object.fromEntries(Object.entries(pr?.history || {}).map(([q, h]) => [q, h.length])),
         // The last answer before it was sent back for corrections, with the teacher's marks (D-77).
         previous: Object.fromEntries(
           Object.entries(pr?.history || {}).map(([q, h]) => {

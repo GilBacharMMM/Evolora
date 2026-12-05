@@ -198,6 +198,7 @@
     "teaching": "Teaching",
     "practice": "Practice",
     "exam": "Exam",
+    "summary": "Summary",
     "level": "Level {{level}}"
   },
   "lesson": {
@@ -694,5 +695,12 @@
     "someWrong_one": "1 sentence is not in its place yet (marked red). The sentences in their places (green) stay.",
     "someWrong_other": "{{count}} sentences are not in their places yet (marked red). The sentences in their places (green) stay.",
     "theRightOrder": "The right order:"
+  },
+  "summary": {
+    "intro": "Summary lesson: all the important material, to review before the exam. It has no questions and no grade.",
+    "savePdf": "Save as PDF",
+    "finish": "Finish",
+    "finishHint": "Have you read the summary? Press Finish to mark it as done.",
+    "done": "The summary is marked as done."
   }
 }
