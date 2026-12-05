@@ -522,6 +522,46 @@ A picture written as its own image block right after a question is shown only af
 - [ ] As a level 1 or level 2 student, neither the ship question nor the ship picture appears.
 - [ ] As a teacher, the grading page of the iceberg question shows the picture.
 
+**REQ-4.32: Lesson levels** (Priority 1: must have; Gil, 2026-12-05, D-109; from Gil's future ideas, idea 1)
+Besides its questions' levels (REQ-4.18), a whole lesson can have a **level** from 1 to 3, set by its creator in the lesson file. A student gets a lesson only if it is at or below their level in the class that gives it (REQ-5.18): a level 1 student gets level 1 lessons, a level 2 student levels 1 and 2, a level 3 student all of them. Inside a lesson, each student still sees the questions up to their own level (REQ-6.10).
+
+- **Questions in a leveled lesson:** a lesson's questions are at its level or above: a level 2 lesson has questions at levels 2 and 3, and a level 3 lesson only level 3 questions. The lesson check refuses a question below its lesson's level.
+- **No level written:** the lesson is level 1, for everyone. So all of today's lessons stay as they are (Gil).
+- **Exams have no level:** everyone given an exam gets it, as levels don't apply in exams (REQ-4.26).
+- **Giving lessons:** a lesson given to the whole class reaches only the students at its level or above. A lesson given to students chosen by name reaches them whatever their level, so the teacher can give a harder lesson on purpose (Gil).
+- **In courses:** a lesson above a student's level is skipped for them: they don't see it, and the next lesson opens as if it weren't there (REQ-5.8) (Gil).
+- **When a student's level changes:** when it goes up, the lessons of the new level appear. When it goes down, a lesson above the new level that the student already started stays, so no work is lost; one not started yet disappears from their pages (Gil). Its work, if any, is kept.
+- **What teachers see:** the lesson's level in the lesson library, when giving lessons, and on the class dashboard, where a lesson a student doesn't get because of their level shows as "not for this level".
+- **What students see:** never a lesson's level, as their own level is secret (REQ-5.18).
+
+*Acceptance criteria:*
+- [ ] A level 2 lesson given to the whole class appears for level 2 and 3 students, and not for level 1 students.
+- [ ] The same lesson given to a level 1 student chosen by name appears for them.
+- [ ] In a course with a level 3 lesson in the middle, a level 2 student goes from the lesson before it straight to the lesson after it.
+- [ ] The teacher lowers a student from 3 to 2: a level 3 lesson they started stays; one they didn't start disappears. Raising them back to 3 brings it back.
+- [ ] A lesson file with a level 1 question in a level 2 lesson is refused by the lesson check.
+- [ ] The class dashboard shows "not for this level" for a level 1 student in a level 2 lesson's column.
+- [ ] Nothing on a student's pages, or in what the website receives, shows a lesson's level.
+
+**REQ-4.33: Matching two lists** (Priority 1: must have; Gil, 2026-12-05, D-110; from Gil's future ideas, idea 5)
+A question with two lists, for example English words and their Hebrew translations. The student connects each item of the first list to its match in the second.
+
+- **Pairs:** each item of the first list has exactly one match. The second list may have extra items that match nothing, so the last pair can't be worked out by elimination (Gil).
+- **Items:** text, formulas, or small pictures (for example a shape to match with its name) (Gil). Every picture has a short description, read by screen readers and shown if the picture can't load, and its source like every image (REQ-4.15).
+- **Connecting:** by dragging a line from an item to its match, or by clicking (or tapping) an item and then its match. A line can be changed or removed until the student presses **Check**. In Hebrew and Arabic the first list is on the right; in English, on the left.
+- **Order:** both lists are shuffled for each student, and stay in the same order when the student comes back (as REQ-4.19).
+- **Checking and grades, as drag-and-drop (D-70) (Gil):** the answer is right only when every item of the first list has its right match. After each attempt, right lines turn green and stay; wrong lines turn red and are removed. The student gets as many attempts as the items in the second list minus 2, never fewer than 2. The hint shows after the first wrong attempt. Full marks on the 1st attempt, half on the 2nd, a quarter on a later one, 0 if all fail. If all fail, the solution shows every right pair, and the teacher gets a red flag. There is no check-again question.
+- It counts for a topic's minimum (REQ-4.21), works in exams (where it is checked only after submitting, REQ-4.26), and shows on the grading page and in success rates (REQ-5.12, 5.29).
+
+*Acceptance criteria:*
+- [ ] As a student, match a demo question's pairs by dragging lines, and also by clicking an item and then its match: both work.
+- [ ] Get one pair wrong and press Check: the right lines turn green and stay, the wrong one turns red and goes, and the hint appears.
+- [ ] A question with 5 items in the second list gives 3 attempts; one with 4 or fewer gives 2.
+- [ ] A question with picture items shows the pictures, and a screen reader reads their descriptions.
+- [ ] In Hebrew, the first list is on the right.
+- [ ] Two students see the lists in different orders; leaving and coming back keeps the same order.
+- [ ] Failing all attempts shows every right pair, and the teacher sees a red flag.
+
 ## 5. Class management (teachers)
 
 **REQ-5.1: Create a class** (Priority 1: must have)

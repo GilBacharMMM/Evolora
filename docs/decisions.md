@@ -1210,3 +1210,27 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Reason:** a student's question about a specific sentence is easiest to answer when the teacher sees exactly what it is about, and the conversation already exists.
 **Affects:** REQ-6.16, REQ-4.27, REQ-5.16, REQ-5.31; system-design 2.1
 
+### D-109: A level for each whole lesson
+**Date:** 2026-12-05 · **Status:** Decided · **Decided by:** Gil (his future idea 1; Claude's questions)
+**Context:** Gil's idea: every lesson has a level from 1 to 3, and a student gets only lessons up to their level. Student levels (REQ-5.18) and question levels (REQ-4.18, 6.10) already exist, which answered most of the idea's open questions (who sets a student's level: the teacher, helped by suggestions; per class; question levels in the lesson file; inside a lesson a student sees questions up to their level).
+**Options considered and Gil's choices:**
+1. A course lesson above a student's level: **skipped for them** (not: shown locked).
+2. The teacher lowers a student's level: **started lessons stay, not started ones disappear** (not: all stay; all go).
+3. A higher lesson on purpose: **yes, by giving it to students chosen by name** (not: never).
+4. Lessons with no level: **level 1, for everyone** (not: Gil sets each one).
+**Decision:** written as REQ-4.32, priority 1. Claude's details: a lesson's questions are at its level or above (from Gil's idea), checked when the lesson is loaded; exams have no level; teachers see lesson levels in the library, when giving lessons and on the dashboard ("not for this level"); students never see a lesson's level, not even in what the website receives, so their own level stays secret (D-106).
+**Reason:** lets one class work at three levels with the same course, without the teacher giving lessons student by student.
+**Affects:** REQ-4.32, REQ-4.18, REQ-5.7, REQ-5.8, REQ-5.10, REQ-5.18, REQ-6.10, REQ-4.26; docs/future-ideas.md idea 1
+
+### D-110: Matching two lists, a new question type
+**Date:** 2026-12-05 · **Status:** Decided · **Decided by:** Gil (his future idea 5; Claude's questions)
+**Context:** Gil's idea: two lists, and the student connects each item to its match by drawing a line.
+**Options considered and Gil's choices:**
+1. Pairs: **one-to-one, with extra items allowed in the second list** (not: always the same length; one item matching several).
+2. Grading: **like drag-and-drop, D-70** (not: credit per pair, as fill-in-the-blanks).
+3. Items: **text, formulas and pictures** (not: text and formulas only).
+4. When: **now, for the pilot** (not: stage 2).
+**Decision:** written as REQ-4.33, priority 1, built after lesson levels (D-109). Claude's details, from what is built already: clicking an item and then its match works as well as dragging (as in drag-and-drop); in Hebrew and Arabic the first list is on the right; both lists shuffled per student and kept (REQ-4.19); lines can be changed until Check; every picture has a description for screen readers (accessibility, REQ-12.3).
+**Reason:** a common, quick exercise for vocabulary and definitions, useful from the start in the English class.
+**Affects:** REQ-4.33, REQ-4.12, REQ-4.15, REQ-4.19, REQ-4.21, REQ-4.26, D-70; docs/future-ideas.md idea 5
+

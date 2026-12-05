@@ -51,6 +51,8 @@ REQ-1.2, 1.3 key principles; REQ-2.1, 2.2 roles and admin through Claude; REQ-2.
 | 3 | REQ-5.1, 5.2, 5.4, 5.6, 5.7, 4.10, 6.1, 6.4, 6.11, 6.12 | Classes and class codes, assigning lessons and courses, the student's home, class and course pages (lessons open one after another until REQ-5.8) |
 | 4 | REQ-5.27, 5.10, 5.24, 5.19, 5.20, 5.12, 5.13, 5.11, and 5.5 (D-66) | Teacher home and class dashboard, red flags and clearing them, opening lessons early for chosen students, the grading page with written comments, the grade table with CSV download |
 | any | REQ-10.8 | Terms of use: "I agree" at first sign-in, a link on every page (before real students start) |
+| any | REQ-4.32 | Lesson levels: a student gets lessons up to their level; skipped in courses; chosen students can get a higher one (Gil, 2026-12-05, D-109) |
+| any | REQ-4.33 | Matching two lists: a new question type, graded like drag-and-drop, with text, formulas or pictures (Gil, 2026-12-05, D-110) |
 | any | REQ-6.16 | Students mark words in a lesson and ask the teacher about them; the question goes to their conversation with the class's teachers (Gil, 2026-12-05, D-108) |
 | any | REQ-4.27 | Teachers comment on marked words in a lesson; comments go to the system admin's inbox, and by email once the email service is set up (moved from stage 2, D-93) |
 
@@ -134,7 +136,7 @@ Each AI item first gets a cost estimate for Gil's approval.
 - REQ-6.8: game-like progress, points or coins
 - REQ-7.5: automatic translation
 - REQ-10.6: full privacy compliance (required before release beyond the pilot)
-- **Gil's future ideas, to discuss** (`docs/future-ideas.md`, 2026-11-27, not for development yet): lesson levels, lesson tags and a teacher README, language codes in lesson names, teachers skipping questions, matching two lists, ordering sentences, a new look for the app
+- **Gil's future ideas, to discuss** (`docs/future-ideas.md`, 2026-11-27, not for development yet): lesson tags and a teacher README, language codes in lesson names, ordering sentences, a new look for the app. Already decided: teachers skipping questions (REQ-5.36, D-92), lesson levels (REQ-4.32, D-109) and matching two lists (REQ-4.33, D-110).
 - The server checking that a course's lessons are opened in order (D-96, D-107)
 - Screen tests in Edge, Firefox and Safari (REQ-11.1, D-107)
 - Q-48: the parents' letter (D-107)
