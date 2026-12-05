@@ -15,6 +15,8 @@
 
 ## 1. Lesson and question levels (1–3)
 
+> **Decided (2026-12-05):** lesson levels are now REQ-4.32 (D-109), with Gil's answers.
+
 **Description:**
 - Every lesson has a level from 1 to 3.
 - Level 1 students see level 1 lessons only; level 2 students see levels 1–2; level 3 students see levels 1–3.
@@ -89,6 +91,8 @@
 ---
 
 ## 5. New question type: matching two lists
+
+> **Decided (2026-12-05):** this is now REQ-4.33 (D-110), with Gil's answers.
 
 **Description:**
 - Two lists (e.g. English words and their Hebrew translations).
