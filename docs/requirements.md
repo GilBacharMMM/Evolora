@@ -517,7 +517,7 @@ A question can have its own picture. The student sees it together with the quest
 A picture written as its own image block right after a question is shown only after the question is answered, so the lesson check warns about it: a picture that belongs to a question is written inside the question.
 
 *Acceptance criteria:*
-- [ ] As a level 1 student, in the Archimedes practice lesson (archimedes-density-practice-1), the iceberg picture shows under the iceberg question before you answer it.
+- [ ] As a level 1 student, in the Archimedes practice lesson (archimedes-density-practice-he-1), the iceberg picture shows under the iceberg question before you answer it.
 - [ ] As a level 3 student, the ship picture shows under the ship question before you answer it.
 - [ ] As a level 1 or level 2 student, neither the ship question nor the ship picture appears.
 - [ ] As a teacher, the grading page of the iceberg question shows the picture.
@@ -583,6 +583,20 @@ A question with sentences written one below the other, for example the events of
 - [ ] Failing all attempts shows the right order, and the teacher sees a red flag.
 - [ ] Two students see different starting orders; leaving and coming back keeps the same order.
 - [ ] In an exam, 4 of 6 sentences in place gives 4/6 of the question's marks after the results are released.
+
+**REQ-4.35: Language code in lesson names** (Priority 1: must have; Gil, 2026-12-05, D-112; from Gil's future ideas, idea 3)
+Every lesson's folder name carries the two-letter code of the language the lesson is written in, to prepare for translated lessons (REQ-7.5).
+
+- **Form (Gil):** `<topic>-<type>-<language>-<number>`, for example `circles-teaching-he-1`, `present-tenses-practice-en-1`. The code is the lesson's own language (`language:` at the top of the file: he, ar or en), so an English lesson for Hebrew speakers is `en`.
+- **The lesson check** refuses a folder name without the code, or with a code that is not the lesson's language.
+- **In the app (Gil):** teachers see a small label with the code (HE, AR, EN) next to each lesson's title in the library, the give-lessons form and the follow-up page (in each student's list of lessons; the grade table's column headers leave it out, so the table still fits on the screen at 200%, REQ-12.9). Students don't see it. Titles are not changed.
+- **Existing lessons (Gil):** renamed, and everything on the test site moves to the new names: student work, grades, given lessons, courses, comments, flags and messages. Nothing is deleted until the counts match. Course files keep their names.
+
+*Acceptance criteria:*
+- [ ] Every lesson folder on GitHub has its language code, for example `circles-teaching-he-1`.
+- [ ] As a teacher, the library, the give-lessons form and the follow-up page show HE or EN next to each lesson.
+- [ ] Students' finished work, grades and given lessons are all still there after the move.
+- [ ] As a student, no language label shows.
 ## 5. Class management (teachers)
 
 **REQ-5.1: Create a class** (Priority 1: must have)
@@ -1672,7 +1686,7 @@ The test site can be filled with a standard set of test data with one command, b
 | Q-10 | School approval before the pilot? | Not needed for now. (D-13) |
 | Q-11 | First lesson? | "Density: Archimedes and his discovery", in the lessons_drafts folder. |
 | Q-12 | Image rights? | All images in the Archimedes lesson are AI-generated, except the Renaissance woodcut from Wikimedia Commons. Every image must record its source, like Wikipedia. (REQ-4.15, D-20) |
-| Q-13 | Questions inside the lesson? | Yes: add questions during the lesson, move the simulation and the videos into the lesson itself, and develop the lesson together in an Evolora lesson file (now lessons/archimedes-density-teaching-1). |
+| Q-13 | Questions inside the lesson? | Yes: add questions during the lesson, move the simulation and the videos into the lesson itself, and develop the lesson together in an Evolora lesson file (now lessons/archimedes-density-teaching-he-1). |
 | D-Q1 | First admin's school account? | School Google sign-in needs Ministry of Education approval, so the pilot uses regular Google accounts instead. (REQ-3.2, D-19) |
 | D-Q2 | Separate test site? | Approved. Created as Firebase project evolora-test. (REQ-12.4, D-18) |
 | D-Q3 | Email invites? | Approved: a free email service sending from noreply@evoloraedu.org (Milestone B). |

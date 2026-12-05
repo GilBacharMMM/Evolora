@@ -5,7 +5,7 @@ import { httpsCallable } from 'firebase/functions'
 import { db, functions } from '../site'
 import { useSession } from '../session'
 import { navigate } from '../router'
-import { LevelChip, TypeChip } from '../components/TypeChip'
+import { LangChip, LevelChip, TypeChip } from '../components/TypeChip'
 import { useLessonLevels } from '../lessonLevels'
 import { BackButton } from '../components/BackButton'
 import type { Course, LessonSummary } from '../lesson/types'
@@ -283,7 +283,7 @@ export function LessonLibrary() {
                   </button>
                 </td>
                 <td>
-                  <TypeChip type={l.type} />
+                  <TypeChip type={l.type} /> <LangChip language={l.language} />
                 </td>
                 <td>{l.type === 'exam' ? '—' : <LevelChip level={levels[l.id]} always />}</td>
                 <td dir="auto">{l.subject}</td>

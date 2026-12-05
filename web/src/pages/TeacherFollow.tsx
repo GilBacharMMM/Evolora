@@ -4,7 +4,7 @@ import { httpsCallable } from 'firebase/functions'
 import { functions } from '../site'
 import { navigate } from '../router'
 import { BackButton } from '../components/BackButton'
-import { LevelChip, TypeChip } from '../components/TypeChip'
+import { LangChip, LevelChip, TypeChip } from '../components/TypeChip'
 import { Markdown } from '../lesson/Rich'
 import { QuestionImage } from '../lesson/Blocks'
 import { ClassTabs } from '../components/ClassTabs'
@@ -660,6 +660,7 @@ export function StudentPage({ classId, studentId }: { classId: string; studentId
   const LessonLine = ({ l }: { l: string }) => (
     <li>
       <TypeChip type={data.lessons[l].type} />
+      <LangChip language={data.lessons[l].language} />
       <button type="button" className="link-button given-title" dir="auto" onClick={() => navigate(`/teacher/class/${classId}/lesson/${l}`)}>
         {data.lessons[l].title}
       </button>

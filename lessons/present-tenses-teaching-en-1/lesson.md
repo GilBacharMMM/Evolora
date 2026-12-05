@@ -12,7 +12,7 @@ status: draft 1 (converted by Claude on 2026-11-26 from Gil's Word file "Present
 
 # Claude's notes for Gil
 
-> 🟦 Claude: **1. Teaching lesson.** This is the first part of your Word file: the reading "A Day at School", when we use each tense, how we build a sentence, and time expressions. The worksheet (parts A to G) is in the practice lesson `present-tenses-practice-1`. Your text and tables are unchanged.
+> 🟦 Claude: **1. Teaching lesson.** This is the first part of your Word file: the reading "A Day at School", when we use each tense, how we build a sentence, and time expressions. The worksheet (parts A to G) is in the practice lesson `present-tenses-practice-en-1`. Your text and tables are unchanged.
 
 > 🟦 Claude: **2. Questions.** Your class discussion questions became questions the student answers in the lesson. All the questions here are mine, marked [NEW: suggested by Claude], with hints, solutions, "Why it's right" lines and help tips.
 

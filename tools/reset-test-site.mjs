@@ -33,7 +33,7 @@ import { makeCode } from '../functions/classcode.js'
 
 const TEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'web/src/test-site/test-users.json'), 'utf8'))
 const CLASS_ID = 'test-class'
-const LESSONS_AND_COURSES = ['courses/density-demo.md', 'courses/circles-demo.md', 'lessons/circles-exam-1']
+const LESSONS_AND_COURSES = ['courses/density-demo.md', 'courses/circles-demo.md', 'lessons/circles-exam-he-1']
 // The English teacher's class (REQ-12.6): test students 1 to 3, in English, with its two courses.
 const ENGLISH_CLASS_ID = 'test-english'
 const ENGLISH_STUDENTS = ['test-student-1', 'test-student-2', 'test-student-3']

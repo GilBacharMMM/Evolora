@@ -7,6 +7,19 @@ export function TypeChip({ type }: { type: LessonType }) {
   return <span className={`type-chip type-${type}`}>{t(`lessonType.${type}`)}</span>
 }
 
+// The lesson's language code (HE, AR, EN), for teachers only (REQ-4.35, D-112).
+export function LangChip({ language }: { language: string | undefined }) {
+  const { t } = useTranslation()
+  if (!language) return null
+  const name = t(`library.lang.${language}`, { defaultValue: language })
+  return (
+    <span className="type-chip lang-chip" title={name}>
+      <span aria-hidden="true" lang="en" translate="no">{language.toUpperCase()}</span>
+      <span className="visually-hidden">{name}</span>
+    </span>
+  )
+}
+
 // A lesson's level, for teachers only (REQ-4.32). With `always`, level 1 shows too.
 export function LevelChip({ level, always = false }: { level: number | undefined; always?: boolean }) {
   const { t } = useTranslation()

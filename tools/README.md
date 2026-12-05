@@ -20,6 +20,7 @@ Small programs Claude runs while working on Evolora. Gil doesn't need to run the
 | `teacher-email.mjs` | The teachers' daily email: `send <uid>` sends one teacher's email now; `prefs <uid>` shows their settings; on the test site, `test-inbox on` sends the test teachers' emails to the system admins (their addresses are made up). | REQ-5.31, D-104 |
 | `test-teacher-email.mjs` | End-to-end test of the teachers' daily email: the Settings page's defaults and saving, only sensible values, students refused, sending Test Teacher 1's email now (links and the stop link), "stop" asks first and then turns it off, a wrong secret does nothing, off means no email. Puts the settings back. Needs email on to test sending. | REQ-5.31, D-104 |
 | `reset-test-site.mjs` | Fills or resets the test site with the standard test data: test users, Test Class 7A with the demo lessons and demo courses, and Test English 7A (test students 1 to 3, in English) with the English course and the Test course. It prints both class codes. Test site only. | REQ-12.6 |
+| `rename-lessons.mjs` | One-time move (done on the test site on 2026-12-05) of every record to the new lesson names with language codes. Without `--go` it only shows what would change. It keeps a copy of the records outside the project, copies first, checks, and only then deletes the old records. It needs the database rules to let the loading program write student work and red flags for the time of the move. | REQ-4.35, D-112 |
 | `test-checking.mjs` | End-to-end test of the checking service: answers real questions as test students (right, wrong, check-again, numbers, letters) and checks the scores and red flags. | REQ-4.16, 4.17, 4.22, 6.3 |
 | `test-classes.mjs` | End-to-end test of classes: a teacher creates a class; students join with a good code, a mistyped code, a code of no class, a closed class and a new code; 10 wrong codes mean a wait; lessons given to the whole class and to one student; a student who joins later; finishing a lesson; removing a student while keeping their work. Cleans up after itself. | REQ-5.1, 5.2, 5.4, 5.6, 5.7, D-55 |
 | `test-following.mjs` | End-to-end test of following a class: teacher home counts and To do list, the class dashboard and progress map, levels, grading an open answer with a comment, clearing a red flag with a note, opening a lesson early for 2 students, and the CSV file. Cleans up after itself. | REQ-5.27, 5.10, 5.24, 5.19, 5.20, 5.12, 5.13, 5.11 |
@@ -36,7 +37,7 @@ Small programs Claude runs while working on Evolora. Gil doesn't need to run the
 | `test-versions.mjs` | End-to-end test of lesson versions: a student who started keeps their version; a student who starts after a change gets the new one. Adds a changed version for a moment and puts the lesson back. | REQ-4.7 |
 | `test-exams.mjs` | End-to-end test of exams with the demo exam: saving and changing answers, no lesson-style answers, submitting, results hidden until released, the same questions for every level, opening early, red flags, the time window closing and submitting by itself, and allowing a retake. Takes about a minute (it waits for a window to end). Cleans up after itself. | REQ-4.26, 5.23 |
 | `test-audio.mjs` | End-to-end test of recorded answers and audio comments: saving into the student's own folder only, sound files only, size limit, sending, who can listen, and the teacher's recorded comment. Cleans up after itself. | REQ-6.6, 5.13 |
-| `test-blanks.mjs` | End-to-end test of fill-in-the-blanks questions: nothing secret reaches students, forgiving typed checking, marks and locking, attempts, the red flag, and credit per blank in exams. Uses its own test-only lesson (`fixtures/blanks-test-teaching-1`), loaded and removed by the test. | REQ-4.30, D-78 |
+| `test-blanks.mjs` | End-to-end test of fill-in-the-blanks questions: nothing secret reaches students, forgiving typed checking, marks and locking, attempts, the red flag, and credit per blank in exams. Uses its own test-only lesson (`fixtures/blanks-test-teaching-he-1`), loaded and removed by the test. | REQ-4.30, D-78 |
 | `test-removals.mjs` | End-to-end test of removing questions for a class: removed questions are hidden and refused, answers stop counting and count again when brought back, topic minimums drop, replacement questions, finishing a lesson, exams lock once started, other teachers and students can't change or read it. Uses its own test-only lessons (`fixtures/removal-test-*`), loaded and removed by the test. | REQ-5.36, D-92 |
 | `test-comments.mjs` | End-to-end test of teachers' comments on lessons: sending, the admin's inbox and marks, the teacher seeing the mark, and that students and other teachers can't read or change comments; no email while the email service is off. Removes its own comments. Needs Test Admin. | REQ-4.27, D-93 |
 | `test-drag.mjs` | End-to-end test of drag-and-drop questions: what students can read holds no answers, every place needs a card, attempts by the number of cards, right cards marked and locked, the hint, grades of full, half and a quarter, the red flag when every attempt fails, and a teacher trying it. | REQ-4.12, D-70 |
@@ -46,11 +47,11 @@ Small programs Claude runs while working on Evolora. Gil doesn't need to run the
 `check-lesson.mjs` also checks course files (`courses/<name>.md`): every listed lesson must exist, have the matching type (teaching, practice or exam), and pass the lesson check.
 
 ```
-node tools/check-lesson.mjs lessons/circles-teaching-1
+node tools/check-lesson.mjs lessons/circles-teaching-he-1
 node tools/check-lesson.mjs courses/circles-demo.md
 
 node tools/load.mjs courses/circles-demo.md               (loads the course and its lessons into the test site)
-node tools/load.mjs --skip-images lessons/circles-teaching-1 (only while file storage isn't switched on)
+node tools/load.mjs --skip-images lessons/circles-teaching-he-1 (only while file storage isn't switched on)
 
 node tools/admin.mjs add-school ort-rehovot "Ort Rehovot"
 node tools/admin.mjs add-teacher someone@gmail.com "Name" --school ort-rehovot
