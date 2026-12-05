@@ -491,7 +491,9 @@
     "send": "Send",
     "newReply": "New message from your teacher",
     "newMessage": "New message",
-    "unreadCount": "Unread messages: {{n}}"
+    "unreadCount": "Unread messages: {{n}}",
+    "aboutLesson": "About the lesson",
+    "openInLesson": "Open in the lesson"
   },
   "markup": {
     "start": "Mark up the answer",
@@ -600,6 +602,18 @@
     "minimumLowered": "Because questions were removed, the number of right answers needed in this topic for the class dropped to {{count}}.",
     "examLocked": "Students have already started the exam, so questions can't be removed from it.",
     "failed": "The change wasn't saved. Please try again."
+  },
+  "ask": {
+    "button": "Ask my teacher",
+    "title": "Ask your teacher",
+    "yourComment": "Your question",
+    "placeholder": "For example: I didn't understand what this sentence means",
+    "note": "Your question goes to your messages with your teachers in this class. Only you and they see it.",
+    "whichClass": "Which class's teachers do you want to ask?",
+    "send": "Send",
+    "cancel": "Cancel",
+    "sent": "Your question was sent to your teacher",
+    "failed": "The question wasn't sent. Please try again."
   },
   "comments": {
     "topic": "Topic {{number}}",

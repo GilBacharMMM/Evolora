@@ -13,15 +13,30 @@ interface Marked {
   left: number
 }
 
-// Teachers' comments on a lesson (REQ-4.27, D-93). When a teacher marks words in the lesson (with
-// the mouse, or a finger on a touch screen), a small button appears under them; it, or Ctrl+Alt+M,
-// opens a window to write a comment, which is sent to the system admin. Each block of the lesson
-// carries data-place and data-topic, so the comment records where it is.
-export function CommentTool({ lessonId, version, containerRef }: { lessonId: string; version: number | null; containerRef: React.RefObject<HTMLElement | null> }) {
+// Marking words in a lesson. Teachers comment on the lesson (REQ-4.27, D-93): the comment goes to
+// the system admin. Students (with askClasses) ask their teacher about the marked words (REQ-6.16,
+// D-108): the question goes to their conversation with the class's teachers. When words are marked
+// (with the mouse, or a finger on a touch screen), a small button appears under them; it, or
+// Ctrl+Alt+M, opens the window. Each block of the lesson carries data-place and data-topic, so the
+// comment or question records where it is.
+export function CommentTool({
+  lessonId,
+  version,
+  containerRef,
+  askClasses,
+}: {
+  lessonId: string
+  version: number | null
+  containerRef: React.RefObject<HTMLElement | null>
+  askClasses?: { id: string; name: string }[]
+}) {
   const { t } = useTranslation()
+  const ask = !!askClasses
+  const k = ask ? 'ask' : 'comments'
   const [marked, setMarked] = useState<Marked | null>(null)
   const [open, setOpen] = useState<Marked | null>(null)
   const [text, setText] = useState('')
+  const [classId, setClassId] = useState<string>('')
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -54,7 +69,7 @@ export function CommentTool({ lessonId, version, containerRef }: { lessonId: str
       window.clearTimeout(timer)
       timer = window.setTimeout(() => setMarked(readSelection()), 150)
     }
-    // Ctrl+Alt+M opens the comment window for the marked words (the shortcut Google Docs uses).
+    // Ctrl+Alt+M opens the window for the marked words (the shortcut Google Docs uses).
     const key = (e: KeyboardEvent) => {
       if (e.ctrlKey && e.altKey && (e.key === 'm' || e.key === 'M' || e.code === 'KeyM')) {
         const m = readSelection()
@@ -77,16 +92,20 @@ export function CommentTool({ lessonId, version, containerRef }: { lessonId: str
     if (open) {
       setText('')
       setFailed(false)
+      // With one class there is nothing to choose; with several, the student chooses (REQ-6.16).
+      setClassId(askClasses && askClasses.length === 1 ? askClasses[0].id : '')
       setTimeout(() => box.current?.focus(), 0)
     }
-  }, [open])
+  }, [open, askClasses])
 
+  const needsClass = ask && !classId
   const send = async () => {
-    if (!open || !text.trim()) return
+    if (!open || !text.trim() || needsClass) return
     setSending(true)
     setFailed(false)
     try {
-      await httpsCallable(functions, 'sendComment')({ lessonId, version, topicNumber: open.topicNumber, place: open.place, quote: open.quote, text: text.trim() })
+      if (ask) await httpsCallable(functions, 'askTeacher')({ lessonId, classId, place: open.place, quote: open.quote, text: text.trim() })
+      else await httpsCallable(functions, 'sendComment')({ lessonId, version, topicNumber: open.topicNumber, place: open.place, quote: open.quote, text: text.trim() })
       setOpen(null)
       setMarked(null)
       window.getSelection()?.removeAllRanges()
@@ -111,34 +130,45 @@ export function CommentTool({ lessonId, version, containerRef }: { lessonId: str
           onClick={() => setOpen(marked)}
           title="Ctrl+Alt+M"
         >
-          💬 <Ui>{t('comments.button')}</Ui>
+          {ask ? '❓' : '💬'} <Ui>{t(`${k}.button`)}</Ui>
         </button>
       )}
       {open && (
         <div className="comment-backdrop" onMouseDown={(e) => e.target === e.currentTarget && !sending && setOpen(null)}>
           <div className="comment-dialog card" role="dialog" aria-modal="true" aria-labelledby="comment-title" onKeyDown={(e) => e.key === 'Escape' && !sending && setOpen(null)}>
             <h2 id="comment-title" className="section-title">
-              {t('comments.title')}
+              {t(`${k}.title`)}
             </h2>
             <blockquote className="comment-quote" dir="auto">
               {open.quote}
             </blockquote>
+            {ask && askClasses.length > 1 && (
+              <fieldset className="ask-classes">
+                <legend className="comment-label">{t('ask.whichClass')}</legend>
+                {askClasses.map((c) => (
+                  <label key={c.id} className="check-line">
+                    <input type="radio" name="ask-class" value={c.id} checked={classId === c.id} onChange={() => setClassId(c.id)} />
+                    <bdi>{c.name}</bdi>
+                  </label>
+                ))}
+              </fieldset>
+            )}
             <label className="comment-label" htmlFor="comment-text">
-              {t('comments.yourComment')}
+              {t(`${k}.yourComment`)}
             </label>
-            <textarea id="comment-text" ref={box} dir="auto" rows={5} maxLength={3000} value={text} onChange={(e) => setText(e.target.value)} placeholder={t('comments.placeholder')} />
-            <p className="muted small-note">{t('comments.noStudents')}</p>
+            <textarea id="comment-text" ref={box} dir="auto" rows={5} maxLength={3000} value={text} onChange={(e) => setText(e.target.value)} placeholder={t(`${k}.placeholder`)} />
+            <p className="muted small-note">{t(ask ? 'ask.note' : 'comments.noStudents')}</p>
             {failed && (
               <p className="form-error" role="alert">
-                {t('comments.failed')}
+                {t(`${k}.failed`)}
               </p>
             )}
             <div className="comment-actions">
-              <button type="button" className="button primary" disabled={sending || !text.trim()} onClick={send}>
-                {t('comments.send')}
+              <button type="button" className="button primary" disabled={sending || !text.trim() || needsClass} onClick={send}>
+                {t(`${k}.send`)}
               </button>
               <button type="button" className="button secondary" disabled={sending} onClick={() => setOpen(null)}>
-                {t('comments.cancel')}
+                {t(`${k}.cancel`)}
               </button>
             </div>
           </div>
@@ -146,7 +176,7 @@ export function CommentTool({ lessonId, version, containerRef }: { lessonId: str
       )}
       {sent && (
         <div className="comment-toast" role="status">
-          {t('comments.sent')}
+          {t(`${k}.sent`)}
         </div>
       )}
     </>

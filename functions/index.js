@@ -23,6 +23,7 @@ import { applyTimeReport, awayALot, awayLimit, timeSummary, validReport } from '
 import { CLASS_COLORS, WAIT_MS, afterWrong, makeCode, normalizeCode, validateCode, waitLeft } from './classcode.js'
 import { addDays, alertEmail, groupAlerts, israelDay, weekKey, weekRange, weeklyCheck } from './codealerts.js'
 import { digestEmail, isDue, isLastEmailDay, readPrefs, stopPage, validPrefs } from './digest.js'
+import { fullPlace } from './lessonplace.js'
 
 // "public" lets the website reach the service; every call still checks who is signed in.
 setGlobalOptions({ region: 'me-west1', maxInstances: 10, invoker: 'public' })
@@ -1121,12 +1122,28 @@ export const setDue = onCallAgreed(async (request) => {
 // (REQ-6.10). The lesson player leaves them out without saying so.
 export const lessonView = onCallAgreed(async (request) => {
   const { lessonId } = request.data || {}
+  const { lesson, classIds, version, v, hidden, minimum, minimumByTopic } = await lessonForStudent(request.auth, lessonId)
+  // Students get the lesson itself from here, not from the database (D-99, D-106): only a lesson
+  // given to them, without the questions they don't get and without any question's level, so they
+  // can't read other students' lessons or work out their own level. Exams come from examVersion.
+  const forStudent = classIds.length > 0 && lesson.type !== 'exam'
+  // The classes whose teachers the student can ask about the lesson (REQ-6.16).
+  const askClasses = forStudent
+    ? (await Promise.all(classIds.map((c) => db.doc(`classes/${c}`).get()))).filter((s) => s.exists).map((s) => ({ id: s.id, name: s.data().name || '' }))
+    : []
+  return { hidden, minimum, minimumByTopic, ...(forStudent ? { version, lesson: studentVersion(v, new Set(hidden)), askClasses } : {}) }
+})
+
+// The lesson as this person gets it: the classes that give it to them, its version, and the
+// questions they don't receive (used by lessonView and askTeacher).
+async function lessonForStudent(auth, lessonId) {
   if (!validId(lessonId)) throw new HttpsError('invalid-argument', 'Missing lesson.')
   const lessonRef = db.doc(`lessons/${lessonId}`)
   const lessonSnap = await lessonRef.get()
   if (!lessonSnap.exists) throw new HttpsError('not-found', 'No such lesson.')
   const lesson = lessonSnap.data()
-  const classIds = await access(request.auth, lesson, lessonId)
+  const classIds = await access(auth, lesson, lessonId)
+  const request = { auth }
   const maxLevel = await levelFor(request.auth.uid, classIds)
   // Levels don't apply in exams: everyone gets the same questions (REQ-4.26).
   const minimum = await minimumFor(request.auth.uid, classIds, lessonId, lesson)
@@ -1141,12 +1158,8 @@ export const lessonView = onCallAgreed(async (request) => {
   // from the next question). Questions removed for the class are hidden, answered or not (REQ-5.36).
   const byLevel = (b) => maxLevel < 3 && lesson.type !== 'exam' && !receives(b, maxLevel) && !answered[b.id]
   const hidden = v.topics.flatMap((t) => t.blocks.filter((b) => b.type === 'question' && (byLevel(b) || removals.questions.has(b.id))).map((b) => b.id))
-  // Students get the lesson itself from here, not from the database (D-99, D-106): only a lesson
-  // given to them, without the questions they don't get and without any question's level, so they
-  // can't read other students' lessons or work out their own level. Exams come from examVersion.
-  const forStudent = classIds.length > 0 && lesson.type !== 'exam'
-  return { hidden, minimum, minimumByTopic, ...(forStudent ? { version, lesson: studentVersion(v, new Set(hidden)) } : {}) }
-})
+  return { lesson, classIds, version, v, hidden, minimum, minimumByTopic }
+}
 
 // A lesson version as a student may see it (D-106): questions they don't get are left out, and no
 // block says its level.
@@ -1337,9 +1350,37 @@ export const sendMessage = onCallAgreed(async (request) => {
   const body = typeof text === 'string' ? text.trim().slice(0, 5000) : ''
   if (!body) throw new HttpsError('invalid-argument', 'Write a message.')
   const side = await conversationSide(request.auth, classId, studentId)
+  await postMessage(request.auth, classId, side, body, null)
+  return { ok: true }
+})
+
+// A student's question about a marked part of a lesson (REQ-6.16, D-108): teaching and practice
+// lessons only, to the teachers of a class that gave the student the lesson. It becomes a message
+// in their conversation, with the lesson's name, the marked words and where they are.
+export const askTeacher = onCallAgreed(async (request) => {
+  const { lessonId, classId, place, quote, text } = request.data || {}
+  const body = typeof text === 'string' ? text.trim().slice(0, 3000) : ''
+  const marked = typeof quote === 'string' ? quote.replace(/\s+/g, ' ').trim().slice(0, 1000) : ''
+  if (!body || !marked) throw new HttpsError('invalid-argument', 'Write a question.')
+  const { lesson, classIds, v, hidden } = await lessonForStudent(request.auth, lessonId)
+  if (!classIds.length) throw new HttpsError('permission-denied', 'Only students ask about a lesson given to them.')
+  if (lesson.type === 'exam') throw new HttpsError('failed-precondition', 'No questions in exams.')
+  const to = classId ?? (classIds.length === 1 ? classIds[0] : null)
+  if (!to) throw new HttpsError('invalid-argument', 'Choose a class.')
+  if (!classIds.includes(to)) throw new HttpsError('permission-denied', 'This class did not give you the lesson.')
+  const side = await conversationSide(request.auth, to, null)
+  if (side.from !== 'student') throw new HttpsError('permission-denied', 'Only students ask.')
+  const studentPlace = /^\d+-\d+$/.test(String(place || '')) ? String(place) : null
+  const about = { lessonId, lessonTitle: lesson.title || '', quote: marked, place: fullPlace(v, new Set(hidden), studentPlace), studentPlace }
+  await postMessage(request.auth, to, side, body, about)
+  return { ok: true, classId: to }
+})
+
+// Adds a message to a conversation and marks it unread for the other side.
+async function postMessage(auth, classId, side, body, about) {
   const ref = db.doc(`conversations/${conversationId(classId, side.studentId)}`)
   const batch = db.batch()
-  batch.set(ref.collection('messages').doc(), { from: side.from, byUid: request.auth.uid, byName: await personName(request.auth), text: body, at: FieldValue.serverTimestamp() })
+  batch.set(ref.collection('messages').doc(), { from: side.from, byUid: auth.uid, byName: await personName(auth), text: body, ...(about ? { about } : {}), at: FieldValue.serverTimestamp() })
   batch.set(
     ref,
     {
@@ -1354,8 +1395,7 @@ export const sendMessage = onCallAgreed(async (request) => {
     { merge: true },
   )
   await batch.commit()
-  return { ok: true }
-})
+}
 
 // Opening the conversation marks the other side's messages as read.
 export const markRead = onCallAgreed(async (request) => {
