@@ -1220,6 +1220,7 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 4. Lessons with no level: **level 1, for everyone** (not: Gil sets each one).
 **Decision:** written as REQ-4.32, priority 1. Claude's details: a lesson's questions are at its level or above (from Gil's idea), checked when the lesson is loaded; exams have no level; teachers see lesson levels in the library, when giving lessons and on the dashboard ("not for this level"); students never see a lesson's level, not even in what the website receives, so their own level stays secret (D-106).
 **Reason:** lets one class work at three levels with the same course, without the teacher giving lessons student by student.
+**Built (2026-12-05), with Claude's details for Gil to confirm:** a lesson's level is saved apart from the lesson (only teachers and the loading program can read it); "given by name" counts for single lessons, not courses given to chosen students; a student given a harder lesson by name sees its level's questions; topic minimums count questions at the lesson's level; practice lessons go by their own level. A student's pages ask the checking service which lessons to skip and receive only their IDs; someone digging in the website's data could see that a lesson was skipped for them, but not its level.
 **Affects:** REQ-4.32, REQ-4.18, REQ-5.7, REQ-5.8, REQ-5.10, REQ-5.18, REQ-6.10, REQ-4.26; docs/future-ideas.md idea 1
 
 ### D-110: Matching two lists, a new question type
@@ -1232,5 +1233,18 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 4. When: **now, for the pilot** (not: stage 2).
 **Decision:** written as REQ-4.33, priority 1, built after lesson levels (D-109). Claude's details, from what is built already: clicking an item and then its match works as well as dragging (as in drag-and-drop); in Hebrew and Arabic the first list is on the right; both lists shuffled per student and kept (REQ-4.19); lines can be changed until Check; every picture has a description for screen readers (accessibility, REQ-12.3).
 **Reason:** a common, quick exercise for vocabulary and definitions, useful from the start in the English class.
+**Built (2026-12-05), with Claude's details for Gil to confirm:** not in exams yet, as drag-and-drop (REQ-4.33 first said it works in exams; changed, since grading "like drag-and-drop" needs attempts); the second list is shown shuffled per student, and its items are numbered in alphabetical order in the saved lesson so the file order gives nothing away; the first demo question is in the present tenses practice lesson (Gil's request: 5 verbs, progressive to simple, with 2 misspelled extra items, "studys" and "watchs", marked [NEW] for his approval).
 **Affects:** REQ-4.33, REQ-4.12, REQ-4.15, REQ-4.19, REQ-4.21, REQ-4.26, D-70; docs/future-ideas.md idea 5
 
+### D-111: Sorting sentences in order, a new question type
+**Date:** 2026-12-05 · **Status:** Decided · **Decided by:** Gil (his future idea 6; Claude's questions)
+**Context:** Gil asked for a question where sentences written one below the other are put in order by dragging them up or down ("like bubble sorting": moving one up moves the ones below it down a line), with a first question in the present tenses practice lesson: a 6-sentence story about Little Red Riding Hood and the wolf, in Present Simple and Present Progressive only.
+**Options considered and Gil's choices:**
+1. Grading in lessons: **like drag-and-drop, D-70** (not: credit per sentence; all or nothing).
+2. Exams: **yes, in exams too** (not: lessons only for now).
+3. Exam marks: **credit per sentence in its right place**, as fill in the blanks (not: all or nothing).
+4. Up and down arrow buttons besides dragging: **yes** (not: dragging only).
+5. When: **now, for the pilot** (not: stage 2).
+**Decision:** written as REQ-4.34, priority 1, built after lesson levels and matching (D-109, D-110). Claude's details: one right order per question; text sentences, formulas allowed; 3 to 10 sentences; shuffled per student, never starting in the right order, and kept (REQ-4.19).
+**Reason:** a quick exercise for story order, sequences and steps of a process, useful in the English class from the start.
+**Affects:** REQ-4.34, REQ-4.12, REQ-4.19, REQ-4.21, REQ-4.26, REQ-4.30, REQ-12.3, D-70; docs/future-ideas.md idea 6

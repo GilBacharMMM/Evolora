@@ -3,7 +3,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { dueFor, groupLessons, isLate, lateGrade, lockedByDue, orderStatuses } from '../web/src/courseOrder.ts'
+import { dueFor, groupLessons, isLate, lateGrade, lockedByDue, orderStatuses, withoutSkipped } from '../web/src/courseOrder.ts'
 
 // learning A + practice A1, A2; learning B + practice B1; learning C
 const items = [
@@ -57,4 +57,16 @@ test('due dates: extensions per student, late, reduce and lock (REQ-5.9)', () =>
   assert.equal(lockedByDue(lock, 1000, false, 2000), true)
   assert.equal(lockedByDue(lock, 1000, true, 2000), false, 'a finished lesson can still be opened')
   assert.equal(lockedByDue(lock, 5000, false, 2000), false, 'extended')
+})
+
+test('a lesson skipped for the student\'s level is left out of the course order (REQ-4.32)', () => {
+  const ids = (list) => list.map((it) => [it.lessonId, it.practice.map((p) => p.lessonId)])
+  assert.deepEqual(ids(withoutSkipped(items, new Set(['B']))), [['A', ['A1', 'A2', 'B1']], ['C', []]])
+  assert.deepEqual(ids(withoutSkipped(items, new Set(['A2', 'C']))), [['A', ['A1']], ['B', ['B1']]])
+  assert.deepEqual(ids(withoutSkipped(items, new Set(['A']))), [['A1', []], ['A2', []], ['B', ['B1']], ['C', []]])
+  assert.equal(withoutSkipped(items, new Set()), items)
+  // A level 2 student goes from the lesson before a skipped one straight to the lesson after it.
+  const statuses = orderStatuses(withoutSkipped(items, new Set(['B', 'B1'])), 'oneByOne', new Set(['A', 'A1', 'A2']), new Set())
+  assert.equal(statuses.get('C'), 'open')
+  assert.equal(statuses.has('B'), false)
 })

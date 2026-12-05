@@ -4,7 +4,7 @@ import { httpsCallable } from 'firebase/functions'
 import { db, functions } from './site'
 import { useSession } from './session'
 import type { Course, LessonType } from './lesson/types'
-import { dueFor, groupLessons, isLate, lateGrade, lockedByDue, orderStatuses, type DueRule, type Order } from './courseOrder'
+import { dueFor, groupLessons, isLate, lateGrade, lockedByDue, orderStatuses, withoutSkipped, type DueRule, type Order } from './courseOrder'
 
 // A student's work in their classes (REQ-5.6, 5.7, 6.1, 6.4, 6.11, 6.12, system-design 2.6):
 // what each class gave them, and the status of every lesson.
@@ -169,8 +169,14 @@ export async function loadClasswork(uid: string, classIds: string[]): Promise<Cl
     return progressCache.get(lessonId)!
   }
 
+  // Lessons skipped because of the student's level (REQ-4.32, D-109): only their IDs, per class.
+  // If the service can't be reached, nothing is hidden; it still refuses a skipped lesson.
+  const skips = await httpsCallable<unknown, { skips: Record<string, string[]> }>(functions, 'myLevelSkips')({})
+    .then((r) => r.data.skips || {})
+    .catch(() => ({}) as Record<string, string[]>)
   const classes = await Promise.all(
     classIds.map(async (classId): Promise<ClassWork | null> => {
+      const skipped = new Set(skips[classId] || [])
       try {
         const c = await getDoc(doc(db, 'classes', classId))
         if (!c.exists()) return null
@@ -238,7 +244,8 @@ export async function loadClasswork(uid: string, classIds: string[]): Promise<Cl
             seenCourses.add(a.courseId)
             const s = await getDoc(doc(db, 'courses', a.courseId))
             if (!s.exists()) continue
-            const course = { id: s.id, ...(s.data() as Omit<Course, 'id'>) }
+            const full = { id: s.id, ...(s.data() as Omit<Course, 'id'>) }
+            const course = { ...full, items: withoutSkipped(full.items, skipped) }
             const order = course.items.flatMap((it) => [it.lessonId, ...it.practice.map((p) => p.lessonId)])
             const progress = await Promise.all(order.map(progressOf))
             const pOf = (id: string) => progress[order.indexOf(id)]
@@ -266,7 +273,7 @@ export async function loadClasswork(uid: string, classIds: string[]): Promise<Cl
             // Selections from before course orders are all open (D-57).
             const found: { lessonId: string; title: string; type: LessonType; language: 'he' | 'ar' | 'en'; p: P }[] = []
             for (const lessonId of a.lessonIds) {
-              if (seenLessons.has(lessonId)) continue
+              if (seenLessons.has(lessonId) || skipped.has(lessonId)) continue
               seenLessons.add(lessonId)
               try {
                 const [l, p] = await Promise.all([getDoc(doc(db, 'lessons', lessonId)), progressOf(lessonId)])

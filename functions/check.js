@@ -57,6 +57,7 @@ export function judge(kind, secret, value) {
 
 function correctAnswerFor(kind, secret, q) {
   if (kind === 'drag') return { cards: secret.correct }
+  if (kind === 'match') return { pairs: secret.correct }
   if (kind === 'blanks') return { blanks: blankTexts(q, secret) }
   return kind === 'number' ? { number: secret.answer } : { choices: secret.correct }
 }
@@ -78,6 +79,7 @@ export function answerMain(state, q, s, value, pickCheckAgain) {
   }
 
   if (q.kind === 'drag') return answerDrag(st, q, s, value)
+  if (q.kind === 'match') return answerMatch(st, q, s, value)
   if (q.kind === 'blanks') return answerBlanks(st, q, s, value)
 
   const ok = judge(q.kind, s, value)
@@ -133,6 +135,20 @@ function answerDrag(st, q, s, value) {
   if (!Array.isArray(value) || value.length !== correct.length || !value.every((v) => typeof v === 'string' && cardIds.has(v))) return { invalid: true }
   if (new Set(value).size !== value.length) return { invalid: true }
   return answerParts(st, q, s, value, (v, i) => v === correct[i], dragAttempts(q), 'dragWrong', 'drag')
+}
+
+// Matching two lists (REQ-4.33, D-110): checked like drag and drop (D-70). The answer gives, for
+// each item of the first list in order, the item of the second list it is matched with. Attempts:
+// the number of items in the second list (extra items included) minus 2, never fewer than 2.
+export function matchAttempts(q) {
+  return Math.max(2, (q.right || []).length - 2)
+}
+function answerMatch(st, q, s, value) {
+  const correct = s.correct || []
+  const ids = new Set((q.right || []).map((c) => c.id))
+  if (!Array.isArray(value) || value.length !== correct.length || !value.every((v) => typeof v === 'string' && ids.has(v))) return { invalid: true }
+  if (new Set(value).size !== value.length) return { invalid: true }
+  return answerParts(st, q, s, value, (v, i) => v === correct[i], matchAttempts(q), 'matchWrong', 'match')
 }
 
 // Fill in the blanks (REQ-4.30, D-78): checked in lessons like drag and drop (D-70). Attempts: the
@@ -308,9 +324,9 @@ export function checkAgainLeft(bank, removals, questionId) {
 }
 
 // Level 1 questions checked automatically, counted for a topic's minimum (REQ-4.21), as in the
-// lesson check: multiple choice, number, drag-and-drop and fill in the blanks, extra practice
+// lesson check: multiple choice, number, drag-and-drop, fill in the blanks and matching, extra practice
 // questions included (D-99).
-export const AUTO_KINDS = ['choice', 'number', 'drag', 'blanks']
+export const AUTO_KINDS = ['choice', 'number', 'drag', 'blanks', 'match']
 const countsForMinimum = (b) => b.type === 'question' && (b.level ?? 1) === 1 && AUTO_KINDS.includes(b.kind)
 
 // A topic's minimum for a class (REQ-5.36, D-92): when the teacher removed questions and fewer

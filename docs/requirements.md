@@ -533,6 +533,7 @@ Besides its questions' levels (REQ-4.18), a whole lesson can have a **level** fr
 - **When a student's level changes:** when it goes up, the lessons of the new level appear. When it goes down, a lesson above the new level that the student already started stays, so no work is lost; one not started yet disappears from their pages (Gil). Its work, if any, is kept.
 - **What teachers see:** the lesson's level in the lesson library, when giving lessons, and on the class dashboard, where a lesson a student doesn't get because of their level shows as "not for this level".
 - **What students see:** never a lesson's level, as their own level is secret (REQ-5.18).
+- **Claude's details, built 2026-12-05 (D-109, for Gil to confirm):** "given by name" means single lessons given to chosen students; a course given to chosen students still skips lessons above each one's level. Inside a harder lesson given by name, the student sees the questions of the lesson's level, so it is never empty. Each topic's minimum counts the questions at the lesson's level. A practice lesson goes by its own level, not its teaching lesson's; when a teaching lesson is skipped, its practice lessons that the student does get follow the lesson before it. The lesson level line is `level: 2` or `level: 3` at the top of the lesson file.
 
 *Acceptance criteria:*
 - [ ] A level 2 lesson given to the whole class appears for level 2 and 3 students, and not for level 1 students.
@@ -551,7 +552,8 @@ A question with two lists, for example English words and their Hebrew translatio
 - **Connecting:** by dragging a line from an item to its match, or by clicking (or tapping) an item and then its match. A line can be changed or removed until the student presses **Check**. In Hebrew and Arabic the first list is on the right; in English, on the left.
 - **Order:** both lists are shuffled for each student, and stay in the same order when the student comes back (as REQ-4.19).
 - **Checking and grades, as drag-and-drop (D-70) (Gil):** the answer is right only when every item of the first list has its right match. After each attempt, right lines turn green and stay; wrong lines turn red and are removed. The student gets as many attempts as the items in the second list minus 2, never fewer than 2. The hint shows after the first wrong attempt. Full marks on the 1st attempt, half on the 2nd, a quarter on a later one, 0 if all fail. If all fail, the solution shows every right pair, and the teacher gets a red flag. There is no check-again question.
-- It counts for a topic's minimum (REQ-4.21), works in exams (where it is checked only after submitting, REQ-4.26), and shows on the grading page and in success rates (REQ-5.12, 5.29).
+- It counts for a topic's minimum (REQ-4.21) and shows on the grading page and in success rates (REQ-5.12, 5.29). **Not in exams yet**, like drag-and-drop (D-70): the lesson check refuses it in an exam (Claude, 2026-12-05, D-110; for Gil to confirm).
+- **In the lesson file:** `[QUESTION: matching]`, then one `- Pair: first item | its match` line per pair (at least 2), optional `- Extra item:` lines, and a picture item written as `picture: file.png (description)` with a `- source:` line (lessons/README.md).
 
 *Acceptance criteria:*
 - [ ] As a student, match a demo question's pairs by dragging lines, and also by clicking an item and then its match: both work.
@@ -562,6 +564,25 @@ A question with two lists, for example English words and their Hebrew translatio
 - [ ] Two students see the lists in different orders; leaving and coming back keeps the same order.
 - [ ] Failing all attempts shows every right pair, and the teacher sees a red flag.
 
+**REQ-4.34: Sorting sentences in order** (Priority 1: must have; Gil, 2026-12-05, D-111; from Gil's future ideas, idea 6)
+A question with sentences written one below the other, for example the events of a story or the steps of an experiment. The student puts them in the right order.
+
+- **Moving sentences:** the student drags a sentence up or down; when it moves up, the sentences in between move down one line, and the other way round (Gil). Each sentence also has small up and down arrow buttons, for keyboard and screen-reader users and small phones (Gil). The order can be changed until the student presses **Check**.
+- **Order:** the sentences are shuffled for each student, never starting in the right order, and stay in the same order when the student comes back (as REQ-4.19).
+- **Checking and grades, as drag-and-drop (D-70) (Gil):** right only when every sentence is in its place. After each attempt, sentences in their right place turn green and lock; the others can be moved again. Attempts: the number of sentences minus 2, never fewer than 2. The hint shows after the first wrong attempt. Full marks on the 1st attempt, half on the 2nd, a quarter on a later one, 0 if all fail. If all fail, the right order is shown, and the teacher gets a red flag. There is no check-again question.
+- **In exams (Gil):** one attempt, checked after submitting; each sentence in its right place earns its share of the marks, as fill in the blanks (REQ-4.30).
+- It counts for a topic's minimum (REQ-4.21), and shows on the grading page and in success rates (REQ-5.12, 5.29).
+- **Claude's details (D-111, for Gil to confirm):** one right order per question; sentences are text, with formulas allowed; 3 to 10 sentences.
+- **In the lesson file:** `[QUESTION: sorting]`, then the sentences in the right order, one `- Sentence:` line each, then `- Hint:`, `- Solution:` and `- Why it's right:`.
+
+*Acceptance criteria:*
+- [ ] As a student, drag a sentence from the bottom to the top: the others move down one line.
+- [ ] Move a sentence with the arrow buttons, also using only the keyboard.
+- [ ] Get two sentences wrong and press Check: the right ones turn green and stay; the wrong ones can be moved; the hint appears.
+- [ ] A question with 6 sentences gives 4 attempts.
+- [ ] Failing all attempts shows the right order, and the teacher sees a red flag.
+- [ ] Two students see different starting orders; leaving and coming back keeps the same order.
+- [ ] In an exam, 4 of 6 sentences in place gives 4/6 of the question's marks after the results are released.
 ## 5. Class management (teachers)
 
 **REQ-5.1: Create a class** (Priority 1: must have)

@@ -197,7 +197,8 @@
   "lessonType": {
     "teaching": "Teaching",
     "practice": "Practice",
-    "exam": "Exam"
+    "exam": "Exam",
+    "level": "Level {{level}}"
   },
   "lesson": {
     "grade": "Grade {{grade}}",
@@ -452,6 +453,7 @@
     "timesAway_other": "away {{count}} times",
     "timeAway": "time away: {{time}}",
     "laterTry": "later attempt",
+    "flagMatch": "Matching question {{question}}: every attempt failed",
     "flagDrag": "Drag-and-drop question {{question}}: every attempt failed",
     "previousAnswer": "The last answer (sent back for corrections)",
     "previousComment": "Comment",
@@ -464,7 +466,10 @@
     "reasonAhead": "{{by}} lessons ahead of the class average in the course {{course}}",
     "reasonBehind": "{{by}} lessons behind the class average in the course {{course}}",
     "reasonFlags": "among the 10% of the class with the most red flags in the last 4 weeks ({{count}})",
-    "flagLevelMixed": "the signs for a level change disagree, so there is no suggestion: {{reasons}}"
+    "flagLevelMixed": "the signs for a level change disagree, so there is no suggestion: {{reasons}}",
+    "notForLevel": "not for this level",
+    "notForLevelList": "Don't get this lesson because of their level ({{count}}): {{names}}",
+    "allAtLevel": "Every student given this lesson is at its level or above."
   },
   "library": {
     "search": "Search by title",
@@ -557,6 +562,16 @@
     "commentTitle": "Recorded comment (optional, up to 30 seconds)",
     "removeComment": "Remove the recorded comment",
     "unsupported": "This browser can't record sound. Please use the latest Chrome, Edge, Firefox or Safari."
+  },
+  "match": {
+    "howTo": "Connect each item on the first list to its match: drag a line from it to its match, or click it and then click its match.",
+    "fillAll": "Connect every item on the first list first.",
+    "itemEmpty": "{{item}}: not connected yet",
+    "itemWith": "{{item}}: connected to {{match}}",
+    "pick": "Choose a match for {{item}}",
+    "someWrong_one": "1 line was wrong (marked red) and was removed. The right lines (green) stay.",
+    "someWrong_other": "{{count}} lines were wrong (marked red) and were removed. The right lines (green) stay.",
+    "theRightPairs": "The right pairs:"
   },
   "drag": {
     "howTo": "Drag each card to its place on the picture, or click a card and then click its place.",

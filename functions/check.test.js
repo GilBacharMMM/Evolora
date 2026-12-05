@@ -379,3 +379,31 @@ test('a student in two classes has removed only what both classes removed', asyn
   assert.deepEqual([...r.checkAgain.q], ['c2'])
   assert.equal(commonRemovals([]).questions.size, 0)
 })
+
+test('matching two lists (REQ-4.33, D-110): attempts, locked pairs, grades, red flag', async () => {
+  const { answerMain, matchAttempts } = await import('./check.js')
+  const right = (n) => Array.from({ length: n }, (_, i) => ({ id: `b${i + 1}`, text: `r${i + 1}` }))
+  const q = { id: 'q5', kind: 'match', left: [{ id: 'a1' }, { id: 'a2' }, { id: 'a3' }], right: right(5) }
+  const s = { correct: ['b2', 'b4', 'b1'], hint: 'H', solution: 'S' }
+  assert.equal(matchAttempts(q), 3, '5 items in the second list: 3 attempts')
+  assert.equal(matchAttempts({ right: right(3) }), 2)
+  assert.equal(answerMain(undefined, q, s, ['b2', 'b2', 'b1']).invalid, true, 'one item matched twice')
+  assert.equal(answerMain(undefined, q, s, ['b2', 'b9', 'b1']).invalid, true, 'an item that does not exist')
+  assert.equal(answerMain(undefined, q, s, ['b2', 'b4']).invalid, true, 'not every item matched')
+  const a = answerMain(undefined, q, s, ['b2', 'b3', 'b1'])
+  assert.deepEqual(a.state.marks, [true, false, true])
+  assert.deepEqual(a.state.locked, ['b2', null, 'b1'])
+  assert.equal(a.reply.hint, 'H')
+  assert.equal(answerMain(a.state, q, s, ['b5', 'b4', 'b1']).invalid, true, 'a right pair stays')
+  const b = answerMain(a.state, q, s, ['b2', 'b4', 'b1'])
+  assert.equal(b.state.result, 'correct2')
+  assert.equal(b.state.score, 0.5)
+  const first = answerMain(undefined, q, s, ['b2', 'b4', 'b1'])
+  assert.equal(first.state.score, 1)
+  let st
+  for (const v of [['b1', 'b2', 'b3'], ['b1', 'b2', 'b3'], ['b1', 'b2', 'b3']]) st = answerMain(st?.state, q, s, v)
+  assert.equal(st.state.result, 'wrong')
+  assert.equal(st.state.score, 0)
+  assert.deepEqual(st.state.correct, { pairs: ['b2', 'b4', 'b1'] })
+  assert.equal(st.flagKind, 'matchWrong')
+})

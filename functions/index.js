@@ -24,6 +24,7 @@ import { CLASS_COLORS, WAIT_MS, afterWrong, makeCode, normalizeCode, validateCod
 import { addDays, alertEmail, groupAlerts, israelDay, weekKey, weekRange, weeklyCheck } from './codealerts.js'
 import { digestEmail, isDue, isLastEmailDay, readPrefs, stopPage, validPrefs } from './digest.js'
 import { fullPlace } from './lessonplace.js'
+import { givenByName, lessonLevelOf, notForLevel, orderWithout, questionLevel } from './levels.js'
 
 // "public" lets the website reach the service; every call still checks who is signed in.
 setGlobalOptions({ region: 'me-west1', maxInstances: 10, invoker: 'public' })
@@ -84,10 +85,27 @@ async function removalsFor(classIds, lessonId) {
   return commonRemovals(snaps.map((s) => (s.exists ? s.data() : {})))
 }
 
-async function levelFor(uid, classIds) {
+// With a lesson: never below the lesson's own level (REQ-4.32), so a student given a harder lesson
+// by name still gets its questions.
+async function levelFor(uid, classIds, lessonId = null) {
   if (!classIds.length) return 3
   const snaps = await db.getAll(...classIds.map((c) => db.doc(`classes/${c}/levels/${uid}`)))
-  return Math.max(...snaps.map((s) => (s.exists && [1, 2, 3].includes(s.data().level) ? s.data().level : 2)))
+  const own = Math.max(...snaps.map((s) => (s.exists && [1, 2, 3].includes(s.data().level) ? s.data().level : 2)))
+  return lessonId ? questionLevel(own, (await lessonLevels([lessonId]))[lessonId]) : own
+}
+
+// The levels of lessons (REQ-4.32, D-109): 2 or 3 for lessons that have one, 1 otherwise.
+async function lessonLevels(lessonIds) {
+  const ids = [...new Set(lessonIds)]
+  if (!ids.length) return {}
+  const snaps = await db.getAll(...ids.map((l) => db.doc(`lessonLevels/${l}`)))
+  return Object.fromEntries(snaps.map((s, i) => [ids[i], lessonLevelOf(s.exists ? s.data() : null)]))
+}
+
+// A student's level in one class (REQ-5.18): level 2 when the teacher hasn't set one.
+async function classLevel(classId, uid) {
+  const s = await db.doc(`classes/${classId}/levels/${uid}`).get()
+  return s.exists && [1, 2, 3].includes(s.data().level) ? s.data().level : 2
 }
 
 // May this person take this lesson? Teachers may take any lesson; students only lessons open to
@@ -100,11 +118,24 @@ async function access(auth, lesson, lessonId) {
   // Only the classes whose assignments give the lesson to this student: the whole class, or chosen
   // students including them (REQ-5.7, D-96).
   const given = []
+  const assignmentsOf = {}
   for (const c of shared) {
     const snap = await db.collection(`classes/${c}/assignments`).where('lessonIds', 'array-contains', lessonId).get()
-    if (snap.docs.some((d) => d.data().everyone || (d.data().studentIds || []).includes(auth.uid))) given.push(c)
+    assignmentsOf[c] = snap.docs.map((d) => d.data())
+    if (assignmentsOf[c].some((a) => a.everyone || (a.studentIds || []).includes(auth.uid))) given.push(c)
   }
-  if (given.length) return given
+  // A lesson above the student's level in a class is not given there, unless given by name or
+  // already started (REQ-4.32, D-109).
+  if (given.length) {
+    const lessonLevel = (await lessonLevels([lessonId]))[lessonId]
+    if (lessonLevel === 1) return given
+    const started = (await db.doc(`progress/${progressId(auth.uid, lessonId)}`).get()).exists
+    const kept = []
+    for (const c of given) {
+      if (!notForLevel({ lessonLevel, studentLevel: await classLevel(c, auth.uid), byName: givenByName(assignmentsOf[c], auth.uid, lessonId), started })) kept.push(c)
+    }
+    if (kept.length) return kept
+  }
   const email = auth.token.email
   if (email && auth.token.email_verified) {
     const staff = await db.doc(`staff/${email.toLowerCase()}`).get()
@@ -141,7 +172,7 @@ export const answer = onCallAgreed({ enforceAppCheck: false }, async (request) =
   const lesson = lessonSnap.data()
   const classIds = await access(request.auth, lesson, lessonId)
   const uid = request.auth.uid
-  const maxLevel = await levelFor(uid, classIds)
+  const maxLevel = await levelFor(uid, classIds, lessonId)
   const baseMinimum = await minimumFor(uid, classIds, lessonId, lesson)
   const removals = await removalsFor(classIds, lessonId)
   // Exams are answered with examSave and examSubmit (REQ-4.26).
@@ -293,7 +324,7 @@ export const finishLesson = onCallAgreed(async (request) => {
   if (progress?.finished) return { finished: true }
   const version = progress?.version || lesson.currentVersion
   const v = await lessonRef.collection('versions').doc(String(version)).get()
-  if (!lessonFinished(v.data(), progress?.questions || {}, progress?.topics || {}, await minimumFor(request.auth.uid, classIds, lessonId, lesson), await levelFor(request.auth.uid, classIds), await removalsFor(classIds, lessonId))) return { finished: false }
+  if (!lessonFinished(v.data(), progress?.questions || {}, progress?.topics || {}, await minimumFor(request.auth.uid, classIds, lessonId, lesson), await levelFor(request.auth.uid, classIds, lessonId), await removalsFor(classIds, lessonId))) return { finished: false }
   const update = { uid: request.auth.uid, lessonId, version, classIds, finished: true, finishedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() }
   if (!progress) update.startedAt = FieldValue.serverTimestamp()
   await ref.set(update, { merge: true })
@@ -592,7 +623,9 @@ async function classWork(classRef) {
     })
   const lessonIds = [...new Set(assignments.flatMap((a) => a.lessonIds || []))]
   const lessonSnaps = lessonIds.length ? await db.getAll(...lessonIds.map((l) => db.doc(`lessons/${l}`))) : []
-  const lessons = Object.fromEntries(lessonSnaps.filter((s) => s.exists).map((s) => [s.id, { title: s.data().title, type: s.data().type, language: s.data().language }]))
+  // Each lesson's level is for the teachers only (REQ-4.32).
+  const levels = await lessonLevels(lessonIds)
+  const lessons = Object.fromEntries(lessonSnaps.filter((s) => s.exists).map((s) => [s.id, { title: s.data().title, type: s.data().type, language: s.data().language, level: levels[s.id] }]))
   const openings = openSnap.docs.map((d) => ({ id: d.id, ...d.data(), createdAt: toMillis(d.data().createdAt) }))
   // The lessons each student was given: whole-class assignments, and those that name them.
   const givenTo = (uid) => {
@@ -602,7 +635,11 @@ async function classWork(classRef) {
       lessonIds: [...new Set(mine.flatMap((a) => a.lessonIds || []))].filter((l) => lessons[l]),
     }
   }
-  return { assignments, courses, lessons, openings, givenTo }
+  // The lessons skipped for a student (REQ-4.32, D-109): above their level, not given to them by
+  // name, not started. started(lessonId) says whether they have work on it.
+  const skippedFor = (uid, studentLevel, started) =>
+    new Set(givenTo(uid).lessonIds.filter((l) => notForLevel({ lessonLevel: levels[l] || 1, studentLevel, byName: givenByName(assignments, uid, l), started: started(l) })))
+  return { assignments, courses, lessons, openings, givenTo, skippedFor }
 }
 
 async function classStudents(classRef) {
@@ -656,6 +693,9 @@ export const classOverview = onCallAgreed(async (request) => {
   const exams = new Set(Object.keys(work.lessons).filter((l) => work.lessons[l].type === 'exam'))
   const progress = await progressMap(students.flatMap((s) => given[s.id].lessonIds.map((l) => [s.id, l])), exams, classId)
   const p = (uid, l) => progress[progressId(uid, l)]
+  // Lessons a student doesn't get because of their level show as "not for this level" (REQ-4.32).
+  const skipped = Object.fromEntries(students.map((s) => [s.id, work.skippedFor(s.id, s.level, (l) => !!p(s.id, l))]))
+  const orderOf = (uid, c) => orderWithout(c.order, skipped[uid])
   // Time on each lesson (REQ-5.33).
   const timePairs = students.flatMap((s) => given[s.id].lessonIds.map((l) => progressId(s.id, l)))
   const timeSnaps = timePairs.length ? await db.getAll(...timePairs.map((id) => db.doc(`lessonTime/${id}`))) : []
@@ -686,7 +726,7 @@ export const classOverview = onCallAgreed(async (request) => {
   // The middle of the class in each course (REQ-5.10): the median number of finished lessons.
   const middles = Object.fromEntries(
     work.courses.map((c) => {
-      const counts = current.filter((s) => given[s.id].courseIds.includes(c.courseId)).map((s) => coursePosition(c.order, (l) => p(s.id, l)).done)
+      const counts = current.filter((s) => given[s.id].courseIds.includes(c.courseId)).map((s) => coursePosition(orderOf(s.id, c), (l) => p(s.id, l)).done)
       return [c.courseId, median(counts)]
     }),
   )
@@ -706,6 +746,7 @@ export const classOverview = onCallAgreed(async (request) => {
     let pastDue = false
     const cells = Object.fromEntries(
       mine.lessonIds.map((l) => {
+        if (skipped[s.id].has(l)) return [l, { kind: 'notForLevel', percent: null, started: false, waiting: 0, tips: 0, sentBackCount: 0, time: null, due: null, late: false }]
         const pr = p(s.id, l)
         const rule = ruleFor(s.id, l) || {}
         const due = dueFor(rule, s.id)
@@ -717,7 +758,7 @@ export const classOverview = onCallAgreed(async (request) => {
         return [l, { ...cell, due, late, finishedAt, started: !!pr, sentBack: pr?.sentBack && !pr.sentBack.done ? pr.sentBack.mode : null, sentBackCount: pr?.sentBackCount || 0, time: timeSummary(lessonTimes[progressId(s.id, l)], pr?.finished ? finishedAt : null), waiting: waitingAnswers(pr).length, tips: Object.values(pr?.tipsOpened || {}).reduce((a, b) => a + b, 0) }]
       }),
     )
-    const positions = Object.fromEntries(mine.courseIds.map((c) => [c, coursePosition(work.courses.find((k) => k.courseId === c).order, (l) => p(s.id, l))]))
+    const positions = Object.fromEntries(mine.courseIds.map((c) => { const order = orderOf(s.id, work.courses.find((k) => k.courseId === c)); return [c, { ...coursePosition(order, (l) => p(s.id, l)), total: order.length }] }))
     const openFlags = flags.filter((f) => f.uid === s.id && f.open).length
     const sentBack = sentBackTotals(work.courses.filter((c) => mine.courseIds.includes(c.courseId)), (l) => cells[l]?.sentBackCount, warnAt)
     const active = (c) => !work.courses.find((k) => k.courseId === c)?.archived
@@ -796,7 +837,7 @@ export const classOverview = onCallAgreed(async (request) => {
       ...columns.map((l) => {
         const c = r.cells[l]
         if (!c) return ''
-        return c.kind === 'notDone' ? 'not done (0)' : c.kind === 'pending' ? 'pending' : c.kind === 'doneNoGrade' ? 'done' : c.percent
+        return c.kind === 'notForLevel' ? 'not for this level' : c.kind === 'notDone' ? 'not done (0)' : c.kind === 'pending' ? 'pending' : c.kind === 'doneNoGrade' ? 'done' : c.percent
       }),
     ]),
   ])
@@ -873,6 +914,8 @@ export const lessonResults = onCallAgreed(async (request) => {
   const isExam = lesson.type === 'exam'
   if (isExam) await submitExpired(classId, work, students)
   const progress = await progressMap(withLesson.map((s) => [s.id, lessonId]), new Set(isExam ? [lessonId] : []), classId)
+  // Students who don't get the lesson because of their level are listed apart (REQ-4.32).
+  const notForLevelIds = new Set(withLesson.filter((s) => work.skippedFor(s.id, s.level, (l) => l === lessonId && !!progress[progressId(s.id, l)]).has(lessonId)).map((s) => s.id))
   // The questions of every version the students have, with the grading instructions (REQ-5.12).
   const versions = [...new Set([lesson.currentVersion, ...Object.values(progress).map((p) => p.version).filter(Boolean)])]
   const questions = []
@@ -896,6 +939,7 @@ export const lessonResults = onCallAgreed(async (request) => {
           topicName: topic.name || null,
           gradingInstructions: secret[b.id]?.gradingInstructions || null,
           image: b.kind !== 'drag' && b.image ? b.image : null,
+          ...(b.kind === 'match' ? { left: b.left || [], right: b.right || [] } : {}),
         })
       }
     }
@@ -907,7 +951,9 @@ export const lessonResults = onCallAgreed(async (request) => {
     type: lesson.type,
     isExam,
     questions,
-    students: withLesson.map((s) => {
+    level: work.lessons[lessonId]?.level || 1,
+    notForLevel: withLesson.filter((s) => notForLevelIds.has(s.id)).map((s) => ({ id: s.id, name: s.name, level: s.level })),
+    students: withLesson.filter((s) => !notForLevelIds.has(s.id)).map((s) => {
       const pr = progress[progressId(s.id, lessonId)]
       const states = Object.fromEntries(
         Object.entries(pr?.questions || {}).map(([id, st]) => [
@@ -1144,7 +1190,7 @@ async function lessonForStudent(auth, lessonId) {
   const lesson = lessonSnap.data()
   const classIds = await access(auth, lesson, lessonId)
   const request = { auth }
-  const maxLevel = await levelFor(request.auth.uid, classIds)
+  const maxLevel = await levelFor(request.auth.uid, classIds, lessonId)
   // Levels don't apply in exams: everyone gets the same questions (REQ-4.26).
   const minimum = await minimumFor(request.auth.uid, classIds, lessonId, lesson)
   const removals = await removalsFor(classIds, lessonId)
@@ -1243,6 +1289,28 @@ export const myWork = onCallAgreed(async (request) => {
   return { lessons: out }
 })
 
+// The lessons skipped for the student, per class (REQ-4.32, D-109): above their level there, not
+// given to them by name, not started. Only the lesson IDs, never a lesson's level or their own.
+export const myLevelSkips = onCallAgreed(async (request) => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in first.')
+  const uid = request.auth.uid
+  const m = await db.doc(`memberships/${uid}`).get()
+  const skips = {}
+  for (const c of m.exists ? m.data().classIds || [] : []) {
+    const assignments = (await db.collection(`classes/${c}/assignments`).get()).docs.map((d) => d.data()).filter((a) => a.everyone || (a.studentIds || []).includes(uid))
+    const levels = await lessonLevels(assignments.flatMap((a) => a.lessonIds || []))
+    const higher = Object.keys(levels).filter((l) => levels[l] > 1)
+    if (!higher.length) continue
+    const studentLevel = await classLevel(c, uid)
+    const over = higher.filter((l) => levels[l] > studentLevel && !givenByName(assignments, uid, l))
+    if (!over.length) continue
+    const started = await db.getAll(...over.map((l) => db.doc(`progress/${progressId(uid, l)}`)))
+    const list = over.filter((l, i) => notForLevel({ lessonLevel: levels[l], studentLevel, byName: false, started: started[i].exists }))
+    if (list.length) skips[c] = list
+  }
+  return { skips }
+})
+
 // Trying a lesson as a teacher (REQ-5.32): answers are checked as for a student, but nothing is
 // saved; the website keeps the state. With show: true, the correct answer and full solution.
 export const tryAnswer = onCallAgreed(async (request) => {
@@ -1258,7 +1326,7 @@ export const tryAnswer = onCallAgreed(async (request) => {
   if (!found) throw new HttpsError('not-found', 'No such question.')
   const secret = sSnap.data().questions[questionId] || {}
   if (show) {
-    const correct = found.q.kind === 'number' ? { number: secret.answer } : found.q.kind === 'choice' ? { choices: secret.correct } : found.q.kind === 'drag' ? { cards: secret.correct } : found.q.kind === 'blanks' ? { blanks: (secret.correct || []).map((c, i) => (found.q.blanksKind === 'typed' ? String(c).split('|')[0].trim() : found.q.blanksKind === 'choice' ? found.q.blanks[i].options.find((o) => o.id === c)?.text || '' : c)) } : null
+    const correct = found.q.kind === 'number' ? { number: secret.answer } : found.q.kind === 'choice' ? { choices: secret.correct } : found.q.kind === 'drag' ? { cards: secret.correct } : found.q.kind === 'match' ? { pairs: secret.correct } : found.q.kind === 'blanks' ? { blanks: (secret.correct || []).map((c, i) => (found.q.blanksKind === 'typed' ? String(c).split('|')[0].trim() : found.q.blanksKind === 'choice' ? found.q.blanks[i].options.find((o) => o.id === c)?.text || '' : c)) } : null
     return { correct, solution: secret.solution || null, gradingInstructions: secret.gradingInstructions || null }
   }
   const state = before && typeof before === 'object' ? before : undefined
@@ -1953,7 +2021,7 @@ export const setRemoval = onCallAgreed(async (request) => {
       const update = { grade: lessonGrade(p.questions || {}, {}, r.questions), updatedAt: FieldValue.serverTimestamp() }
       if (!p.finished && Object.keys(p.questions || {}).length) {
         const v = p.version === ctx.lesson.currentVersion ? ctx.version : (await db.doc(`lessons/${lessonId}/versions/${p.version}`).get()).data()
-        if (v && lessonFinished(v, p.questions || {}, p.topics || {}, await minimumFor(p.uid, p.classIds, lessonId, ctx.lesson), await levelFor(p.uid, p.classIds), r)) {
+        if (v && lessonFinished(v, p.questions || {}, p.topics || {}, await minimumFor(p.uid, p.classIds, lessonId, ctx.lesson), await levelFor(p.uid, p.classIds, lessonId), r)) {
           update.finished = true
           update.finishedAt = FieldValue.serverTimestamp()
         }

@@ -28,6 +28,7 @@ Small programs Claude runs while working on Evolora. Gil doesn't need to run the
 | `test-levels.mjs` | End-to-end test of question levels (level 1, 2 and 3 students get the right questions; a higher question is refused; changing a level) and of a teacher trying a lesson (hint and second attempt, Show answer, nothing saved, students can't use it). Cleans up after itself. | REQ-4.18, 5.18, 6.10, 5.32 |
 | `test-priority3.mjs` | End-to-end test of co-teachers (adding by email, "last change counts"), archiving a course, and a teacher changing a student's language. Cleans up after itself. | REQ-5.5, 5.21, 9.6 |
 | `test-ask-teacher.mjs` | End-to-end test of a student asking the teacher about marked words in a lesson: the question reaches the conversation with the lesson's name, the marked words and the right place for the teacher and the student, counts as unread, and is refused for teachers, exams, and lessons or classes not given to the student. Cleans up after itself. | REQ-6.16 |
+| `test-lesson-levels.mjs` | End-to-end test of lesson levels: gives a test-class lesson level 3 and Test Student 1 level 2 for the time of the test; checks the lesson is skipped for them and refused by the checking service, that a started lesson stays, that students can't read lesson levels, "not for this level" on the dashboard and in the lesson's results, that giving the lesson by name brings it back with questions and no level in what the student receives, and that raising and lowering the student's level brings it back and hides it again. Puts everything back. | REQ-4.32 |
 | `test-messages.mjs` | End-to-end test of messages: a student writes, both teachers of the class read and reply, the unread notices, and that other students, other teachers and people outside the class can't read or write. Cleans up after itself. | REQ-5.16, 10.2, 5.27 |
 | `test-redo.mjs` | End-to-end test of redoing a lesson, with "redo counts" on (a worse redo lowers the grade) and off (the grade stays). Cleans up after itself. | REQ-6.5, 5.9 |
 | `test-versions.mjs` | End-to-end test of lesson versions: a student who started keeps their version; a student who starts after a change gets the new one. Adds a changed version for a moment and puts the lesson back. | REQ-4.7 |
@@ -68,6 +69,7 @@ node tools/test-levels.mjs
 node tools/test-priority3.mjs
 node tools/test-messages.mjs
 node tools/test-ask-teacher.mjs
+node tools/test-lesson-levels.mjs
 node tools/test-redo.mjs
 node tools/test-versions.mjs
 node tools/test-exams.mjs

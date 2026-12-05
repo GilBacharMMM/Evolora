@@ -42,6 +42,8 @@ const version = (await getDoc(doc(ldb, 'lessons', LESSON, 'versions', v))).data(
 const secret = (await getDoc(doc(ldb, 'lessons', LESSON, 'versions', v, 'secret', 'answers'))).data().questions
 const q = version.topics.flatMap((t) => t.blocks).find((b) => b.type === 'question' && b.kind === 'drag')
 const PEOPLE = ['test-student-1', 'test-student-2', 'test-student-3']
+// The saved mark: the reply to a student leaves marks out (D-106).
+const savedScore = async (uid) => (await getDoc(doc(ldb, 'progress', `${uid}__${LESSON}`))).data()?.questions?.[q.id]?.score
 const cleanUp = async () => {
   for (const uid of PEOPLE) await deleteDoc(doc(ldb, 'progress', `${uid}__${LESSON}`))
   for (const f of (await getDocs(query(collection(ldb, 'flags'), where('kind', '==', 'dragWrong')))).docs) if (PEOPLE.includes(f.data().uid)) await deleteDoc(f.ref)
@@ -73,19 +75,19 @@ try {
     try { await call('answer', { lessonId: LESSON, questionId: q.id, value: [right[1], right[0], right[2], right[3]] }) } catch (e) { moved = e.code === 'functions/invalid-argument' }
     check('a locked card cannot be moved', moved)
     const b = await call('answer', { lessonId: LESSON, questionId: q.id, value: right })
-    check('all right on the 2nd attempt: half marks; the extra card was left out', b.reply.result === 'correct' && b.state.score === 0.5)
+    check('all right on the 2nd attempt: half marks; the extra card was left out', b.reply.result === 'correct' && (await savedScore('test-student-1')) === 0.5)
   })
   await as('test-student-2', async ({ call }) => {
     await call('answer', { lessonId: LESSON, questionId: q.id, value: allWrong })
     await call('answer', { lessonId: LESSON, questionId: q.id, value: allWrong })
     const c = await call('answer', { lessonId: LESSON, questionId: q.id, value: right })
-    check('all right on the 3rd attempt: a quarter', c.reply.result === 'correct' && c.state.score === 0.25 && c.state.result === 'correct3')
+    check('all right on the 3rd attempt: a quarter', c.reply.result === 'correct' && (await savedScore('test-student-2')) === 0.25 && c.state.result === 'correct3')
   })
   await as('test-student-3', async ({ call }) => {
     await call('answer', { lessonId: LESSON, questionId: q.id, value: allWrong })
     await call('answer', { lessonId: LESSON, questionId: q.id, value: allWrong })
     const c = await call('answer', { lessonId: LESSON, questionId: q.id, value: allWrong })
-    check('every attempt fails: 0, the right card on every spot, no check-again question', c.reply.result === 'wrong' && c.state.score === 0 && JSON.stringify(c.reply.correct?.cards) === JSON.stringify(right) && !c.reply.checkAgain)
+    check('every attempt fails: 0, the right card on every spot, no check-again question', c.reply.result === 'wrong' && (await savedScore('test-student-3')) === 0 && JSON.stringify(c.reply.correct?.cards) === JSON.stringify(right) && !c.reply.checkAgain)
   })
   const o = await as('test-teacher-1', ({ call }) => call('classOverview', { classId: 'test-class' }))
   const flag = o.flags.find((f) => f.uid === 'test-student-3' && f.kind === 'dragWrong' && f.open)

@@ -112,6 +112,8 @@
 
 ## 6. New question type: ordering sentences
 
+> **Decided (2026-12-05):** this is now REQ-4.34 (D-111), with Gil's answers.
+
 **Description:**
 - A list of sentences the student arranges in the correct order (e.g. steps for baking a cake).
 

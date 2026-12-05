@@ -109,6 +109,9 @@ export async function loadAll(conn, targets, { skipImages = false, log = console
     const batch = writeBatch(db)
     batch.set(versionRef, { version, lessonId: lesson.id, details: lesson.details, ...lesson.content, imagesState, loadedAt: serverTimestamp() })
     batch.set(doc(versionRef, 'secret', 'answers'), lesson.secret)
+    // The lesson's level, apart from the lesson so students never read it (REQ-4.32, D-109).
+    if (lesson.level > 1) batch.set(doc(db, 'lessonLevels', lesson.id), { level: lesson.level })
+    else batch.delete(doc(db, 'lessonLevels', lesson.id))
     batch.set(lessonRef, {
       ...lesson.details,
       currentVersion: version,
@@ -120,7 +123,7 @@ export async function loadAll(conn, targets, { skipImages = false, log = console
       updatedAt: serverTimestamp(),
     })
     await batch.commit()
-    report.push(`${lesson.id}: loaded as version ${version} (${lesson.counts.topics} topics, ${lesson.counts.questions} questions, ${lesson.counts.images} images${imagesState === 'missing' ? ', images NOT uploaded yet' : ''}).`)
+    report.push(`${lesson.id}: loaded as version ${version}${lesson.level > 1 ? `, level ${lesson.level}` : ''} (${lesson.counts.topics} topics, ${lesson.counts.questions} questions, ${lesson.counts.images} images${imagesState === 'missing' ? ', images NOT uploaded yet' : ''}).`)
   }
 
   const byId = Object.fromEntries(parsed.map((p) => [p.id, p]))
