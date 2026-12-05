@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // End-to-end test of removing questions for a class (REQ-5.36, D-92), on the test site, with two
-// test-only lessons (tools/fixtures/removal-test-teaching-1 and removal-test-exam-1). The test loads
+// test-only lessons (tools/fixtures/removal-test-teaching-he-1 and removal-test-exam-he-1). The test loads
 // them, opens them to the test class, and removes them and everything it did at the end, so no real
 // lesson, student or teacher is affected.
 //
@@ -19,8 +19,8 @@ setLogLevel('silent')
 const TEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'web/src/test-site/test-users.json'), 'utf8'))
 const config = siteConfig('test')
 const CLASS = 'test-class'
-const LESSON = 'removal-test-teaching-1'
-const EXAM = 'removal-test-exam-1'
+const LESSON = 'removal-test-teaching-he-1'
+const EXAM = 'removal-test-exam-he-1'
 const PEOPLE = ['test-student-3', 'test-student-4', 'test-student-5', 'test-student-6']
 let failures = 0
 let count = 0
@@ -53,7 +53,7 @@ const refused = async (p) => {
 
 const conn = await connect('test')
 const ldb = conn.db
-await loadAll(conn, ['tools/fixtures/removal-test-teaching-1', 'tools/fixtures/removal-test-exam-1'], { log: () => {} })
+await loadAll(conn, ['tools/fixtures/removal-test-teaching-he-1', 'tools/fixtures/removal-test-exam-he-1'], { log: () => {} })
 for (const l of [LESSON, EXAM]) await updateDoc(doc(ldb, 'lessons', l), { classIds: arrayUnion(CLASS) })
 // Students open only lessons an assignment gives them (REQ-5.7, D-96).
 const testAssignment = doc(ldb, 'classes', CLASS, 'assignments', 'test-assignment-' + LESSON)

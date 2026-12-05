@@ -54,6 +54,7 @@ REQ-1.2, 1.3 key principles; REQ-2.1, 2.2 roles and admin through Claude; REQ-2.
 | any | REQ-4.32 | Lesson levels: a student gets lessons up to their level; skipped in courses; chosen students can get a higher one (Gil, 2026-12-05, D-109) |
 | any | REQ-4.33 | Matching two lists: a new question type, graded like drag-and-drop, with text, formulas or pictures (Gil, 2026-12-05, D-110) |
 | any | REQ-4.34 | Sorting sentences in order: a new question type, dragged up and down or moved with arrows, graded like drag-and-drop, credit per sentence in exams (Gil, 2026-12-05, D-111) |
+| any | REQ-4.35 | Language code in lesson names (`circles-teaching-he-1`), with an HE/AR/EN label for teachers; existing work moved to the new names (Gil, 2026-12-05, D-112) |
 | any | REQ-6.16 | Students mark words in a lesson and ask the teacher about them; the question goes to their conversation with the class's teachers (Gil, 2026-12-05, D-108) |
 | any | REQ-4.27 | Teachers comment on marked words in a lesson; comments go to the system admin's inbox, and by email once the email service is set up (moved from stage 2, D-93) |
 
@@ -137,7 +138,7 @@ Each AI item first gets a cost estimate for Gil's approval.
 - REQ-6.8: game-like progress, points or coins
 - REQ-7.5: automatic translation
 - REQ-10.6: full privacy compliance (required before release beyond the pilot)
-- **Gil's future ideas, to discuss** (`docs/future-ideas.md`, 2026-11-27, not for development yet): lesson tags and a teacher README, language codes in lesson names, a new look for the app. Already decided: teachers skipping questions (REQ-5.36, D-92), lesson levels (REQ-4.32, D-109), matching two lists (REQ-4.33, D-110) and sorting sentences (REQ-4.34, D-111).
+- **Gil's future ideas, to discuss** (`docs/future-ideas.md`, 2026-11-27, not for development yet): lesson tags and a teacher README, a new look for the app. Already decided: language codes in lesson names (REQ-4.35, D-112), teachers skipping questions (REQ-5.36, D-92), lesson levels (REQ-4.32, D-109), matching two lists (REQ-4.33, D-110) and sorting sentences (REQ-4.34, D-111).
 - The server checking that a course's lessons are opened in order (D-96, D-107)
 - Screen tests in Edge, Firefox and Safari (REQ-11.1, D-107)
 - Q-48: the parents' letter (D-107)

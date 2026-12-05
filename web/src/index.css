@@ -3263,6 +3263,14 @@ details.image-source summary {
 .level-chip.level-3 { color: #7a1f3d; background: #f8dde6; }
 .grade-chip.not-for-level { color: #555; background: #f0f0f0; font-style: italic; }
 
+/* The lesson's language code, for teachers (REQ-4.35, D-112). */
+.lang-chip {
+  color: #1f4e5f;
+  background: #e2f0f4;
+  margin-inline-start: 4px;
+  letter-spacing: 0.04em;
+}
+
 /* Sorting sentences (REQ-4.34, D-111): sentences one below the other, dragged by a handle or moved with arrows. */
 .sort-list {
   list-style: none;

@@ -91,12 +91,13 @@ function checkLesson(target) {
   const lessonLevel = meta.level ? Number(meta.level) : 1
   if (meta.level && ![1, 2, 3].includes(lessonLevel)) err(1, `Lesson details: level must be 1, 2 or 3 (found "${meta.level}").`)
   if (meta.level && isExam) err(1, 'Lesson details: exams have no level, as levels don\'t apply in exams (REQ-4.26, REQ-4.32).')
-  // Folder name convention (Gil, 2026-11-22, D-81): <topic>-teaching-<n>, <topic>-practice-<n> or <topic>-exam-<n>,
-  // always numbered from 1, even when the lesson is the only one of its type on the topic.
+  // Folder name convention (Gil, D-81, D-112): <topic>-<type>-<language>-<n>, for example circles-teaching-he-1:
+  // the type matches the lesson's type, the language is its language line, numbered from 1.
   const folder = path.basename(dir)
   const suffix = { 'teaching lesson': 'teaching', 'practice lesson': 'practice', exam: 'exam' }[meta.type]
-  if (suffix && !new RegExp('^[a-z0-9]+(-[a-z0-9]+)*-' + suffix + '-[1-9][0-9]*$').test(folder)) {
-    err(0, `The folder name "${folder}" must be <topic>-${suffix}-<number> in lowercase English with dashes, numbered from 1 (for example circles-${suffix}-1, circles-${suffix}-2), to match the lesson's type.`)
+  const code = LANGUAGES.includes(meta.language) ? meta.language : 'he'
+  if (suffix && !new RegExp('^[a-z0-9]+(-[a-z0-9]+)*-' + suffix + '-' + code + '-[1-9][0-9]*$').test(folder)) {
+    err(0, `The folder name "${folder}" must be <topic>-${suffix}-${code}-<number> in lowercase English with dashes: the lesson's type, its language code (${code}, from the language line) and a number from 1 (for example circles-${suffix}-${code}-1, circles-${suffix}-${code}-2).`)
   }
   const minimum = parseInt(meta['minimum questions per topic'] || '', 10)
   if (!isExam && !(minimum >= 1)) err(1, 'Lesson details: "minimum questions per topic" is missing or not a number.')

@@ -6,7 +6,7 @@ import { db, functions } from '../site'
 import { BackButton } from '../components/BackButton'
 import { navigate } from '../router'
 import { ClassTabs } from '../components/ClassTabs'
-import { LevelChip, TypeChip } from '../components/TypeChip'
+import { LangChip, LevelChip, TypeChip } from '../components/TypeChip'
 import { useLessonLevels } from '../lessonLevels'
 import type { Course, LessonSummary } from '../lesson/types'
 
@@ -468,6 +468,7 @@ function GiveForm({ classId, students, lessons, courses, onGiven }: { classId: s
                   <input type="checkbox" checked={lessonIds.includes(l.id)} onChange={() => setLessonIds((v) => toggle(v, l.id))} />
                   <TypeChip type={l.type} />
                   <LevelChip level={levels[l.id]} />
+                  <LangChip language={l.language} />
                   <span dir="auto">{l.title}</span>
                 </label>
               ))}

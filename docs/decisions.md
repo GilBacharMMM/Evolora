@@ -1248,3 +1248,14 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Decision:** written as REQ-4.34, priority 1, built after lesson levels and matching (D-109, D-110). Claude's details (approved by Gil, 2026-12-05, with the Red Riding Hood story): one right order per question; text sentences, formulas allowed; 3 to 10 sentences; shuffled per student, never starting in the right order, and kept (REQ-4.19).
 **Reason:** a quick exercise for story order, sequences and steps of a process, useful in the English class from the start.
 **Affects:** REQ-4.34, REQ-4.12, REQ-4.19, REQ-4.21, REQ-4.26, REQ-4.30, REQ-12.3, D-70; docs/future-ideas.md idea 6
+
+### D-112: Language code in lesson names
+**Date:** 2026-12-05 · **Status:** Decided · **Decided by:** Gil (his future idea 3; Claude's questions)
+**Context:** Gil asked to add the two-letter language code to each lesson's name, to prepare for translated lessons.
+**Options considered and Gil's choices:**
+1. Where: **after the type, before the number: `circles-teaching-he-1`** (not: at the end, `circles-teaching-1-he`; at the start, `he-circles-teaching-1`).
+2. In the app: **a small label (HE, AR, EN) next to each lesson's title, for teachers only** (not: folder names only).
+3. Existing work on the test site: **moved to the new names** (not: keeping the old names inside the test site).
+**Decision:** written as REQ-4.35. Changes the folder rule of D-81. Claude's details: the code is the lesson's own language (`language:` line), checked by the lesson check; course files keep their names. The move is a one-time program (`tools/rename-lessons.mjs`) that copies every record that holds a lesson's name to the new name, checks the counts, and only then deletes the old records. Pictures stay where they are in file storage (old versions keep pointing to them; new versions are uploaded under the new name). Because student work and red flags may only be written by the checking service, the database rules let the loading program write them for the time of the move only, and are put back right after.
+**Reason:** the name tells at a glance which language a lesson is in, before translations (REQ-7.5) give one lesson several languages.
+**Affects:** REQ-4.35, REQ-4.24, REQ-4.25, D-81; docs/future-ideas.md idea 3

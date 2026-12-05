@@ -55,6 +55,8 @@
 
 ## 3. Language code in lesson names
 
+> **Decided (2026-12-05):** this is now REQ-4.35 (D-112): `circles-teaching-he-1`, with an HE/AR/EN label for teachers. Linking translated versions of one lesson is left for REQ-7.5.
+
 **Description:**
 - Add a two-letter language code to each lesson name (he, en, ar...).
 - Coming soon: translating existing lessons into several languages.

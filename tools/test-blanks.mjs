@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // End-to-end test of fill-in-the-blanks questions (REQ-4.30, D-78) with a test-only lesson
-// (tools/fixtures/blanks-test-teaching-1) that has one question of each kind. The test loads it, opens
+// (tools/fixtures/blanks-test-teaching-he-1) that has one question of each kind. The test loads it, opens
 // it to the test class, and removes it at the end, so no student or teacher ever sees it.
 // Exams are tested in test-exams.mjs. Cleans up after itself.
 //
@@ -18,7 +18,7 @@ import { loadAll } from './load.mjs'
 setLogLevel('silent')
 const TEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'web/src/test-site/test-users.json'), 'utf8'))
 const config = siteConfig('test')
-const LESSON = 'blanks-test-teaching-1'
+const LESSON = 'blanks-test-teaching-he-1'
 const PEOPLE = ['test-student-1', 'test-student-2', 'test-student-3']
 let failures = 0
 let count = 0
@@ -39,7 +39,7 @@ async function as(uid, fn) {
 const conn = await connect('test')
 const ldb = conn.db
 // The test-only lesson: loaded fresh, and opened to the test class so its students can answer it.
-await loadAll(conn, ['tools/fixtures/blanks-test-teaching-1'], { log: () => {} })
+await loadAll(conn, ['tools/fixtures/blanks-test-teaching-he-1'], { log: () => {} })
 await updateDoc(doc(ldb, 'lessons', LESSON), { classIds: arrayUnion('test-class') })
 // Students open only lessons an assignment gives them (REQ-5.7, D-96).
 const testAssignment = doc(ldb, 'classes', 'test-class', 'assignments', 'test-assignment-' + LESSON)

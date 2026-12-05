@@ -24,7 +24,7 @@ const asked = argv.filter((a) => a in BROWSERS)
 const names = asked.length ? asked : Object.keys(BROWSERS)
 const LANG = 'en'
 const STUDENT = 'test-student-2'
-const LESSON = 'archimedes-density-teaching-1'
+const LESSON = 'archimedes-density-teaching-he-1'
 const MIN = 60_000
 // A text in any of the three languages: lesson pages follow the class language (REQ-9.5),
 // which may differ from the student's own.

@@ -16,7 +16,7 @@ import { ROOT, connect, finish, siteConfig, testPassword } from './lib/connect.m
 setLogLevel('silent')
 const TEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'web/src/test-site/test-users.json'), 'utf8'))
 const config = siteConfig('test')
-const LESSON = 'present-tenses-practice-1'
+const LESSON = 'present-tenses-practice-en-1'
 const CLASS = 'test-class'
 const PEOPLE = ['test-student-1', 'test-student-3']
 let failures = 0
