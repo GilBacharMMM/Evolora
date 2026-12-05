@@ -1095,6 +1095,21 @@ A teacher can remove questions of a lesson for one class, without changing the l
 - [ ] Remove every question in a topic: the warning appears; after removing, a student reads the topic's material and moves on.
 - [ ] In an exam no student has started, remove a question: it's gone from the exam. After a student starts the exam, the checkboxes are locked.
 
+**REQ-5.37: Class element** (Priority 1: must have; Gil, 2026-12-05, D-114)
+Gil's school, the first in the pilot, has a theme of the four elements, and opens four classes named after them. A teacher picks an **element** for each class: **Fire, Earth, Air, Water**, or **None**. Any teacher of the class (including co-teachers, REQ-5.5) can pick it when creating the class or change it later. The class then wears its element (REQ-12.7):
+- the class's colour is the element's colour, on its class card, its dashboard and the lessons it gives; this replaces the colour given in turn (D-57) for classes with an element;
+- the element's symbol shows next to the class name;
+- on the student's home page, the student's class element is marked "My class".
+
+A class with **None** keeps a colour from the fixed set, as before. Claude's details, for Gil's approval: a student in two classes sees each lesson in the colour of the class that gave it, and the home page marks every element the student has a class in.
+
+*Acceptance criteria:*
+- [ ] As Test Teacher 1, create a class and pick Fire: the class card and the class dashboard show the flame and the fire colour.
+- [ ] Change the class to Water: the colour and symbol change at once, for the teacher and for the class's students.
+- [ ] As a student of the class, the home page marks Water as "My class", and the class's lessons use the water colour.
+- [ ] A class with None looks as before, in its own colour.
+- [ ] The choice shows in Hebrew (אש, אדמה, אוויר, מים), Arabic (نار، تراب، هواء، ماء) and English.
+
 **REQ-5.17: Google Classroom connection** (Priority: Later)
 Import class lists from Google Classroom, and possibly post assignments and grades back to it. Not planned yet: see docs/future-ideas.md, idea 9 (D-11).
 
@@ -1250,6 +1265,22 @@ A student who doesn't understand something in a lesson can mark it and ask the t
 - [ ] "Open in the lesson" opens the lesson at the marked place, for the teacher and for the student.
 - [ ] A student given the lesson by two classes chooses which class's teachers to ask.
 - [ ] A student can't ask about a lesson not given to them.
+
+**REQ-6.17: Bigger or smaller text in lessons** (Priority 1: must have; Gil, 2026-12-05, D-115)
+In a lesson (and an exam), a student can make the text bigger or smaller with two buttons, **A−** and **A+**, in the lesson's top bar. The lesson text, the questions, the answer choices, hints and feedback all change size together; pictures and the menus around the lesson stay as they are.
+
+Claude's details, for Gil's approval:
+- **Four sizes:** normal, bigger, bigger still and biggest (100%, 115%, 130% and 150%). Normal is the smallest, so text never goes below 15 pixels (REQ-12.9).
+- **Remembered for the student:** the choice is saved with the student's account, so it is the same on any Chromebook and in every lesson until they change it.
+- **Keyboard:** both buttons work with Tab and Enter, and a screen reader reads them as "Smaller text" and "Bigger text" (in the student's language).
+- This is besides the browser's own enlarging (Ctrl and +), which still works.
+
+*Acceptance criteria:*
+- [ ] As a student in a lesson, press A+ three times: the lesson text, the question and its answers grow each time, up to the biggest size; A+ then does nothing more.
+- [ ] Press A− until the normal size: A− then does nothing more.
+- [ ] At the biggest size, nothing is cut off or overlaps, and the Check and Hint buttons can still be pressed.
+- [ ] Leave the lesson, open another one, or sign in on another computer: the size is still the one chosen.
+- [ ] Works the same in Hebrew, Arabic and English.
 
 **REQ-6.10: Each student sees questions up to their level** (Priority 2: should have)
 A student sees only questions at or below their student level (REQ-5.18), and the lesson simply skips the others:
@@ -1572,9 +1603,23 @@ Evolora has an **accessibility statement** page in Hebrew, Arabic and English, a
 **REQ-12.7: One design language** (Priority 1: foundation)
 All screens share one **design language** (in Hebrew: שפה עיצובית): colours, fonts, icons, spacing and the look of buttons and cards. Claude proposes it, with mockups Gil can click through, and Gil approves it before the screens are built (D-38).
 
+**The Four elements look** (Gil, 2026-12-05, D-114; this was future idea 7). Gil chose it from four clickable demos (warm and friendly, playful, scientific, four elements), kept in `docs/look-demos/`. It replaces the first teal look, because that one looked like many AI apps.
+- **Feeling:** warm and friendly. Students and teachers share one look; students' screens are a little livelier (bigger titles, more colour), teachers' screens stay tidy.
+- **Colours:** a warm stone background with white cards. The four elements each have a colour: **fire** (red-orange), **earth** (olive), **air** (teal) and **water** (blue). A thin stripe of the four colours runs under the top bar on every page. Buttons, links, progress bars and highlights take the colour of the class element (REQ-5.37); a class with no element uses dark ink. Status colours on the dashboard (red, orange, yellow, green) stay as they are, always with a word (REQ-12.3).
+- **Logo:** a sprout with four leaves, one per element, in softer versions of the four colours that sit well together (colouring 8 of the demos). A designer may polish it later.
+- **Fonts:** **Varela Round** for Hebrew and English, **Tajawal** for Arabic. Both are free and rounded, easy for 12-year-olds to read. Text stays at least 15 pixels (REQ-12.9).
+- **Shapes:** rounded cards, round (pill) buttons, round icons for the elements (a flame, a mountain, wind lines, a drop).
+- **The student's home page** shows all four elements side by side, with the student's own class element marked "My class".
+- **One place:** all colours, fonts and shapes are set in one place, so the whole look can be changed later without changing how anything works.
+
 *Acceptance criteria:*
-- [ ] Gil has approved the design language from mockups.
+- [x] Gil has approved the design language from mockups (2026-12-05).
 - [ ] The student and teacher screens look like parts of the same product, in Hebrew, Arabic and English.
+- [ ] On the test site, every page has the sprout logo, the four-colour stripe under the top bar and the stone background.
+- [ ] Hebrew and English text is in Varela Round, Arabic text in Tajawal.
+- [ ] As a student, the home page shows fire, earth, air and water, with "My class" on the student's own class element.
+- [ ] Everything works exactly as before: the same buttons, in the same places, doing the same things.
+- [ ] The automatic accessibility check (REQ-12.9) still finds no contrast problems on any screen.
 
 ---
 

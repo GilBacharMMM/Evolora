@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Evolora logos and fonts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;700&family=Heebo:wght@400;700&family=Assistant:wght@400;700&family=Varela+Round&family=Fredoka:wght@400;600&family=IBM+Plex+Sans+Hebrew:wght@400;600&family=Cairo:wght@400;700&family=Noto+Sans+Arabic:wght@400;700&family=Tajawal:wght@400;700&family=Almarai:wght@400;700&family=Baloo+Bhaijaan+2:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a choosing sheet for the product owner
+   IDEA a printer's proof sheet: logo candidates and type specimens laid side by side
+   PICTURE six logos, each large, in a header and as an app tile
+   COLOUR the chosen four-elements palette on warm stone
+   TYPE each specimen in its own font; page chrome in Rubik
+   LAYOUT logos in a 3-column grid, fonts in a grid per language; stacks on phones */
+:root{color-scheme:light;--bg:#f6f3ec;--card:#fff;--ink:#24221f;--muted:#5d5850;--line:#e0d9cb;--fire:#b93815;--earth:#566419;--air:#0d6c79;--water:#1c4f9c}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1300px;margin:0 auto;padding:24px max(16px,3vw) 48px}
+.stripe{height:6px;background:linear-gradient(90deg,var(--fire) 0 25%,var(--earth) 25% 50%,var(--air) 50% 75%,var(--water) 75%)}
+h1{font-size:36px;line-height:1.1;margin:0 0 6px}
+h2{font-size:26px;margin:36px 0 4px}
+h3{font-size:19px;margin:22px 0 10px}
+.sub{color:var(--muted);margin:0 0 18px;max-width:80ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.logo .big{display:grid;place-items:center;height:170px;border-radius:10px;background:var(--bg)}
+.logo h3{margin:14px 0 2px;display:flex;gap:10px;align-items:baseline}
+.logo h3 .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-size:15px;flex:none}
+.logo p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.uses{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hdr{flex:1;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-weight:700;font-size:20px;position:relative;overflow:hidden;min-width:180px}
+.hdr::after{content:"";position:absolute;inset:auto 0 0 0;height:4px;background:linear-gradient(90deg,var(--fire) 0 25%,var(--earth) 25% 50%,var(--air) 50% 75%,var(--water) 75%)}
+.tile{width:56px;height:56px;border-radius:14px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.tile.dk{background:var(--ink);border-color:var(--ink)}
+.spec{display:grid;gap:8px}
+.spec .fn{font:600 14px Rubik,sans-serif;color:var(--muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.spec .t{font-size:32px;line-height:1.15;font-weight:700;margin:0}
+.spec .c{display:inline-flex;align-self:start;align-items:center;gap:6px;padding:3px 12px;border-radius:12px;background:#fde4da;color:var(--fire);font-weight:700;font-size:16px}
+.spec .b{font-size:18px;line-height:1.7;margin:0}
+.spec .q{font-size:17px;margin:0;padding:8px 12px;border:2px solid var(--line);border-radius:10px}
+.spec .s{font-size:15px;color:var(--muted);margin:0}
+.note{font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<div class="wrap">
+<h1>Evolora: logos and fonts</h1>
+<p class="sub">Six logo ideas in the four elements colours (fire, earth, air, water), each shown large, in the top bar and as a small app icon. Below them, every font candidate side by side with a lesson title, a class name, lesson text and a question. These are ideas; a designer can polish the chosen logo later.</p>
+
+<h2>Six logo ideas</h2>
+<div class="grid" id="logos"></div>
+
+<h2>Fonts side by side</h2>
+<p class="sub">Pick one Hebrew font and one Arabic font. The English text uses the Latin letters of the Hebrew font you pick (Cairo, Tajawal and Almarai have Latin letters too). All text is at least 15 pixels (REQ-12.9).</p>
+<h3>Hebrew</h3>
+<div class="grid" id="he"></div>
+<h3>Arabic</h3>
+<div class="grid" id="ar"></div>
+<h3>English</h3>
+<div class="grid" id="en"></div>
+<p class="note">If a font looks plain or the same as its neighbour, the page could not load it from Google Fonts; open the page with an internet connection.</p>
+</div>
+<script>
+{
+const C={f:'#b93815',e:'#566419',a:'#0d6c79',w:'#1c4f9c',ink:'#24221f',bg:'#f6f3ec'};
+const L=[
+ {name:'Four-leaf sprout',why:'A seedling with four leaves, one per element: growing and learning (Evolora comes from "evolve").',svg:`<path d="M50 92V52" stroke="${C.e}" stroke-width="6" stroke-linecap="round"/><path d="M50 52C50 32 62 20 82 20c0 20-12 32-32 32z" fill="${C.f}"/><path d="M50 52C50 32 38 20 18 20c0 20 12 32 32 32z" fill="${C.a}"/><path d="M50 66c0-14 9-22 26-22 0 14-9 22-26 22z" fill="${C.w}"/><path d="M50 66c0-14-9-22-26-22 0 14 9 22 26 22z" fill="${C.e}"/>`},
+ {name:'Four-colour E',why:'A bold letter E: the spine is earth, the three arms are fire, air and water. Simple and easy to remember.',svg:`<rect x="20" y="12" width="18" height="76" rx="6" fill="${C.e}"/><rect x="28" y="12" width="54" height="18" rx="9" fill="${C.f}"/><rect x="28" y="41" width="42" height="18" rx="9" fill="${C.a}"/><rect x="28" y="70" width="54" height="18" rx="9" fill="${C.w}"/>`},
+ {name:'Four tiles',why:'Four rounded tiles with the element symbols, like four classes of one school.',svg:`<rect x="8" y="8" width="40" height="40" rx="10" fill="${C.f}"/><rect x="52" y="8" width="40" height="40" rx="10" fill="${C.e}"/><rect x="8" y="52" width="40" height="40" rx="10" fill="${C.a}"/><rect x="52" y="52" width="40" height="40" rx="10" fill="${C.w}"/><g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M28 40c6 0 9-4 9-9 0-4-3-7-5-10-1 3-2 4-4 5 1-4-1-8-4-11 0 6-5 9-5 16 0 5 3 9 9 9z"/><path d="M58 40h28M60 40l9-15 6 9 4-5 6 11"/><path d="M15 64h15a4 4 0 1 0-4-4M15 71h20a4 4 0 1 1-4 4M15 78h9"/><path d="M72 58s9 9 9 16a9 9 0 0 1-18 0c0-7 9-16 9-16z"/></g>`},
+ {name:'Pinwheel',why:'Four curved blades turning together: movement, curiosity and the four classes working as one.',svg:`<g transform="translate(50 50)"><path d="M0 0C0-22 10-38 30-38 30-18 18 0 0 0z" fill="${C.f}"/><path d="M0 0C22 0 38 10 38 30 18 30 0 18 0 0z" fill="${C.e}"/><path d="M0 0C0 22-10 38-30 38-30 18-18 0 0 0z" fill="${C.w}"/><path d="M0 0C-22 0-38-10-38-30-18-30 0-18 0 0z" fill="${C.a}"/><circle r="5" fill="#fff"/></g>`},
+ {name:'Open book',why:'An open book whose pages fan out in the four colours: lessons, reading and learning.',svg:`<path d="M50 30C38 20 22 18 8 20v58c14-2 30 0 42 10z" fill="${C.f}"/><path d="M50 30c12-10 28-12 42-10v58c-14-2-30 0-42 10z" fill="${C.w}"/><path d="M50 36c-10-7-22-9-34-8v44c12-1 24 1 34 8z" fill="${C.e}"/><path d="M50 36c10-7 22-9 34-8v44c-12-1-24 1-34 8z" fill="${C.a}"/><path d="M50 36v52" stroke="#fff" stroke-width="3"/>`},
+ {name:'Spark',why:'A four-pointed spark, the "aha!" moment of understanding; each point is one element.',svg:`<g transform="translate(50 50)"><path d="M0-46C10-18 14-8 0 0-14-8-10-18 0-46z" fill="${C.f}"/><path d="M46 0C18 10 8 14 0 0 8-14 18-10 46 0z" fill="${C.e}"/><path d="M0 46C-10 18-14 8 0 0 14 8 10 18 0 46z" fill="${C.w}"/><path d="M-46 0C-18-10-8-14 0 0-8 14-18 10-46 0z" fill="${C.a}"/><circle r="8" fill="#e8b13a"/></g>`}
+];
+const svg=(s,n)=>`<svg width="${n}" height="${n}" viewBox="0 0 100 100" aria-hidden="true">${s}</svg>`;
+document.getElementById('logos').innerHTML=L.map((l,i)=>`<article class="card logo"><div class="big">${svg(l.svg,130)}</div><h3><span class="n">${i+1}</span>${l.name}</h3><p>${l.why}</p><div class="uses"><div class="hdr" dir="rtl" lang="he">${svg(l.svg,34)}<span>Evolora</span></div><div class="tile">${svg(l.svg,38)}</div><div class="tile dk">${svg(l.svg,38)}</div></div></article>`).join('');
+const TX={
+ he:{dir:'rtl',t:'ציפה ושקיעה',c:'ז׳ אש',b:'מסמר מפלדה שוקע במים, אבל אונייה ענקית מפלדה צפה. הסוד הוא לא החומר, אלא כמה מים הגוף דוחק הצידה.',q:'למה אוניית פלדה צפה?',s:'כיתות: אש · אדמה · אוויר · מים · 0123456789'},
+ ar:{dir:'rtl',t:'الطفو والغرق',c:'السابع · نار',b:'مسمار من الفولاذ يغرق في الماء، لكن سفينة ضخمة من الفولاذ تطفو. السر ليس في المادة، بل في كمية الماء التي يزيحها الجسم.',q:'لماذا تطفو سفينة الفولاذ؟',s:'الصفوف: نار · تراب · هواء · ماء · 0123456789'},
+ en:{dir:'ltr',t:'Floating and sinking',c:'Grade 7 · Fire',b:'A steel nail sinks in water, but a huge steel ship floats. The secret is not the material, but how much water the object pushes aside.',q:'Why does a steel ship float?',s:'Classes: Fire · Earth · Air · Water · 0123456789'}
+};
+const F={
+ he:[['Rubik','used in Evolora today'],['Heebo','plain and clear'],['Assistant','light and narrow'],['Varela Round','rounded letters'],['Fredoka','round and playful'],['IBM Plex Sans Hebrew','technical, matches Plex Arabic']],
+ ar:[['Cairo','modern, wide'],['Noto Sans Arabic','used in Evolora today'],['Tajawal','light and open'],['Almarai','simple, round'],['Baloo Bhaijaan 2','round and playful'],['IBM Plex Sans Arabic','technical, matches Plex Hebrew']],
+ en:[['Rubik','Latin letters of Rubik'],['Heebo','Latin letters of Heebo'],['Assistant','Latin letters of Assistant'],['Varela Round','Latin letters of Varela Round'],['Fredoka','Latin letters of Fredoka'],['IBM Plex Sans Hebrew','Latin letters of Plex']]
+};
+for(const k of ['he','ar','en']){const t=TX[k];document.getElementById(k).innerHTML=F[k].map(([f,d])=>`<article class="card spec" lang="${k}" dir="${t.dir}" style="font-family:'${f}',sans-serif"><div class="fn" dir="ltr"><span>${f}</span><span>${d}</span></div><p class="t">${t.t}</p><span class="c">${t.c}</span><p class="b">${t.b}</p><p class="q">${t.q}</p><p class="s">${t.s}</p></article>`).join('')}
+}
+</script>
+</body>
+</html>

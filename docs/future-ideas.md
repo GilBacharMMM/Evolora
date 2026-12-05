@@ -132,6 +132,8 @@
 
 ## 7. A new look for the app (Gil, 2026-11-27)
 
+**Decided (Gil, 2026-12-05):** the Four elements look, written into REQ-12.7 and REQ-5.37 (class element), D-114. The demos are in `docs/look-demos/`.
+
 **Description:**
 - Today Evolora looks like many recent AI apps. It needs its own look, made for school students and teachers.
 - Suggested way (Claude): Gil names a few apps, sites or books whose look Gil likes (and ones Gil dislikes). Claude makes 3 different looks as clickable demos of the same 2 screens (a student in a lesson, the teacher's class dashboard). Gil picks one, or mixes them. Then the whole app changes in one place (its colours, fonts, shapes and icons), without changing how anything works.

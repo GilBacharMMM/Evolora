@@ -56,6 +56,8 @@ REQ-1.2, 1.3 key principles; REQ-2.1, 2.2 roles and admin through Claude; REQ-2.
 | any | REQ-4.34 | Sorting sentences in order: a new question type, dragged up and down or moved with arrows, graded like drag-and-drop, credit per sentence in exams (Gil, 2026-12-05, D-111) |
 | any | REQ-4.35 | Language code in lesson names (`circles-teaching-he-1`), with an HE/AR/EN label for teachers; existing work moved to the new names (Gil, 2026-12-05, D-112) |
 | any | REQ-4.36 | Summary lessons: the important material of a teaching lesson, no questions, "done" with Finish, Save as PDF, Claude's review report against the teaching lesson and the exam (Gil, 2026-12-05, D-113) |
+| any | REQ-12.7, REQ-5.37 | The Four elements look: stone background, four-colour stripe, sprout logo, Varela Round and Tajawal fonts; each class picks an element (fire, earth, air, water or none) and wears its colour (Gil, 2026-12-05, D-114) |
+| any | REQ-6.17 | Students make lesson text bigger or smaller with A− and A+ buttons, remembered for the student (Gil, 2026-12-05, D-115) |
 | any | REQ-6.16 | Students mark words in a lesson and ask the teacher about them; the question goes to their conversation with the class's teachers (Gil, 2026-12-05, D-108) |
 | any | REQ-4.27 | Teachers comment on marked words in a lesson; comments go to the system admin's inbox, and by email once the email service is set up (moved from stage 2, D-93) |
 
@@ -139,7 +141,7 @@ Each AI item first gets a cost estimate for Gil's approval.
 - REQ-6.8: game-like progress, points or coins
 - REQ-7.5: automatic translation
 - REQ-10.6: full privacy compliance (required before release beyond the pilot)
-- **Gil's future ideas, to discuss** (`docs/future-ideas.md`, 2026-11-27, not for development yet): lesson tags and a teacher README, a new look for the app. Already decided: language codes in lesson names (REQ-4.35, D-112), teachers skipping questions (REQ-5.36, D-92), lesson levels (REQ-4.32, D-109), matching two lists (REQ-4.33, D-110) and sorting sentences (REQ-4.34, D-111).
+- **Gil's future ideas, to discuss** (`docs/future-ideas.md`, 2026-11-27, not for development yet): lesson tags and a teacher README. Already decided: a new look for the app (REQ-12.7, REQ-5.37, D-114), language codes in lesson names (REQ-4.35, D-112), teachers skipping questions (REQ-5.36, D-92), lesson levels (REQ-4.32, D-109), matching two lists (REQ-4.33, D-110) and sorting sentences (REQ-4.34, D-111).
 - The server checking that a course's lessons are opened in order (D-96, D-107)
 - Screen tests in Edge, Firefox and Safari (REQ-11.1, D-107)
 - Q-48: the parents' letter (D-107)

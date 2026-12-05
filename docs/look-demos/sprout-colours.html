@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprout logo colours</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a colour proof sheet for one logo
+   IDEA a printer's colour proof: the same mark printed in ten inks
+   PICTURE ten sprouts, each large, in the top bar and as an app icon
+   COLOUR warm stone ground of the Four elements look
+   TYPE Varela Round, Gil's chosen font
+   LAYOUT grid of proof cards, 3 across on a laptop, 1 on a phone */
+:root{color-scheme:light;--bg:#f6f3ec;--ink:#24221f;--muted:#5d5850;--line:#e0d9cb}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Varela Round",Rubik,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1300px;margin:0 auto;padding:24px max(16px,3vw) 48px}
+h1{font-size:34px;line-height:1.1;margin:0 0 6px}
+.sub{color:var(--muted);margin:0 0 20px;max-width:80ch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,350px),1fr));gap:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}
+.big{display:grid;place-items:center;height:170px;border-radius:10px;background:var(--bg)}
+h2{margin:14px 0 2px;font-size:19px;display:flex;gap:10px;align-items:center}
+h2 .n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-size:15px;flex:none}
+p{margin:0 0 12px;color:var(--muted);font-size:15px}
+.uses{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.hdr{flex:1;display:flex;align-items:center;gap:10px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-size:20px;min-width:170px;background:#fff}
+.tile{width:56px;height:56px;border-radius:14px;background:#fff;border:1px solid var(--line);display:grid;place-items:center;flex:none}
+.tile.dk{background:#24221f;border-color:#24221f}
+.sw{display:flex;gap:4px;margin-top:10px}
+.sw i{width:22px;height:22px;border-radius:50%;border:1px solid #0002}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>The sprout logo in ten colourings</h1>
+<p class="sub">Option 1 is today's version, in the four class colours. The others use one colour, a gradient, or calmer colours that sit well together. Each is shown large, in the top bar, and as an app icon on white and on dark. The class colours on buttons and headers can stay as they are whichever you pick.</p>
+<div class="grid" id="g"></div>
+</div>
+<script>
+{
+const V=[
+ {n:'Today: four class colours',d:'Fire, earth, air and water at full strength. Strong, but they fight each other.',c:['#b93815','#0d6c79','#566419','#1c4f9c'],stem:'#566419'},
+ {n:'One colour: deep teal',d:'Four shades of one teal. Calm and clean; reads well small.',c:['#0d6c79','#3f97a1','#0a525c','#7dbcc3'],stem:'#0a525c'},
+ {n:'One colour: leaf green',d:'Four shades of green. A real growing plant.',c:['#2f7d3a','#6bae5b','#1f5a29','#a6cf8a'],stem:'#1f5a29'},
+ {n:'One colour: dark ink',d:'Near-black leaves in shades. Serious and very readable; the class colours do the talking.',c:['#2f2b3a','#5b566a','#1c1a24','#8c879a'],stem:'#1c1a24'},
+ {n:'Gradient: sunrise',d:'Each leaf fades from warm orange to gold. Warm and friendly.',g:['#d0582a','#f2b33d'],stem:'#8a5a1f'},
+ {n:'Gradient: four elements flowing',d:'One smooth gradient across the whole sprout, from fire through earth and air to water.',g4:['#c9542c','#8f9a32','#1f8a92','#2f5fae'],stem:'#566419'},
+ {n:'Gradient: sea to leaf',d:'Teal fading into green. Fresh and calm.',g:['#1c4f9c','#4fae6a'],stem:'#1f5a3a'},
+ {n:'Four elements, softer',d:'The same four elements, but matched in strength, so they sit together.',c:['#d06a45','#3c9aa4','#8ca04a','#4b77bf'],stem:'#6b7a3a'},
+ {n:'Green with one gold leaf',d:'Three green leaves and one gold one: growth with a spark of light.',c:['#e8b13a','#3f8f4a','#2b6b35','#76b765'],stem:'#2b6b35'},
+ {n:'Earth tones',d:'Terracotta, sand, olive and clay: warm, like the stone background.',c:['#c0603a','#d9a55a','#7b8a3a','#9c6b4e'],stem:'#6b5a3a'}
+];
+const sprout=(v,i,sz)=>{
+ const id='g'+i+'_'+sz;let defs='',f=v.c||[];
+ if(v.g){defs=`<defs><linearGradient id="${id}" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="${v.g[0]}"/><stop offset="1" stop-color="${v.g[1]}"/></linearGradient></defs>`;f=Array(4).fill(`url(#${id})`)}
+ if(v.g4){defs=`<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1" gradientUnits="userSpaceOnUse" gradientTransform="scale(100)"><stop offset=".15" stop-color="${v.g4[0]}"/><stop offset=".4" stop-color="${v.g4[1]}"/><stop offset=".6" stop-color="${v.g4[2]}"/><stop offset=".85" stop-color="${v.g4[3]}"/></linearGradient></defs>`;f=Array(4).fill(`url(#${id})`)}
+ return `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true">${defs}<path d="M50 92V52" stroke="${v.stem}" stroke-width="6" stroke-linecap="round"/><path d="M50 52C50 32 62 20 82 20c0 20-12 32-32 32z" fill="${f[0]}"/><path d="M50 52C50 32 38 20 18 20c0 20 12 32 32 32z" fill="${f[1]}"/><path d="M50 66c0-14 9-22 26-22 0 14-9 22-26 22z" fill="${f[3]}"/><path d="M50 66c0-14-9-22-26-22 0 14 9 22 26 22z" fill="${f[2]}"/></svg>`};
+const sw=v=>(v.c||v.g||v.g4).map(c=>`<i style="background:${c}"></i>`).join('');
+document.getElementById('g').innerHTML=V.map((v,i)=>`<article class="card"><div class="big">${sprout(v,i,140)}</div><h2><span class="n">${i+1}</span>${v.n}</h2><p>${v.d}</p><div class="uses"><div class="hdr" dir="rtl" lang="he">${sprout(v,i,34)}<span>Evolora</span></div><div class="tile">${sprout(v,i,40)}</div><div class="tile dk">${sprout(v,i,40)}</div></div><div class="sw">${sw(v)}</div></article>`).join('');
+}
+</script>
+</body>
+</html>
