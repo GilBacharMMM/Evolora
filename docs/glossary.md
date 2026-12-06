@@ -34,6 +34,8 @@ These are the terms we use in all documents and in the app. When a term is used,
 | **Type-a-number question** | A question where the student types a number, checked automatically; correct to one digit after the decimal point is enough. In Hebrew: שאלה עם תשובה מספרית. | proposed |
 | **Teaching lesson** | A lesson that teaches new material. In Hebrew: שיעור הקניה. (Earlier called "learning lesson".) | agreed |
 | **Practice lesson** | A lesson with questions only, on material already learned. No new material. In Hebrew: שיעור תרגול. (Details in OPEN Q-23.) | proposed |
+| **Summary lesson** | The important material of a teaching lesson, with no questions, to read and keep before the exam (REQ-4.36). In Hebrew: שיעור סיכום. | agreed |
+| **Teaching materials** | A lesson with only the videos, simulations, recordings and links of a teaching lesson, each with its title (REQ-4.37). In Hebrew: חומרי לימוד. | agreed |
 | **Exam** | A lesson with questions only and exam rules: one attempt per question, no hints, solutions or extra questions, and the same questions for every student. In Hebrew: מבחן. | proposed |
 | **Material** | The learning content inside a lesson that the student reads, watches or listens to. | proposed |
 | **Simulation** | An interactive element inside a lesson: either a link or embed of an outside website, or one built into Evolora. | proposed |

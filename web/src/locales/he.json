@@ -205,6 +205,7 @@
     "practice": "תרגול",
     "exam": "מבחן",
     "summary": "סיכום",
+    "materials": "חומרי לימוד",
     "level": "רמה {{level}}"
   },
   "lesson": {

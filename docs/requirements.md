@@ -302,6 +302,7 @@ Every lesson has a type, and students always see it marked on the lesson ("Teach
 - **Practice lesson** (in Hebrew: שיעור תרגול): only questions, on material the students have already learned. No new material. This matters most in mathematics.
 - **Exam** (in Hebrew: מבחן): questions only, like a practice lesson, but with exam rules (REQ-4.26).
 - **Summary lesson** (in Hebrew: שיעור סיכום): the important material of a teaching lesson, with no questions, to read and keep before the exam (REQ-4.36, Gil, 2026-12-05).
+- **Teaching materials** (in Hebrew: חומרי לימוד): only the videos, simulations, recordings and links of a teaching lesson, collected in one place (REQ-4.37, Gil, 2026-12-06).
 
 *Acceptance criteria:*
 - [ ] Every lesson shows its type ("Teaching", "Practice" or "Exam") on the course page, the class page and the lesson itself, in the student's language.
@@ -618,6 +619,25 @@ A fourth type of lesson. A summary lesson comes after a teaching lesson and hold
 - [ ] As a teacher, the follow-up page shows "done" or "not done" for the summary, with no grade, and averages don't change.
 - [ ] A summary not done doesn't hold back the next lesson.
 - [ ] The lesson check refuses a question in a summary lesson.
+
+**REQ-4.37: Teaching materials** (Priority 1: must have; Gil, 2026-12-06, D-118)
+A fifth type of lesson. Teaching materials come after a teaching lesson and collect its videos, simulations, recordings and links in one place, so students can come back to them.
+
+- **Content (Gil):** only videos, simulations, recordings (audio) and link lists, each with its title. No text, no questions, no pictures, and no instructions for the simulations (Gil: titles only). Topics may divide it; no levels and no minimum questions.
+- **Copied, not moved (Gil):** the videos and simulations stay in the teaching lesson too; teaching materials gather them again.
+- **Only when there is something (Gil):** a teaching lesson with no videos, simulations, recordings or links gets no teaching materials.
+- **Done on opening, no grade (Gil):** opening the teaching materials marks them done. There is no grade; they never count in averages, never hold back the next lesson in a course, and are never late or locked by a due date, like a summary (REQ-4.36).
+- **In courses (Gil):** listed under its teaching lesson, last, after its summary and practice lessons (Gil): `- [MATERIALS] archimedes-density-materials-he-1` in the course file. It opens when its teaching lesson is finished, or at once when the course order opens everything.
+- **In the lesson file:** `type: teaching materials`, in a folder named `<topic>-materials-<language>-<number>`, for example `archimedes-density-materials-he-1`.
+
+*Acceptance criteria:*
+- [ ] As a student, the course page shows the teaching materials under the teaching lesson, last, after its summary and practice lessons, marked "Teaching materials", open once the teaching lesson is finished.
+- [ ] The teaching materials show only the videos, simulations, recordings and links, each with its title.
+- [ ] Opening them marks them done; there is no grade and no Finish button.
+- [ ] As a teacher, the follow-up page shows "done" or "not done" for them, with no grade, and averages don't change.
+- [ ] Teaching materials not opened don't hold back the next lesson.
+- [ ] The lesson check refuses text, a picture, a question or simulation instructions in teaching materials.
+- [ ] The powers and roots lesson, which has no videos or simulations, has no teaching materials.
 
 ## 5. Class management (teachers)
 

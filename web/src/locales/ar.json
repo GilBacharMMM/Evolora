@@ -211,6 +211,7 @@
     "practice": "تدريب",
     "exam": "امتحان",
     "summary": "تلخيص",
+    "materials": "مواد تعليمية",
     "level": "المستوى {{level}}"
   },
   "lesson": {
