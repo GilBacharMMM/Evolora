@@ -26,6 +26,7 @@ const TYPE_KEYS = {
   'practice lesson': 'practice',
   exam: 'exam',
   'summary lesson': 'summary',
+  'teaching materials': 'materials',
 }
 const QUESTION_KINDS = {
   'QUESTION: multiple choice': 'choice',
@@ -406,8 +407,8 @@ export function parseCourse(file) {
     const text = lines[i]
     if (!text.trim() || isNote(text)) continue
     const top = text.match(/^\d+\.\s*\[(TEACHING|EXAM)\]\s*(\S+)\s*$/)
-    // Practice and summary lessons go under their teaching lesson (REQ-4.36).
-    const sub = text.match(/^\s+-\s*\[(?:PRACTICE|SUMMARY)\]\s*(\S+)\s*$/)
+    // Practice and summary lessons and teaching materials go under their teaching lesson (REQ-4.36, 4.37).
+    const sub = text.match(/^\s+-\s*\[(?:PRACTICE|SUMMARY|MATERIALS)\]\s*(\S+)\s*$/)
     if (top) items.push({ kind: top[1] === 'EXAM' ? 'exam' : 'teaching', lessonId: top[2], practice: [] })
     else if (sub && items.length) items[items.length - 1].practice.push(sub[1])
   }

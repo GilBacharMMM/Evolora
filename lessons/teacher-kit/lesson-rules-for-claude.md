@@ -20,7 +20,7 @@ In this stage, lessons are not created inside Evolora. Each lesson is written as
 Before writing anything, ask the teacher (a few questions at a time, not all at once):
 1. Subject, grade, and the lesson's language.
 2. The topic, and what students should know or be able to do at the end.
-3. **Lesson type:** a **teaching lesson** (teaches new material), a **practice lesson** (only questions, on material already learned), an **exam** (questions only, with exam rules; see "Exams") or a **summary lesson** (the important material of a teaching lesson, no questions; see "Summary lessons").
+3. **Lesson type:** a **teaching lesson** (teaches new material), a **practice lesson** (only questions, on material already learned), an **exam** (questions only, with exam rules; see "Exams"), a **summary lesson** (the important material of a teaching lesson, no questions; see "Summary lessons") or **teaching materials** (only the videos, simulations, recordings and links of a teaching lesson; see "Teaching materials").
 4. What students already know before the lesson.
 5. Existing material: a Word or PDF document, notes, images the teacher made, videos, simulations. Ask the teacher to put files into this folder.
 6. How long the lesson should take (for example, one 45-minute period).
@@ -92,7 +92,7 @@ subject: <subject>
 grade: <grade, 7 to 12>
 creator: <the teacher's full name, or מורה אנונימי/ת>
 licence: CC BY-SA 4.0
-type: teaching lesson   (or: practice lesson, exam, or summary lesson)
+type: teaching lesson   (or: practice lesson, exam, summary lesson, or teaching materials)
 minimum questions per topic: 3 (default; the teacher can change it when assigning)
 status: draft 1
 ---
@@ -230,6 +230,14 @@ A summary lesson (`type: summary lesson`, folder `<topic>-summary-<language>-1`)
 - in a course file, list it under its teaching lesson: `   - [SUMMARY] <lesson folder name>`
 
 Then check it and tell the teacher what you found, as a short report: (a) important material of the teaching lesson missing from the summary; (b) exam questions the summary doesn't cover; (c) material in the summary that no exam question asks about, with suggested exam questions for it. Do the same check whenever the exam changes.
+
+## Teaching materials
+Teaching materials (`type: teaching materials`, folder `<topic>-materials-<language>-1`) collect the videos, simulations, recordings and links of one teaching lesson in one place, so students can come back to them. When you write a teaching lesson that has any of these, also write its teaching materials:
+- copy each `[VIDEO]`, `[SIMULATION]`, `[AUDIO]` and `[LINK LIST]` block, with its link and title (a video keeps its source, start and end); they stay in the teaching lesson too
+- nothing else: no text, pictures or questions, no `instructions for the student`, no `intro text`, no heading inside a link list; give each item a clear title, not a sentence like "watch this"
+- no `level:` line and no minimum questions; topics may divide it, like the teaching lesson
+- if the teaching lesson has none of these blocks, write no teaching materials
+- in a course file, list it under its teaching lesson, last, after the summary and the practice lessons: `   - [MATERIALS] <lesson folder name>`
 
 ## Images
 Every image must have clear rights, because lessons are shared openly. Allowed sources:

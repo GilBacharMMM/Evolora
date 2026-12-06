@@ -647,6 +647,11 @@ a:hover {
   background: #f6ead8;
 }
 
+.type-materials {
+  color: #14505a;
+  background: #dff1f3;
+}
+
 .join-card h2 {
   margin: 0 0 4px;
   font-size: 20px;

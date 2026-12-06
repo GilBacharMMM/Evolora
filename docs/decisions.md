@@ -1315,3 +1315,15 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Decision:** **keep the teacher features.** A system admin has every teacher feature plus the admin pages. Written into REQ-2.2.
 **Reason:** the admin (Gil) may also teach and create classes on the real site.
 **Affects:** REQ-2.2, REQ-4.27
+
+### D-118: Teaching materials, a new lesson type
+**Date:** 2026-12-06 · **Status:** Decided · **Decided by:** Gil (Claude's questions)
+**Context:** Gil asked for a new lesson type, teaching materials: only the links to videos, simulations and the like of a teaching lesson; no text and no questions; like a summary, it opens once the teaching lesson is done and has no grade; and none is made when the teaching lesson has no such links.
+**Options considered and Gil's choices:**
+1. Simulation instructions: **titles only** (not: keep the short steps for the student).
+2. The teaching lesson: **the videos and simulations stay in it too** (not: moved out to the teaching materials).
+3. Done: **on opening** (not: a Finish button like a summary; no done mark at all).
+4. Name: **"Teaching materials"** (חומרי לימוד, مواد تعليمية) (not: "Videos and links").
+**Decision:** written as REQ-4.37. Claude's details: recordings (audio) and link lists count as links too, each with its title only (an audio's intro text is left out); topics allowed; listed in the course under the teaching lesson as `[MATERIALS]`, last, after its summary and practice lessons (Gil, 2026-12-06); in the teacher's tables it shows like a summary ("done" or "not done", never counted). Teaching materials were made for every teaching lesson with such links: Archimedes and density, the particle model, circles and present tenses; powers and roots has none.
+**Reason:** students can find a lesson's videos and simulations again in one place, without going through the whole lesson.
+**Affects:** REQ-4.37, REQ-4.20, REQ-4.10, REQ-4.24, REQ-4.25

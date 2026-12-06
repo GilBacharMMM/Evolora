@@ -205,8 +205,9 @@ export async function loadClasswork(uid: string, classIds: string[]): Promise<Cl
           // One lesson's details for the student: status by the course order (REQ-5.8), the due
           // date and lateness (REQ-5.9), and its grade when they may see it (REQ-5.22).
           const describe = (e: { lessonId: string; title: string; type: LessonType }, p: P, status: Status): WorkLesson => {
-            // A summary lesson has no grade and is never late or locked by a due date (REQ-4.36, D-113).
-            const summary = e.type === 'summary'
+            // A summary lesson or teaching materials have no grade and are never late or locked by a
+            // due date (REQ-4.36, D-113, REQ-4.37, D-118).
+            const summary = e.type === 'summary' || e.type === 'materials'
             const show = !summary && gradesShown(a.grades, e.type)
             const rule = ruleFor(e.lessonId, a)
             const due = summary ? null : dueFor(rule, uid)
@@ -260,8 +261,8 @@ export async function loadClasswork(uid: string, classIds: string[]): Promise<Cl
             const statuses = orderStatuses(course.items, a.order || 'oneByOne', finished, started, openedEarly)
             const info = (e: { lessonId: string; title: string; type: LessonType }) => describe(e, pOf(e.lessonId), statuses.get(e.lessonId)!)
             const items = course.items.map((it) => ({ ...info(it), practice: it.practice.map(info) }))
-            // Summaries are not required, so they don't count in the course's progress (REQ-4.36).
-            const summaries = new Set(course.items.flatMap((it) => it.practice.filter((p) => (p as { type?: string }).type === 'summary').map((p) => p.lessonId)))
+            // Summaries and teaching materials are not required, so they don't count in the course's progress (REQ-4.36, 4.37).
+            const summaries = new Set(course.items.flatMap((it) => it.practice.filter((p) => ['summary', 'materials'].includes((p as { type?: string }).type || '')).map((p) => p.lessonId)))
             const required = order.filter((id) => !summaries.has(id))
             const done = required.filter((id) => finished.has(id)).length
             courses.push({

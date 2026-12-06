@@ -97,3 +97,15 @@ test('a summary opens when its teaching lesson is finished and never holds back 
   const grouped = groupLessons([{ lessonId: 'T', type: 'teaching' }, { lessonId: 'S', type: 'summary' }])
   assert.deepEqual(grouped[0].practice, [{ lessonId: 'S', type: 'summary' }])
 })
+
+test('teaching materials open when the teaching lesson is finished, last under it, and never hold back the next lesson (REQ-4.37, D-118)', () => {
+  const items = [
+    { lessonId: 'T1', practice: [{ lessonId: 'P1', type: 'practice' }, { lessonId: 'M1', type: 'materials' }] },
+    { lessonId: 'T2', practice: [] },
+  ]
+  assert.equal(orderStatuses(items, 'oneByOne', new Set(), new Set()).get('M1'), 'locked')
+  assert.equal(orderStatuses(items, 'oneByOne', new Set(['T1']), new Set()).get('M1'), 'open')
+  assert.equal(orderStatuses(items, 'oneByOne', new Set(['T1', 'P1']), new Set()).get('T2'), 'open', 'materials not opened do not hold back the next lesson')
+  const grouped = groupLessons([{ lessonId: 'T', type: 'teaching' }, { lessonId: 'P', type: 'practice' }, { lessonId: 'M', type: 'materials' }])
+  assert.deepEqual(grouped[0].practice.map((p) => p.lessonId), ['P', 'M'])
+})

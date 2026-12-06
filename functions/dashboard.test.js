@@ -222,3 +222,9 @@ test('a summary lesson is only done or not done, and never counts in the average
   assert.deepEqual(lessonCell({ finished: true }, 'summary'), { kind: 'summaryDone', percent: null })
   assert.equal(averageGrade([lessonCell(null, 'summary'), { kind: 'grade', percent: 80 }]), 80)
 })
+
+test('teaching materials are only done or not done, and never count in the average (REQ-4.37, D-118)', () => {
+  assert.deepEqual(lessonCell(null, 'materials'), { kind: 'summaryNotDone', percent: null })
+  assert.deepEqual(lessonCell({ finished: true }, 'materials'), { kind: 'summaryDone', percent: null })
+  assert.equal(averageGrade([lessonCell(null, 'materials'), { kind: 'grade', percent: 70 }]), 70)
+})

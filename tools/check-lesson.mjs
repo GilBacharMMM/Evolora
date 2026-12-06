@@ -13,9 +13,11 @@ const BLOCK_TYPES = new Set([
   'LINK LIST', 'SOLVED EXAMPLE', 'QUOTE',
   'QUESTION: multiple choice', 'QUESTION: number', 'QUESTION: open', 'QUESTION: audio', 'QUESTION: drag and drop', 'QUESTION: fill in the blanks', 'QUESTION: matching', 'QUESTION: sorting',
 ])
-const LESSON_TYPES = ['teaching lesson', 'practice lesson', 'exam', 'summary lesson']
+const LESSON_TYPES = ['teaching lesson', 'practice lesson', 'exam', 'summary lesson', 'teaching materials']
 // Blocks a summary lesson may not have (REQ-4.36, D-113): questions, and media that can't be printed.
 const NOT_IN_SUMMARY = /^(QUESTION|VIDEO$|AUDIO$|SIMULATION$)/
+// The only blocks teaching materials may have (REQ-4.37, D-118): links, each with its title.
+const IN_MATERIALS = new Set(['VIDEO', 'AUDIO', 'SIMULATION', 'LINK LIST'])
 const LANGUAGES = ['he', 'ar', 'en']
 const FIELD = /^- (Hint|Solution|Why it's right|Answer|Unit|Grading instructions|Tip|Spot|Extra card|Pair|Extra item|Sentence|Words|Extra words|file|caption|source|link|title|start|end|intro text|instructions for the student):\s*(.*)$/i
 const NUMBER = /^-?\d+(\.\d+)?$/
@@ -90,21 +92,23 @@ function checkLesson(target) {
   if (meta.type && !LESSON_TYPES.includes(meta.type)) err(1, `Lesson details: type must be one of: ${LESSON_TYPES.join(', ')} (found "${meta.type}").`)
   const isExam = meta.type === 'exam'
   const isSummary = meta.type === 'summary lesson'
+  const isMaterials = meta.type === 'teaching materials'
   // The lesson's level (REQ-4.32, D-109): 1 to 3, none for exams. No level means level 1.
   const lessonLevel = meta.level ? Number(meta.level) : 1
   if (meta.level && ![1, 2, 3].includes(lessonLevel)) err(1, `Lesson details: level must be 1, 2 or 3 (found "${meta.level}").`)
   if (meta.level && isExam) err(1, 'Lesson details: exams have no level, as levels don\'t apply in exams (REQ-4.26, REQ-4.32).')
   if (meta.level && isSummary) err(1, 'Lesson details: summary lessons have no level; they are for every student (REQ-4.36).')
+  if (meta.level && isMaterials) err(1, 'Lesson details: teaching materials have no level; they are for every student (REQ-4.37).')
   // Folder name convention (Gil, D-81, D-112): <topic>-<type>-<language>-<n>, for example circles-teaching-he-1:
   // the type matches the lesson's type, the language is its language line, numbered from 1.
   const folder = path.basename(dir)
-  const suffix = { 'teaching lesson': 'teaching', 'practice lesson': 'practice', exam: 'exam', 'summary lesson': 'summary' }[meta.type]
+  const suffix = { 'teaching lesson': 'teaching', 'practice lesson': 'practice', exam: 'exam', 'summary lesson': 'summary', 'teaching materials': 'materials' }[meta.type]
   const code = LANGUAGES.includes(meta.language) ? meta.language : 'he'
   if (suffix && !new RegExp('^[a-z0-9]+(-[a-z0-9]+)*-' + suffix + '-' + code + '-[1-9][0-9]*$').test(folder)) {
     err(0, `The folder name "${folder}" must be <topic>-${suffix}-${code}-<number> in lowercase English with dashes: the lesson's type, its language code (${code}, from the language line) and a number from 1 (for example circles-${suffix}-${code}-1, circles-${suffix}-${code}-2).`)
   }
   const minimum = parseInt(meta['minimum questions per topic'] || '', 10)
-  if (!isExam && !isSummary && !(minimum >= 1)) err(1, 'Lesson details: "minimum questions per topic" is missing or not a number.')
+  if (!isExam && !isSummary && !isMaterials && !(minimum >= 1)) err(1, 'Lesson details: "minimum questions per topic" is missing or not a number.')
 
   // Split into topics and blocks
   const topics = []
@@ -137,6 +141,7 @@ function checkLesson(target) {
       const tags = headingTags(text)
       const type = tags[0] || ''
       if (!BLOCK_TYPES.has(type)) { err(n, `Unknown block "${text.trim()}". Allowed blocks are listed in lessons/README.md.`); block = null; continue }
+      if (isMaterials && !IN_MATERIALS.has(type)) err(n, `Teaching materials have only videos, simulations, recordings and link lists, with no text, pictures or questions: "${text.trim()}" (REQ-4.37, D-118).`)
       if (isSummary && NOT_IN_SUMMARY.test(type)) err(n, `A summary lesson has no ${type.startsWith('QUESTION') ? 'questions' : 'videos, audio or simulations (they can\'t be printed)'}: "${text.trim()}" (REQ-4.36, D-113).`)
       if (!topic) startTopic('(whole lesson, no topics)', n)
       block = { type, tags, n, lines: [], checkAgain: [], topic }
@@ -152,7 +157,7 @@ function checkLesson(target) {
     target.push({ text: text.trim(), n })
   }
 
-  if (topics.length === 1 && topics[0].name.startsWith('(whole lesson')) {
+  if (!isMaterials && topics.length === 1 && topics[0].name.startsWith('(whole lesson')) {
     warn(0, 'The lesson has no topics ("# [TOPIC 1: name]"), so it is treated as one topic.')
   }
 
@@ -171,6 +176,8 @@ function checkLesson(target) {
   let tipCount = 0
   let noTips = 0
   let noWhy = 0
+  // Teaching materials with nothing in them aren't made (REQ-4.37, D-118).
+  if (isMaterials && blocks.length === 0) err(0, 'These teaching materials have no videos, simulations, recordings or links. A teaching lesson without them gets no teaching materials (REQ-4.37).')
   for (const b of blocks) {
     const { fields, choices, tips, spots, extraCards, pairs, extraItems, sentences } = fieldsOf(b.lines)
     const isQuestion = b.type.startsWith('QUESTION')
@@ -205,12 +212,14 @@ function checkLesson(target) {
       }
       case 'AUDIO':
         if (!fields.link && !fields.file) err(b.n, 'Audio: a "link" or "file" line is missing.')
+        if (isMaterials && fields['intro text']) err(fields['intro text'].n, 'Teaching materials have titles only: leave out the "intro text" of the recording (REQ-4.37).')
         if (!fields.title) warn(b.n, 'Audio: the "title" line is missing.')
         break
       case 'SIMULATION':
         if (!fields.link) err(b.n, 'Simulation: the "link" line is missing.')
         if (!fields.title) warn(b.n, 'Simulation: the "title" line is missing.')
-        if (!fields['instructions for the student']) warn(b.n, 'Simulation: there are no instructions for the student.')
+        if (isMaterials && fields['instructions for the student']) err(fields['instructions for the student'].n, 'Teaching materials have titles only: leave out the "instructions for the student" of the simulation (REQ-4.37, D-118).')
+        else if (!isMaterials && !fields['instructions for the student']) warn(b.n, 'Simulation: there are no instructions for the student.')
         break
       case 'FORMULA': {
         const content = b.lines.filter((l) => l.text && !l.text.startsWith('>'))
@@ -229,6 +238,10 @@ function checkLesson(target) {
         if (!/\*\*(שאלה|سؤال|Question):\*\*/.test(body) || !/\*\*(תשובה|جواب|Answer):\*\*/.test(body)) err(b.n, 'Solved example: it needs a "Question:" part and an "Answer:" part, in bold.')
         break
       }
+      case 'LINK LIST':
+        // In teaching materials a link list is only its links, no heading or text (REQ-4.37).
+        if (isMaterials) for (const l of b.lines) if (l.text && !l.text.startsWith('>') && !/^\s*[-*]\s/.test(l.text)) err(l.n, `Teaching materials have titles only: a link list has only its "- name: link" lines, with no heading or text ("${l.text.trim().slice(0, 40)}") (REQ-4.37).`)
+        break
       default:
         break
     }
@@ -379,7 +392,7 @@ function checkLesson(target) {
   }
 
   // Topics: enough questions for the minimum (REQ-4.21)
-  if (!isExam && !isSummary && minimum >= 1) {
+  if (!isExam && !isSummary && !isMaterials && minimum >= 1) {
     for (const t of topics) {
       if (t.level1 + t.extra < minimum) err(t.n, `Topic "${t.name}" has ${t.level1 + t.extra} level ${[2, 3].includes(lessonLevel) ? lessonLevel : 1} questions checked automatically (multiple choice, number, drag-and-drop, fill in the blanks, matching or sorting); the minimum is ${minimum} (REQ-4.21).`)
       else if (t.extra === 0 && t.level1 <= minimum && minimum > 1) warn(t.n, `Topic "${t.name}" has no extra practice questions ([EXTRA]); a student who makes a mistake may run out of questions.`)
@@ -411,7 +424,7 @@ function checkLesson(target) {
 }
 
 // Course files (REQ-4.10): numbered [TEACHING] or [EXAM] lines, each teaching lesson
-// followed by zero or more "- [PRACTICE]" and "- [SUMMARY]" lines (REQ-4.36). Every name must be a lesson folder in
+// followed by zero or more "- [PRACTICE]" and "- [SUMMARY]" lines (REQ-4.36), and last "- [MATERIALS]" (REQ-4.37). Every name must be a lesson folder in
 // lessons/, with the matching type, and the lesson itself must pass the lesson check.
 function checkCourse(file) {
   const out = { errors: [], warnings: [], notes: [] }
@@ -432,20 +445,24 @@ function checkCourse(file) {
     if (!meta[key]) err(1, `Course details: "${key}" is missing.`)
   }
   const lessonsDir = path.join(path.dirname(path.dirname(path.resolve(file))), 'lessons')
-  const wanted = { TEACHING: 'teaching lesson', PRACTICE: 'practice lesson', EXAM: 'exam', SUMMARY: 'summary lesson' }
+  const wanted = { TEACHING: 'teaching lesson', PRACTICE: 'practice lesson', EXAM: 'exam', SUMMARY: 'summary lesson', MATERIALS: 'teaching materials' }
   let count = 0
   let lastTeaching = false
+  let materialsLine = 0
   for (; i < lines.length; i++) {
     const text = lines[i]
     const n = i + 1
     if (!text.trim() || text.trim().startsWith('>')) continue
     const top = text.match(/^\d+\.\s*\[(TEACHING|EXAM)\]\s*(\S+)\s*$/)
-    const sub = text.match(/^\s+-\s*\[(PRACTICE|SUMMARY)\]\s*(\S+)\s*$/)
+    const sub = text.match(/^\s+-\s*\[(PRACTICE|SUMMARY|MATERIALS)\]\s*(\S+)\s*$/)
     let kind, name
-    if (top) { kind = top[1]; name = top[2]; lastTeaching = kind === 'TEACHING' }
+    if (top) { kind = top[1]; name = top[2]; lastTeaching = kind === 'TEACHING'; materialsLine = 0 }
     else if (sub) {
       kind = sub[1]; name = sub[2]
-      if (!lastTeaching) err(n, `A ${kind === 'SUMMARY' ? 'summary' : 'practice'} lesson must come under a teaching lesson.`)
+      if (!lastTeaching) err(n, `${kind === 'MATERIALS' ? 'Teaching materials' : `A ${kind === 'SUMMARY' ? 'summary' : 'practice'} lesson`} must come under a teaching lesson.`)
+      // Teaching materials come last under their teaching lesson (Gil, 2026-12-06, REQ-4.37).
+      if (materialsLine) err(n, `Teaching materials come last under their teaching lesson: move line ${materialsLine} below this one.`)
+      if (kind === 'MATERIALS') materialsLine = n
     } else { err(n, `This line isn't a course entry: "${text.trim()}".`); continue }
     count++
     const lessonFile = path.join(lessonsDir, name, 'lesson.md')

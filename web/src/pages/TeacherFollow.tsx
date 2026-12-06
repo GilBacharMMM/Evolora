@@ -347,7 +347,7 @@ function ProgressMap({ course, student, lessons }: { course: CourseInfo; student
     <div className="progress-map">
       <div className="map-marks" aria-hidden="true">
         {/* Summaries are not required, so they are not on the map (REQ-4.36). */}
-        {course.order.filter((l) => student.cells[l]?.kind !== 'notForLevel' && lessons[l]?.type !== 'summary').map((l) => {
+        {course.order.filter((l) => student.cells[l]?.kind !== 'notForLevel' && lessons[l]?.type !== 'summary' && lessons[l]?.type !== 'materials').map((l) => {
           const c = student.cells[l]
           const state = c && c.kind !== 'notDone' ? 'done' : l === pos.current && pos.working ? 'working' : 'ahead'
           return <span key={l} className={`map-mark map-${state}`} title={lessons[l]?.title} />

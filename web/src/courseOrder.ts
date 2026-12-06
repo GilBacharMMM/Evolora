@@ -6,18 +6,20 @@ export type Status = 'open' | 'done' | 'locked'
 
 export interface OrderItem {
   lessonId: string
-  // Practice and summary lessons under a teaching lesson; a summary has type 'summary' (REQ-4.36).
+  // Practice and summary lessons and teaching materials under a teaching lesson; a summary has type
+  // 'summary' (REQ-4.36), teaching materials 'materials' (REQ-4.37).
   practice: { lessonId: string; type?: string }[]
 }
 
-const isSummary = (p: { type?: string }) => p.type === 'summary'
+// Summaries and teaching materials are not required (REQ-4.36, 4.37).
+const isSummary = (p: { type?: string }) => p.type === 'summary' || p.type === 'materials'
 
 // Which lessons are open (REQ-5.8):
 // - one after another: every lesson in the list opens when the one before it is finished (D-55);
 // - paired: teaching lessons open in order, each when the previous teaching lesson is finished;
 //   the practice lessons of a finished teaching lesson are open, in any order;
 // - any order: everything is open.
-// A summary lesson (REQ-4.36, D-113) opens when its teaching lesson is finished and never holds back
+// A summary lesson (REQ-4.36, D-113) or teaching materials (REQ-4.37, D-118) open when its teaching lesson is finished and never holds back
 // the lessons after it.
 // Always: a finished lesson is done; a lesson the student started, or the teacher opened early for
 // them (REQ-5.20), is open.
@@ -62,7 +64,7 @@ export function groupLessons(lessons: { lessonId: string; type: string }[]): Ord
   const items: OrderItem[] = []
   for (const l of lessons) {
     const last = items[items.length - 1]
-    if ((l.type === 'practice' || l.type === 'summary') && last && (last as OrderItem & { teaching?: boolean }).teaching) last.practice.push({ lessonId: l.lessonId, type: l.type })
+    if ((l.type === 'practice' || l.type === 'summary' || l.type === 'materials') && last && (last as OrderItem & { teaching?: boolean }).teaching) last.practice.push({ lessonId: l.lessonId, type: l.type })
     else items.push({ lessonId: l.lessonId, practice: [], ...(l.type === 'teaching' ? { teaching: true } : {}) } as OrderItem)
   }
   return items

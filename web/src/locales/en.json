@@ -199,6 +199,7 @@
     "practice": "Practice",
     "exam": "Exam",
     "summary": "Summary",
+    "materials": "Teaching materials",
     "level": "Level {{level}}"
   },
   "lesson": {

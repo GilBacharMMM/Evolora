@@ -637,7 +637,7 @@ async function classWork(classRef) {
         items: c.items,
         order: c.items.flatMap((it) => [it.lessonId, ...it.practice.map((p) => p.lessonId)]),
         // The lessons that count for a student's place in the course: summaries are not required (REQ-4.36).
-        required: c.items.flatMap((it) => [it.lessonId, ...it.practice.filter((p) => p.type !== 'summary').map((p) => p.lessonId)]),
+        required: c.items.flatMap((it) => [it.lessonId, ...it.practice.filter((p) => p.type !== 'summary' && p.type !== 'materials').map((p) => p.lessonId)]),
         // Archived when every assignment of this course in the class is archived (REQ-5.21).
         archived: assignments.filter((a) => a.kind === 'course' && a.courseId === s.id).every((a) => a.archived === true),
       }
@@ -769,8 +769,8 @@ export const classOverview = onCallAgreed(async (request) => {
       mine.lessonIds.map((l) => {
         if (skipped[s.id].has(l)) return [l, { kind: 'notForLevel', percent: null, started: false, waiting: 0, tips: 0, sentBackCount: 0, time: null, due: null, late: false }]
         const pr = p(s.id, l)
-        // A summary is never late (REQ-4.36, D-113).
-        const isSummary = work.lessons[l]?.type === 'summary'
+        // A summary or teaching materials are never late (REQ-4.36, D-113, REQ-4.37).
+        const isSummary = ['summary', 'materials'].includes(work.lessons[l]?.type)
         const rule = isSummary ? {} : ruleFor(s.id, l) || {}
         const due = isSummary ? null : dueFor(rule, s.id)
         const finishedAt = toMillis(pr?.finishedAt)
