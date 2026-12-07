@@ -360,11 +360,14 @@ Type-a-number questions have the same 2 attempts, hint, full solution and check-
 **REQ-4.24: Loading lesson files** (Priority 1: foundation)
 Claude loads a lesson file, with its images, into Evolora with one command (course files are loaded the same way, REQ-4.10): first into the test site, and after Gil has checked it there, into the real site. Before loading, Claude's loading check makes sure the file is complete: every block is a known type, every image has its file and source, every question has its answer, and every topic has enough questions. If anything is wrong, nothing is loaded and Claude reports what to fix. Loading a changed lesson again follows the lesson versions rule (REQ-4.7).
 
+**Pulling a lesson out** (D-119): when a lesson's creator asks, Claude pulls the lesson out, with any summary or teaching materials made from it: it is taken off the sites, out of its courses and out of the classes that were given it, together with the students' work on it, and out of GitHub. A copy of the lesson files stays only on Gil's computer, in the `pulled-out-lessons` folder, which is never pushed. Before anything is removed, Claude saves a copy of the site records it removes outside the project, and checks that no real student's work would be lost; if some would, Claude asks Gil first.
+
 *Acceptance criteria:*
 - [ ] The Archimedes lesson and the circles lesson are loaded into the test site, and look and work as described in their lesson files.
 - [ ] A lesson file with a missing image source is refused, with a clear message saying which image.
 - [ ] After Gil approves a lesson on the test site, the same lesson appears on the real site.
 - [ ] Changing a lesson file and loading it again creates a new version (REQ-4.7); students in the middle of the old version are not affected.
+- [ ] Pull a lesson out: it no longer appears on the site, in its course or for any student; its files are in `pulled-out-lessons` on Gil's computer and not on GitHub.
 
 **REQ-4.25: Lesson-writing kit for teachers** (Priority 1: foundation)
 Pilot teachers can write lessons themselves with Claude Code, using the **lesson-writing kit** in `lessons/teacher-kit`:
@@ -637,7 +640,7 @@ A fifth type of lesson. Teaching materials come after a teaching lesson and coll
 - [ ] As a teacher, the follow-up page shows "done" or "not done" for them, with no grade, and averages don't change.
 - [ ] Teaching materials not opened don't hold back the next lesson.
 - [ ] The lesson check refuses text, a picture, a question or simulation instructions in teaching materials.
-- [ ] The powers and roots lesson, which has no videos or simulations, has no teaching materials.
+- [ ] A teaching lesson with no videos, simulations, recordings or links has no teaching materials.
 
 ## 5. Class management (teachers)
 

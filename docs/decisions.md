@@ -1327,3 +1327,10 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Decision:** written as REQ-4.37. Claude's details: recordings (audio) and link lists count as links too, each with its title only (an audio's intro text is left out); topics allowed; listed in the course under the teaching lesson as `[MATERIALS]`, last, after its summary and practice lessons (Gil, 2026-12-06); in the teacher's tables it shows like a summary ("done" or "not done", never counted). Teaching materials were made for every teaching lesson with such links: Archimedes and density, the particle model, circles and present tenses; powers and roots has none.
 **Reason:** students can find a lesson's videos and simulations again in one place, without going through the whole lesson.
 **Affects:** REQ-4.37, REQ-4.20, REQ-4.10, REQ-4.24, REQ-4.25
+
+### D-119: Pulling a lesson out at its creator's request
+**Date:** 2026-12-07 · **Status:** Decided · **Decided by:** Gil
+**Context:** A teacher who wrote a lesson asked to pull it out of Evolora.
+**Decision:** the lesson, and the summary made from it, are taken off the test site (the lesson, its versions and answers, its pictures, its place in courses and in the classes given it, and the students' work and time on it) and out of the project on GitHub. A copy of the lesson files is kept only on Gil's computer, in the `pulled-out-lessons` folder, which is never committed. The teacher's name is taken out of the docs. Written into REQ-4.24.
+**Reason:** a teacher who shared a lesson can take it back; Gil keeps a private copy.
+**Affects:** REQ-4.24, REQ-4.10, D-79

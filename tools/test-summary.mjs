@@ -66,7 +66,7 @@ try {
   console.log('Not done, without a grade (D-113)')
   check('a student who hasn\'t finished it shows "not done", with no number', row(before, READER)?.cells[SUMMARY]?.kind === 'summaryNotDone' && row(before, READER).cells[SUMMARY].percent === null, JSON.stringify(row(before, READER)?.cells[SUMMARY]))
   const total = row(before, READER)?.positions?.[COURSE]?.total
-  const required = course.items.flatMap((it) => [it.lessonId, ...it.practice.filter((p) => p.type !== 'summary').map((p) => p.lessonId)])
+  const required = course.items.flatMap((it) => [it.lessonId, ...it.practice.filter((p) => p.type !== 'summary' && p.type !== 'materials').map((p) => p.lessonId)])
   check('the summary is not counted in the course position', total === required.length, `${total} vs ${required.length}`)
   check('the CSV writes "not done" without a number', /not done(?! \(0\))/.test(before.csv))
 
