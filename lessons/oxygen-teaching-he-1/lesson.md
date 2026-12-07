@@ -10,7 +10,7 @@ minimum questions per topic: 2 (default; the teacher can change it when assignin
 status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet approved)
 ---
 
-> 🟦 Claude: Gil approved the whole text (2026-12-07), the 10 question ideas and the pictures. Still open: the questions marked [NEW: suggested by Claude]; the fact that electrolysis gives twice as much hydrogen as oxygen; and where the advanced chapter on the iron goes (a separate level 3 lesson, or a last topic here).
+> 🟦 Claude: Gil approved the whole text (2026-12-07), the 10 question ideas and the pictures. Gil (2026-12-07): leave out that electrolysis gives twice as much hydrogen as oxygen, in the text and the picture, for now; to discuss later. Still open: the questions marked [NEW: suggested by Claude]; and where the advanced chapter on the iron goes (a separate level 3 lesson, or a last topic here).
 
 # [TOPIC 1: למה החמצן כל כך חשוב?]
 
@@ -472,14 +472,13 @@ status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet 
 
 **דרך 1: מי חמצן ושמרים.** מי חמצן מתפרקים לאט מעצמם למים ולחמצן. שמרים מזרזים את הפירוק מאוד: כשמוסיפים שמרים למי חמצן במבחנה, מיד נוצר קצף של בועות חמצן. מכניסים קיסם עומם, והוא נדלק. (את הניסוי עושים רק עם המורה, עם משקפי מגן.)
 
-**דרך 2: פירוק מים בחשמל (אלקטרוליזה).** המים בנויים משני יסודות, מימן וחמצן (H₂O). זרם חשמלי יכול לפרק אותם בחזרה למימן ולחמצן. מים טהורים כמעט לא מוליכים חשמל, ולכן מוסיפים להם מעט **סודה לשתייה**. מחברים שני עפרונות מחודדים (המילוי שלהם הוא גרפיט, שמוליך חשמל) לסוללה של 9 וולט: אחד לקוטב החיובי (+) ואחד לקוטב השלילי (−). ליד הקוטב החיובי עולות בועות **חמצן**, וליד הקוטב השלילי בועות **מימן**. נפח המימן שנוצר גדול **פי 2** מנפח החמצן, כי בכל חלקיק מים יש שני אטומי מימן ואטום חמצן אחד.
+**דרך 2: פירוק מים בחשמל (אלקטרוליזה).** המים בנויים משני יסודות, מימן וחמצן (H₂O). זרם חשמלי יכול לפרק אותם בחזרה למימן ולחמצן. מים טהורים כמעט לא מוליכים חשמל, ולכן מוסיפים להם מעט **סודה לשתייה**. מחברים שני עפרונות מחודדים (המילוי שלהם הוא גרפיט, שמוליך חשמל) לסוללה של 9 וולט: אחד לקוטב החיובי (+) ואחד לקוטב השלילי (−). ליד הקוטב החיובי עולות בועות **חמצן**, וליד הקוטב השלילי בועות **מימן**.
 
-> 🟦 Claude: the "twice as much hydrogen" sentence, and the question about it below, are still waiting for Gil's OK.
 
 ## [IMAGE]
 
 - file: images/electrolysis.svg
-- caption: פירוק מים בחשמל: העפרונות עוברים דרך התחתית של כוס פלסטיק אטומה. מעל כל עיפרון יש מבחנה הפוכה שאוספת את הגז. נוצר פי 2 מימן מחמצן.
+- caption: פירוק מים בחשמל: העפרונות עוברים דרך התחתית של כוס פלסטיק אטומה. ליד העיפרון שמחובר לקוטב החיובי עולות בועות חמצן, וליד העיפרון שמחובר לקוטב השלילי בועות מימן.
 - source: AI-generated (drawn by Claude)
 
 ## [QUESTION: drag and drop] [LEVEL 1]
@@ -489,35 +488,15 @@ status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet 
 - file: images/electrolysis-blank.svg
 - caption: פירוק מים בחשמל, בלי שמות
 - source: AI-generated (drawn by Claude)
-- Spot: 62% 18% | חמצן
-- Spot: 38% 18% | מימן
+- Spot: 62% 37% | חמצן
+- Spot: 38% 37% | מימן
 - Spot: 80% 86% | קוטב חיובי (+)
 - Spot: 20% 86% | קוטב שלילי (−)
 - Spot: 84% 47% | מים וסודה לשתייה
 - Extra card: פחמן דו-חמצני
-- Hint: החמצן נוצר ליד הקוטב החיובי, והמימן ליד הקוטב השלילי. במבחנה של המימן יש יותר גז.
-- Solution: המבחנה עם הרבה גז (משמאל) היא מימן, והיא מעל העיפרון שמחובר לקוטב השלילי (−). המבחנה עם מעט גז (מימין) היא חמצן, מעל העיפרון שמחובר לקוטב החיובי (+). בכוס יש מים עם מעט סודה לשתייה.
-- Why it's right: נכון. החמצן נוצר ליד הקוטב החיובי, המימן ליד הקוטב השלילי, ונוצר פי 2 מימן מחמצן.
-
-## [QUESTION: number] [LEVEL 1]
-
-בניסוי פירוק מים בחשמל נאספו 10 מ"ל חמצן. כמה מ"ל מימן נאספו באותו זמן?
-
-- Answer: 20
-- Unit: מ"ל
-
-- Hint: בפירוק מים בחשמל נוצר פי 2 מימן מחמצן.
-- Solution: נפח המימן גדול פי 2 מנפח החמצן.
-  10 × 2 = 20
-  כלומר נאספו 20 מ"ל מימן.
-- Why it's right: נכון. בכל חלקיק מים יש פי 2 אטומי מימן מאטומי חמצן, ולכן נוצר פי 2 מימן: 20 מ"ל.
-
-### Check-again question [LEVEL 1]
-
-בניסוי פירוק מים בחשמל נאספו 30 מ"ל מימן. כמה מ"ל חמצן נאספו באותו זמן?
-
-- Answer: 15
-- Unit: מ"ל
+- Hint: החמצן נוצר ליד הקוטב החיובי, והמימן ליד הקוטב השלילי. בדקו לאיזה צד של הסוללה מחובר כל עיפרון.
+- Solution: העיפרון הימני מחובר לקוטב החיובי (+), ולכן לידו עולות בועות חמצן. העיפרון השמאלי מחובר לקוטב השלילי (−), ולכן לידו עולות בועות מימן. בכוס יש מים עם מעט סודה לשתייה.
+- Why it's right: נכון. החמצן נוצר ליד הקוטב החיובי, והמימן ליד הקוטב השלילי.
 
 ## [QUESTION: multiple choice] [LEVEL 1]
 
@@ -540,3 +519,16 @@ status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet 
 - מהעפרונות
 - מהסוללה
 - מהסודה לשתייה
+
+## [QUESTION: multiple choice] [LEVEL 1] [EXTRA] [NEW: suggested by Claude]
+
+בניסוי פירוק מים בחשמל, ליד איזה עיפרון עולות בועות חמצן?
+
+- (✔) ליד העיפרון שמחובר לקוטב החיובי (+)
+- ליד העיפרון שמחובר לקוטב השלילי (−)
+- ליד שני העפרונות באותה מידה
+- ליד אף עיפרון: החמצן יוצא מהסוללה
+
+- Hint: קראו שוב את התיאור של דרך 2: מה עולה ליד כל קוטב?
+- Solution: ליד העיפרון שמחובר לקוטב החיובי (+) עולות בועות חמצן, וליד העיפרון שמחובר לקוטב השלילי (−) עולות בועות מימן.
+- Why it's right: נכון. החמצן נוצר ליד הקוטב החיובי.
