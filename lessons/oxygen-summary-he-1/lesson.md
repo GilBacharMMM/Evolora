@@ -6,7 +6,7 @@ grade: 7
 creator: גיל בכר
 licence: CC BY-SA 4.0
 type: summary lesson
-status: draft 1 (written by Claude on 2026-12-08 from oxygen-teaching-he-1, for Gil's review)
+status: ready (reviewed by Gil, 2026-12-08)
 ---
 
 # [TOPIC 1: איפה נמצא החמצן?]
