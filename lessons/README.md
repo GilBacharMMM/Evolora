@@ -55,6 +55,10 @@ Extra lines for questions (REQ-4.16 to 4.18):
 
 **Calculations and arrows** (Gil, D-97): every calculation goes on its own line, never in the middle of a sentence. In one-line parts (hints, solutions, "why it's right", tips), write it as a whole formula with "=" (`למשל: 5² = 5 × 5`), and don't put "ו-" or "ש-" right before it. In Hebrew and Arabic sentences, arrows point right to left (`מעריך זוגי ← תוצאה חיובית`); in math they point left to right (`2→4→8`). The lesson player always shows math left to right, minus signs, powers and comparisons included; the lesson check warns about a → between Hebrew or Arabic words.
 
+## Drafts
+
+The `drafts` folder holds ideas for future lessons (Gil, 2026-12-07): outlines and facts kept for later, not yet in lesson file form. They are not checked and not loaded. When one becomes a real lesson, it moves out of `drafts` into its own lesson folder and follows the rules above.
+
 ## Course files
 
 A course is written as a **course file** (REQ-4.10), in the `courses` folder, for example `courses/circles-demo.md`. It lists the course's teaching lessons in order, each with its practice lessons (zero or more), by the names of their lesson folders:
