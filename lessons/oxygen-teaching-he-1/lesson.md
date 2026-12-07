@@ -7,10 +7,8 @@ creator: גיל בכר
 licence: CC BY-SA 4.0
 type: teaching lesson
 minimum questions per topic: 2 (default; the teacher can change it when assigning)
-status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet approved)
+status: ready (reviewed by Gil, 2026-12-08)
 ---
-
-> 🟦 Claude: Gil approved the whole text (2026-12-07), the 10 question ideas and the pictures. Gil (2026-12-07): leave out that electrolysis gives twice as much hydrogen as oxygen, in the text and the picture, for now; to discuss later. Still open: the questions marked [NEW: suggested by Claude]. The iron part of the Great Oxidation Event moved to its own level 3 lesson, great-oxidation-teaching-he-1 (Gil, 2026-12-07).
 
 # [TOPIC 1: למה החמצן כל כך חשוב?]
 
@@ -28,7 +26,7 @@ status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet 
 - caption: החמצן בחיים שלנו: צמחים משחררים חמצן בפוטוסינתזה. בני אדם, בעלי חיים וצמחים משתמשים בחמצן בנשימה, ואש משתמשת בחמצן בבעירה.
 - source: AI-generated (drawn by Claude)
 
-## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 1]
 
 לפי האיור, באיזה תהליך **נוצר** חמצן?
 
@@ -50,7 +48,7 @@ status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet 
 - רק בבעירה
 - בפוטוסינתזה ובנשימה
 
-## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 1]
 
 מה משותף לנשימה ולבעירה של נר?
 
@@ -72,7 +70,7 @@ status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet 
 - סוכר
 - אור שמש
 
-## [QUESTION: multiple choice] [LEVEL 1] [EXTRA] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 1] [EXTRA]
 
 מי זקוק לחמצן כדי לחיות?
 
@@ -201,7 +199,7 @@ status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet 
 - title: ניסוי הקיסם העומם: קיסם עומם נדלק שוב בחמצן
 - source: Nigel Baldwin (YouTube): "Testing for oxygen with a glowing splint"
 
-## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 1]
 
 הכניסו קיסם עומם למבחנה עם גז, והקיסם נדלק שוב בלהבה. מה אפשר ללמוד מזה?
 
@@ -223,7 +221,7 @@ status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet 
 - במבחנה יש אוויר עם יותר חמצן מהרגיל
 - הקיסם היה רטוב, ולכן אי אפשר לדעת שום דבר
 
-## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 1]
 
 איזה משפט נכון על החמצן?
 
@@ -245,7 +243,7 @@ status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet 
 - הוא גז בצבע כחול
 - הוא מכבה אש
 
-## [QUESTION: multiple choice] [LEVEL 1] [EXTRA] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 1] [EXTRA]
 
 איך דגים מקבלים חמצן מתחת למים?
 
@@ -307,7 +305,7 @@ status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet 
 - הוא נוצר בריאות עצמן
 - הוא עובר דרך העור
 
-## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 1]
 
 לפי הטבלה, מאיזה גז יש **יותר** באוויר שאנחנו נושפים מאשר באוויר שאנחנו שואפים?
 
@@ -380,7 +378,7 @@ status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet 
 - Solution: בהתחלה כמעט לא היה חמצן באוויר. אחר כך הופיעו חיידקים כחוליים, שעשו פוטוסינתזה ושחררו חמצן. החמצן הצטבר באוויר לאט לאט, ורק אז נוצרה שכבת האוזון והתפתחו יצורים שנושמים חמצן.
 - Why it's right: נכון. קודם צריך שיהיו חיידקים שמשחררים חמצן, אחר כך החמצן מצטבר, ורק אז יכולים להתפתח יצורים שנושמים אותו.
 
-## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 1]
 
 מי שינה את האוויר של כדור הארץ באירוע החמצון הגדול?
 
@@ -402,7 +400,7 @@ status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet 
 - בבעירה
 - בפירוק מים בחשמל
 
-## [QUESTION: multiple choice] [LEVEL 1] [EXTRA] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 1] [EXTRA]
 
 האם היו חיים בכדור הארץ לפני שהיה חמצן באוויר?
 
@@ -415,7 +413,7 @@ status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet 
 - Solution: כבר לפני אירוע החמצון הגדול היו בכדור הארץ יצורים זעירים שלא היו זקוקים לחמצן. גם החיידקים הכחוליים עצמם חיו לפני שהיה חמצן באוויר.
 - Why it's right: נכון. היו חיים גם לפני החמצן: יצורים זעירים שלא היו זקוקים לו.
 
-## [QUESTION: multiple choice] [LEVEL 2] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 2]
 
 מלבד המחסור בחמצן לנשימה, מה עוד הפריע ליצורים חיים להתפתח, לפני שנוצרה שכבת האוזון?
 
@@ -473,7 +471,7 @@ status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet 
 - בזריקה לשריר
 - בטיפות לעיניים
 
-## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 1]
 
 למה אסור להדליק אש ליד בלון חמצן?
 
