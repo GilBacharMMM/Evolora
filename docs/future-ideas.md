@@ -189,6 +189,21 @@
 
 ---
 
+## 11. Levels for text and topics (Gil, 2026-12-07)
+
+**Description:**
+- Today only questions (REQ-4.18) and whole lessons (REQ-4.32) have a level. Text, pictures and videos are shown to every student.
+- Gil wanted an advanced part of a lesson for level 3 students only: in the oxygen lesson, the part about iron in the Great Oxidation Event, with its picture and video. For now it is the lesson's last topic, read by everyone, with level 3 challenge questions next to 2 easy ones (the lesson check needs at least the minimum of easy questions in every topic, REQ-4.21).
+- The idea: a whole topic (or single blocks) gets a level, and students below that level skip it, as they skip questions above their level.
+
+**Open questions:**
+1. A level for a whole topic, for single blocks, or both?
+2. Can a teacher give a leveled topic to a student below that level, as with leveled lessons?
+3. Does a leveled topic still need the minimum of questions (REQ-4.21), counted at its own level?
+4. For the pilot, or later? Until then, a separate level 3 lesson is the other way to do it.
+
+---
+
 ## General questions
 1. Priority order among the six topics?
 2. Dependencies between topics (e.g. levels → tags → search)?
