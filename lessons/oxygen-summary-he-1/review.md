@@ -15,7 +15,7 @@ Written by Claude on 2026-12-08. It compares the summary (`oxygen-summary-he-1`)
 | The Great Oxidation Event (topic 5) | Left out (Gil, 2026-12-08: no history in a summary) |
 | Uses: medicine, pressure chamber, steel, welding and cutting, divers and astronauts; the safety note | Yes: topic 5 |
 | Making oxygen in the lab: hydrogen peroxide and yeast; electrolysis with baking soda | Yes: topic 6, with the electrolysis picture (added by Gil's choice, 2026-12-08) |
-| Photosynthesis as the source of the oxygen in the air (plants, algae, cyanobacteria) | Yes: topic 3 (added by Gil's choice, 2026-12-08), without the history of the Great Oxidation Event |
+| Photosynthesis as the source of the oxygen in the air (plants, algae, חיידקים כחוליים) | Yes: topic 3 (added by Gil's choice, 2026-12-08), without the history of the Great Oxidation Event |
 
 ## (b) Exam questions: does the summary cover each one?
 
