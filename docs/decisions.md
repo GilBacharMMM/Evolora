@@ -1346,3 +1346,15 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Decision:** written into REQ-4.32, with a note in REQ-5.8.
 **Reason:** level 3 lessons are for students who want more; they shouldn't hold anyone back, but the teacher should know when they are skipped.
 **Affects:** REQ-4.32, REQ-5.8, REQ-5.9, REQ-5.10, REQ-5.19, REQ-5.24
+
+### D-121: Excusing a student from a level 3 lesson
+**Date:** 2026-12-08 · **Status:** Decided · **Decided by:** Gil (Claude's questions)
+**Context:** For a level 3 lesson not finished by its due date the teacher gets a red flag (D-120). Gil asked that, when clearing it, the teacher can excuse the student from the lesson, for example after talking with them and deciding they don't need to do it.
+**Options considered and Gil's choices:**
+1. What the student sees: **the teacher chooses each time: the lesson stays open, or disappears** (not: only one of the two).
+2. The dashboard: **a muted "excused"** (not: blank, as if never given).
+3. Where: **only when clearing the lesson's red flag** (not: also any time from the dashboard).
+4. Undo: **yes; the lesson is "not done" again, with no new red flag** (not: final).
+**Decision:** written into REQ-5.19, with a pointer in REQ-4.32.
+**Reason:** the teacher knows the student; after talking with them, the teacher can decide the extra lesson isn't needed.
+**Affects:** REQ-5.19, REQ-4.32, REQ-5.10, REQ-5.24
