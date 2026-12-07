@@ -8,12 +8,12 @@ licence: CC BY-SA 4.0
 type: teaching lesson
 level: 3
 minimum questions per topic: 2 (default; the teacher can change it when assigning)
-status: draft (moved from the oxygen lesson, 2026-12-07; parts marked [NEW] not yet approved)
+status: ready (reviewed by Gil, 2026-12-08), except the map at the end (redrawn, waiting for Gil)
 ---
 
 # [TOPIC 1: הברזל שבלע את החמצן]
 
-## [TEXT] [NEW: suggested by Claude]
+## [TEXT]
 
 השיעור הזה ממשיך את השיעור "חמצן", ומעמיק באירוע החמצון הגדול.
 
@@ -23,7 +23,7 @@ status: draft (moved from the oxygen lesson, 2026-12-07; parts marked [NEW] not 
 
 את השכבות האלה מוצאים עד היום: סלעים עתיקים עם פסים אדומים של ברזל, שנקראים **סלעי ברזל מפוספסים**. הם אחת ההוכחות הטובות לכך שאירוע החמצון הגדול קרה. ויש להם גם תפקיד בחיים שלנו: רוב הברזל שכורים היום בעולם בא מהסלעים האלה, ומהברזל הזה עושים פלדה לבניינים, למכוניות ולמסילות רכבת.
 
-## [IMAGE] [NEW: suggested by Claude]
+## [IMAGE]
 
 - file: images/great-oxidation-iron.svg
 - caption: אירוע החמצון הגדול, עם הברזל: החיידקים הכחוליים משחררים חמצן, החמצן מתחבר לברזל שמומס במים ונוצרת חלודה ששוקעת לקרקעית, ורק כשהברזל במים נגמר החמצן מצטבר באוויר.
@@ -35,7 +35,7 @@ status: draft (moved from the oxygen lesson, 2026-12-07; parts marked [NEW] not 
 - title: סלעי הברזל המפוספסים (באנגלית)
 - source: Alexis Dahl (YouTube): "Modern Life Depends on This Extinct Rock | Banded Iron Formations"
 
-## [QUESTION: multiple choice] [LEVEL 3] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 3]
 
 מה קרה לחמצן הראשון שהחיידקים הכחוליים שחררו?
 
@@ -57,7 +57,7 @@ status: draft (moved from the oxygen lesson, 2026-12-07; parts marked [NEW] not 
 - מים
 - פחמן דו-חמצני
 
-## [QUESTION: multiple choice] [LEVEL 3] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 3]
 
 איך יודעים היום שאירוע החמצון הגדול קרה?
 
@@ -79,7 +79,7 @@ status: draft (moved from the oxygen lesson, 2026-12-07; parts marked [NEW] not 
 - הסלעים האלה מגינים עלינו מקרינת השמש
 - אין שום קשר
 
-## [QUESTION: multiple choice] [LEVEL 3] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 3]
 
 מה היה קורה, לדעתכם, אילו בים של אז לא היה ברזל בכלל?
 
@@ -101,21 +101,21 @@ status: draft (moved from the oxygen lesson, 2026-12-07; parts marked [NEW] not 
 - החמצן הפך לפחמן דו-חמצני
 - החמצן יצא מכדור הארץ לחלל
 
-## [QUESTION: open] [LEVEL 3] [NEW: suggested by Claude]
+## [QUESTION: open] [LEVEL 3]
 
 החיידקים הכחוליים התחילו לשחרר חמצן מאות מיליוני שנים לפני שהחמצן הצטבר באוויר. הסבירו במילים שלכם למה לקח כל כך הרבה זמן עד שהחמצן הגיע לאוויר.
 
 - Grading instructions: תשובה טובה אומרת ש(1) בים של אז היה מומס הרבה ברזל; (2) החמצן שהחיידקים שחררו התחבר לברזל ויצר חלודה ששקעה לקרקעית, ולכן לא הגיע לאוויר; (3) רק אחרי שרוב הברזל התחבר לחמצן, החמצן התחיל להצטבר באוויר. מספיק שהתלמיד יסביר את (2) ואת (3). תלמיד שמזכיר את סלעי הברזל המפוספסים כהוכחה ראוי לשבח, אבל זה לא חובה.
 - Tip: לאן הלך החמצן הראשון? | חפשו בטקסט עם מה החמצן התחבר כשהגיע למים.
 
-## [QUESTION: open] [LEVEL 3] [NEW: suggested by Claude]
+## [QUESTION: open] [LEVEL 3]
 
 בסרטון ראינו שסלעי ברזל מפוספסים כמו אלה כמעט לא נוצרים היום. הסבירו במילים שלכם למה.
 
 - Grading instructions: תשובה טובה אומרת ש(1) סלעי הברזל המפוספסים נוצרו כשבים כמעט לא היה חמצן, ולכן הרבה ברזל יכול היה להיות מומס במים; (2) כשחמצן הגיע למים, הוא התחבר לברזל, ונוצרה חלודה ששקעה לקרקעית; (3) היום יש חמצן באוויר ובים, ולכן ברזל שמגיע לים מתחבר לחמצן מהר ושוקע, ולא מצטבר במים כמות גדולה של ברזל מומס שממנה ייווצרו שכבות כאלה. מספיק שהתלמיד יסביר שהיום יש חמצן בים, ולכן אין בו הרבה ברזל מומס.
 - Tip: מה היה בים של אז, ואין בים של היום? | חשבו על שני דברים: כמה ברזל היה מומס במים, וכמה חמצן היה בהם.
 
-## [TEXT] [NEW: suggested by Claude]
+## [TEXT]
 
 ### כשמדע אחד עוזר למדע אחר
 
@@ -128,5 +128,5 @@ status: draft (moved from the oxygen lesson, 2026-12-07; parts marked [NEW] not 
 ## [IMAGE] [NEW: suggested by Claude]
 
 - file: images/continents-fit.svg
-- caption: אפריקה ואמריקה הדרומית, כפי שהיו מחוברות לפני כ-200 מיליון שנה (מפה מפושטת). אותם סלעים ואותם מאובנים נמצאים בשני הצדדים, בדיוק במקומות שנגעו זה בזה.
+- caption: אפריקה ואמריקה הדרומית לפני כ-200 מיליון שנה, קרובות זו לזו. אותם סלעים, ומאובנים של אותו זוחל (מזוזאורוס) ושל אותו צמח (גלוסופטריס), נמצאים בשני הצדדים, בדיוק במקומות שנגעו זה בזה.
 - source: AI-generated (drawn by Claude)
