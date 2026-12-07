@@ -307,7 +307,7 @@ status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet 
 - חנקן
 - אין גז כזה: האוויר יוצא כמו שנכנס
 
-## [QUESTION: number] [LEVEL 2] [NEW: suggested by Claude]
+## [QUESTION: number] [LEVEL 2]
 
 לפי הטבלה, כמה ליטר חמצן יש בערך ב-100 ליטר של אוויר שנשפנו?
 
