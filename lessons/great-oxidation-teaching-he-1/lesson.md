@@ -8,7 +8,7 @@ licence: CC BY-SA 4.0
 type: teaching lesson
 level: 3
 minimum questions per topic: 2 (default; the teacher can change it when assigning)
-status: ready (reviewed by Gil, 2026-12-08), except the map at the end (redrawn, waiting for Gil)
+status: ready (reviewed by Gil, 2026-12-08)
 ---
 
 # [TOPIC 1: הברזל שבלע את החמצן]
@@ -125,7 +125,7 @@ status: ready (reviewed by Gil, 2026-12-08), except the map at the end (redrawn,
 
 בהתחלה מדענים רבים לא האמינו לוגנר. רק כעבור כחמישים שנה, כשנמצאו ראיות נוספות בקרקעית הים, הרעיון התקבל.
 
-## [IMAGE] [NEW: suggested by Claude]
+## [IMAGE]
 
 - file: images/continents-fit.svg
 - caption: אפריקה ואמריקה הדרומית לפני כ-200 מיליון שנה, קרובות זו לזו. אותם סלעים, ומאובנים של אותו זוחל (מזוזאורוס) ושל אותו צמח (גלוסופטריס), נמצאים בשני הצדדים, בדיוק במקומות שנגעו זה בזה.
