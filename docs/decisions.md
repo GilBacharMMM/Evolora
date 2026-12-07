@@ -1334,3 +1334,15 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Decision:** the lesson, and the summary made from it, are taken off the test site (the lesson, its versions and answers, its pictures, its place in courses and in the classes given it, and the students' work and time on it) and out of the project on GitHub. A copy of the lesson files is kept only on Gil's computer, in the `pulled-out-lessons` folder, which is never committed. The teacher's name is taken out of the docs. Written into REQ-4.24.
 **Reason:** a teacher who shared a lesson can take it back; Gil keeps a private copy.
 **Affects:** REQ-4.24, REQ-4.10, D-79
+
+### D-120: Level 3 lessons are optional
+**Date:** 2026-12-08 · **Status:** Decided · **Decided by:** Gil (Claude's questions)
+**Context:** Gil asked that level 3 lessons be optional: they open for level 3 students, who may skip them, because the next lesson opens at the same time, as when finishing a teaching lesson opens both its practice lesson and the next teaching lesson.
+**Options considered and Gil's choices:**
+1. Course done: **not required**, like summaries (not: required, to be finished later).
+2. Grade: **shown to the teacher, not in the average while not done** (not: counted like any lesson; not: a bonus only).
+3. Due date: **never late or locked, but a red flag for the teacher if it isn't finished by the due date**, so the teacher asks the student why they skipped it (Gil's own addition; not: when the student moves on; not: when the course is done).
+4. Which lessons: **all level 3 lessons, teaching and practice, in every course order** (not: only teaching lessons). Level 2 lessons stay required.
+**Decision:** written into REQ-4.32, with a note in REQ-5.8.
+**Reason:** level 3 lessons are for students who want more; they shouldn't hold anyone back, but the teacher should know when they are skipped.
+**Affects:** REQ-4.32, REQ-5.8, REQ-5.9, REQ-5.10, REQ-5.19, REQ-5.24

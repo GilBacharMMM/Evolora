@@ -536,6 +536,7 @@ Besides its questions' levels (REQ-4.18), a whole lesson can have a **level** fr
 - **Exams have no level:** everyone given an exam gets it, as levels don't apply in exams (REQ-4.26).
 - **Giving lessons:** a lesson given to the whole class reaches only the students at its level or above. A lesson given to students chosen by name reaches them whatever their level, so the teacher can give a harder lesson on purpose (Gil).
 - **In courses:** a lesson above a student's level is skipped for them: they don't see it, and the next lesson opens as if it weren't there (REQ-5.8) (Gil).
+- **Level 3 lessons are optional** (Gil, 2026-12-08, D-120): a level 3 lesson, teaching or practice, opens for the students who get it, but they may skip it: the lesson after it opens at the same time, in every course order. It works the way finishing a teaching lesson opens both its practice lesson and the next teaching lesson. A skipped level 3 lesson doesn't hold the student back: the course counts as done without it, and it isn't counted in the student's course position or pace. It is graded like any lesson and the teacher sees the grade; until it is finished it shows "not done", with no number, and doesn't lower the average. It is never late or locked by a due date. But if the assignment has a due date and the student hasn't finished the level 3 lesson by then, the teacher gets a **red flag** (cleared as in REQ-5.19), so they can ask the student why they skipped it. Claude's details, for Gil's approval: students don't see that the lesson is optional, since that would tell them their level (REQ-5.18); a level 3 lesson given by name to a student of a lower level is optional for them too; the practice lessons of a level 3 teaching lesson open when it is finished, as usual; one red flag per student and lesson; with no due date, no flag.
 - **When a student's level changes:** when it goes up, the lessons of the new level appear. When it goes down, a lesson above the new level that the student already started stays, so no work is lost; one not started yet disappears from their pages (Gil). Its work, if any, is kept.
 - **What teachers see:** the lesson's level in the lesson library, when giving lessons, and on the class dashboard, where a lesson a student doesn't get because of their level shows as "not for this level".
 - **What students see:** never a lesson's level, as their own level is secret (REQ-5.18).
@@ -545,6 +546,9 @@ Besides its questions' levels (REQ-4.18), a whole lesson can have a **level** fr
 - [ ] A level 2 lesson given to the whole class appears for level 2 and 3 students, and not for level 1 students.
 - [ ] The same lesson given to a level 1 student chosen by name appears for them.
 - [ ] In a course with a level 3 lesson in the middle, a level 2 student goes from the lesson before it straight to the lesson after it.
+- [ ] In the same course, "one after another": when a level 3 student finishes the lesson before it, the level 3 lesson and the lesson after it both open.
+- [ ] A level 3 student who skips the level 3 lesson and finishes everything else has the course counted as done; the dashboard shows the level 3 lesson as "not done", with no number, and the average is not lowered.
+- [ ] With a due date: the level 3 lesson is never marked late or locked; if it isn't finished by the due date, the teacher gets a red flag for that student.
 - [ ] The teacher lowers a student from 3 to 2: a level 3 lesson they started stays; one they didn't start disappears. Raising them back to 3 brings it back.
 - [ ] A lesson file with a level 1 question in a level 2 lesson is refused by the lesson check.
 - [ ] The class dashboard shows "not for this level" for a level 1 student in a level 2 lesson's column.
@@ -718,7 +722,7 @@ When assigning a course, the teacher chooses how its lessons open for each stude
 - **Paired** (recommended): teaching lessons open in order, each one when the previous teaching lesson is finished. The practice lessons of every finished teaching lesson are open, and the student does them in any order, whenever they like.
 - **Any order**: everything is open from the start. The teacher sees it marked "optional, not recommended".
 
-In every order, the student must finish all the lessons for the course to count as done, and the teacher can open any lesson early (REQ-5.20). For a selection of single lessons, the same three choices apply.
+In every order, the student must finish all the lessons for the course to count as done (except summaries, teaching materials and level 3 lessons, which are optional: REQ-4.36, REQ-4.37, REQ-4.32), and the teacher can open any lesson early (REQ-5.20). For a selection of single lessons, the same three choices apply.
 
 *Acceptance criteria:*
 - [ ] In "one after another", practice A is locked until learning A is finished, and learning B until practice A is finished.
