@@ -10,7 +10,7 @@ minimum questions per topic: 2 (default; the teacher can change it when assignin
 status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet approved)
 ---
 
-> 🟦 Claude: Gil approved the whole text (2026-12-07), the 10 question ideas and the pictures. Still open: the questions marked [NEW: suggested by Claude]; the fact that electrolysis gives twice as much hydrogen as oxygen; whether the "where oxygen is found" picture stays in Hebrew or goes back to English; and where the advanced chapter on the iron goes (a separate level 3 lesson, or a last topic here).
+> 🟦 Claude: Gil approved the whole text (2026-12-07), the 10 question ideas and the pictures. Still open: the questions marked [NEW: suggested by Claude]; the fact that electrolysis gives twice as much hydrogen as oxygen; and where the advanced chapter on the iron goes (a separate level 3 lesson, or a last topic here).
 
 # [TOPIC 1: למה החמצן כל כך חשוב?]
 
@@ -109,7 +109,7 @@ status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet 
 ## [IMAGE]
 
 - file: images/oxygen-where.png
-- caption: איפה נמצא החמצן: באוויר, במים, בקרום כדור הארץ וביצורים חיים
+- caption: איפה נמצא החמצן: באוויר (Atmosphere), במים (Water), בקרום כדור הארץ (Earth's crust) וביצורים חיים (Living organisms). Oxygen = חמצן, Hydrogen = מימן, By mass = לפי מסה.
 - source: AI-generated (Gemini), corrected by Claude
 
 ## [QUESTION: multiple choice] [LEVEL 1]
