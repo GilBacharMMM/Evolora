@@ -7,10 +7,10 @@ creator: גיל בכר
 licence: CC BY-SA 4.0
 type: teaching lesson
 minimum questions per topic: 2 (default; the teacher can change it when assigning)
-status: draft (written with Gil, 2026-12-07; not yet approved)
+status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet approved)
 ---
 
-> 🟦 Claude: Gil approved: the text of topic 2, the edits to topic 3 ("קיסם עומם", the sentence about the next lesson), "סיליקון" as an explanation of the word צורן, the simple story of the Great Oxidation Event without the iron, dropping the salt note, the 10 question ideas and the pictures "החמצן בחיים שלנו" and "איפה נמצא החמצן" (the corrected Gemini picture; Gil hasn't yet chosen Hebrew or English, the Hebrew one is here for now). Still open: the text of topics 1, 4, 5, 6 and 7; the questions marked [NEW: suggested by Claude]; the fact that electrolysis gives twice as much hydrogen as oxygen; and where the advanced chapter on the iron goes (a separate level 3 lesson, or a last topic here).
+> 🟦 Claude: Gil approved the whole text (2026-12-07), the 10 question ideas and the pictures. Still open: the questions marked [NEW: suggested by Claude]; the fact that electrolysis gives twice as much hydrogen as oxygen; whether the "where oxygen is found" picture stays in Hebrew or goes back to English; and where the advanced chapter on the iron goes (a separate level 3 lesson, or a last topic here).
 
 # [TOPIC 1: למה החמצן כל כך חשוב?]
 
