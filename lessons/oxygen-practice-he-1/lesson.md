@@ -52,7 +52,7 @@ status: draft (Gil approved the first 3 questions on 2026-12-08; the questions m
 | פחמן דו-חמצני | כמעט 0% | כ-4% |
 | חנקן | כ-78% | כ-78% |
 
-## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 1]
 
 למה אפשר להציל אדם בהנשמה מפה לפה, אף שאנחנו נושפים לתוכו אוויר שכבר נשמנו?
 
