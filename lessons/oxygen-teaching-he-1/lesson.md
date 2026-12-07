@@ -404,7 +404,7 @@ status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet 
 - Solution: כבר לפני אירוע החמצון הגדול היו בכדור הארץ יצורים זעירים שלא היו זקוקים לחמצן. גם החיידקים הכחוליים עצמם חיו לפני שהיה חמצן באוויר.
 - Why it's right: נכון. היו חיים גם לפני החמצן: יצורים זעירים שלא היו זקוקים לו.
 
-## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 2] [NEW: suggested by Claude]
 
 מלבד המחסור בחמצן לנשימה, מה עוד הפריע ליצורים חיים להתפתח, לפני שנוצרה שכבת האוזון?
 
@@ -417,7 +417,7 @@ status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet 
 - Solution: לפני שנוצרה שכבת האוזון, קרינה מזיקה מהשמש הגיעה עד פני כדור הארץ. רק אחרי שמהחמצן נוצרה שכבת האוזון, שבולעת את רוב הקרינה הזו, יצורים חיים יכלו לצאת מהים ולחיות גם על היבשה.
 - Why it's right: נכון. בלי שכבת האוזון, הקרינה המזיקה של השמש הגיעה עד פני הקרקע.
 
-### Check-again question [LEVEL 1]
+### Check-again question [LEVEL 2]
 
 איזו שכבה גבוה בשמיים מגינה עלינו היום מרוב הקרינה המזיקה של השמש?
 
