@@ -307,7 +307,7 @@ status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet 
 - חנקן
 - אין גז כזה: האוויר יוצא כמו שנכנס
 
-## [QUESTION: number] [LEVEL 1] [NEW: suggested by Claude]
+## [QUESTION: number] [LEVEL 2] [NEW: suggested by Claude]
 
 לפי הטבלה, כמה ליטר חמצן יש בערך ב-100 ליטר של אוויר שנשפנו?
 
@@ -318,7 +318,7 @@ status: draft (text approved by Gil, 2026-12-07; questions marked [NEW] not yet 
 - Solution: באוויר שאנחנו נושפים יש כ-16% חמצן, כלומר 16 ליטר מכל 100 ליטר.
 - Why it's right: נכון. 16% פירושו 16 מתוך 100, ולכן ב-100 ליטר אוויר נשוף יש כ-16 ליטר חמצן.
 
-### Check-again question [LEVEL 1]
+### Check-again question [LEVEL 2]
 
 לפי הטבלה, כמה ליטר פחמן דו-חמצני יש בערך ב-100 ליטר של אוויר שנשפנו?
 
