@@ -63,6 +63,38 @@ function fieldsOf(lines) {
   return { fields, choices, tips, spots, extraCards, pairs, extraItems, sentences }
 }
 
+// Lines of a question that the loading program would leave out without saying so. This follows readBody in
+// tools/lib/lesson-parser.mjs: a line starting with "- " is read as an answer choice, and only multiple choice
+// questions have choices; and text written after the first choice or "- " line is not part of the question text.
+function lostLines(lines, type) {
+  const lost = []
+  let lastField = null
+  let seen = false
+  let pastChoices = false
+  for (const { text, raw = text, n } of lines) {
+    if (text.startsWith('>')) continue
+    if (text === '---') { lastField = null; continue }
+    const f = text.match(FIELD)
+    if (f) {
+      const key = f[1].toLowerCase()
+      if (key === 'hint' || key === 'solution' || key === 'tip') pastChoices = true
+      lastField = ['tip', 'spot', 'extra card', 'pair', 'extra item', 'sentence'].includes(key) ? null : key
+      seen = true
+      continue
+    }
+    if (lastField && /^\s+\S/.test(raw)) continue
+    if (/^- /.test(text) && !pastChoices) {
+      if (type !== 'QUESTION: multiple choice') lost.push({ n, text, why: 'choice' })
+      seen = true
+      lastField = null
+      continue
+    }
+    lastField = null
+    if (seen && text) lost.push({ n, text, why: 'after' })
+  }
+  return lost
+}
+
 function checkLesson(target) {
   const out = { errors: [], warnings: [], notes: [] }
   const err = (n, msg) => out.errors.push(n ? `line ${n}: ${msg}` : msg)
@@ -158,7 +190,7 @@ function checkLesson(target) {
       continue
     }
     const target = block.checkAgain.length ? block.checkAgain[block.checkAgain.length - 1].lines : block.lines
-    target.push({ text: text.trim(), n })
+    target.push({ text: text.trim(), raw: text, n })
   }
 
   if (!isMaterials && topics.length === 1 && topics[0].name.startsWith('(whole lesson')) {
@@ -258,6 +290,7 @@ function checkLesson(target) {
   if (level && !isExam && [2, 3].includes(lessonLevel) && level < lessonLevel) err(b.n, `The ${what} is level ${level}, below the lesson's level ${lessonLevel}: a lesson's questions are at its level or above (REQ-4.32).`)
 
     checkQuestionBody(b.type, fields, choices, b.n, what, err)
+    reportLost(lostLines(b.lines, b.type), what)
 
     // Help tips (REQ-6.15): "- Tip: title | text", never in exams, never the answer
     if (tips.length) {
@@ -388,6 +421,7 @@ function checkLesson(target) {
         const caf = fieldsOf(ca.lines)
         const caType = caf.fields.answer ? 'QUESTION: number' : 'QUESTION: multiple choice'
         checkQuestionBody(caType, caf.fields, caf.choices, ca.n, 'check-again question', err)
+        reportLost(lostLines(ca.lines, caType), 'check-again question')
         if (ca.tags.some((t) => t.startsWith('NEW'))) newTags++
       }
       b.topic.autoQuestions++
@@ -413,6 +447,15 @@ function checkLesson(target) {
   out.notes.push(`${tipCount} help tip(s); ${noTips} question(s) without tips.`)
   out.notes.push(`${topics.length} topic(s), ${blocks.length} blocks, ${blocks.filter((b) => b.type.startsWith('QUESTION')).length} questions.`)
   return { file, ...out }
+
+  // Text the student would never see is an error: a lesson must not lose words without saying so.
+  function reportLost(lost, what) {
+    for (const l of lost) {
+      const shown = `"${l.text.slice(0, 50)}${l.text.length > 50 ? '…' : ''}"`
+      if (l.why === 'choice') err(l.n, `The ${what} has a line starting with "- " (${shown}). In this kind of question such lines are left out: only multiple choice questions use "- " lines, as choices. For a list inside the question, number it instead (1. 2. 3.).`)
+      else err(l.n, `The ${what} has text after its choices or "- " lines (${shown}). It would be left out: write all the question text before the first choice or "- " line.`)
+    }
+  }
 
   function checkQuestionBody(type, fields, choices, n, what, error) {
     if (type === 'QUESTION: multiple choice') {

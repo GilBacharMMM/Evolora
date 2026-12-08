@@ -151,6 +151,8 @@ Students must answer a question before they can see the rest of the lesson. Ther
 | `## [QUESTION: sorting]` | Sentences the student puts in order, for example the events of a story or the steps of an experiment; checked automatically, like drag and drop | The question, then 3 to 10 `- Sentence:` lines written **in the right order** (the student sees them shuffled), then `- Hint:`, `- Solution:` and `- Why it's right:`. Make the order clear from the sentences themselves (time words, cause and effect), with only one right order. No check-again question. Can be used in exams. |
 | `## [QUESTION: fill in the blanks]` | A text with missing words; checked automatically, blank by blank | The text, with 3 or more underscores for each blank, written right after the text before it (`ה____`). **One kind per question:** typed `____ [זהב \| הזהב]` (all right answers, separated by `\|`), choose in each blank `____ [*זהב, כסף, אלומיניום]` (`*` before the right one), or a word list: blanks without brackets and `- Words: זהב, משקל, ...` in the order of the blanks, with optional `- Extra words:`. Then `- Hint:`, `- Solution:` and `- Why it's right:`. No check-again question. Can be used in exams. Never mix kinds in one question. |
 
+**Lists inside a question:** In a question, a line starting with "- " is an answer choice (multiple choice) or a field like `- Hint:`. **For a list inside the question text, number it (`1.`, `2.`, `3.`), never with "- "**: in other kinds of questions such lines would be left out, and so would any question text written after them. Write all the question text before the first choice or field. The lesson check reports this as an error.
+
 After the type, add the question's **level**, and `[EXTRA]` for extra practice questions:
 
 ```

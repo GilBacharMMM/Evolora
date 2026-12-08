@@ -107,6 +107,12 @@ status: draft 1 (written by Claude on 2026-12-08 from Gil's document, for Gil to
 
 הבר קיבל את פרס נובל לכימיה בשנת 1918, ובוש קיבל אותו בשנת 1931.
 
+## [AUDIO]
+
+- link: https://dts.podtrac.com/redirect.mp3/traffic.libsyn.com/secure/15564a9b-aed7-4095-a422-28ef5c4d966e/best_inventions_of_all_time_ep001.mp3?dest-id=5376420
+- title: The Haber-Bosch Process: How Two Chemists Fed Billions (פודקאסט באנגלית, 14 דקות)
+- intro text: רוצים לשמוע עוד? בפרק הזה של הפודקאסט "Best Inventions of All Time" מספרים איך הבר ובוש הצליחו להפוך את החנקן שבאוויר לדשן. הפרק באנגלית.
+
 ## [QUESTION: multiple choice] [LEVEL 3]
 
 מה עושים בשיטת הבר-בוש?
