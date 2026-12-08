@@ -14,4 +14,7 @@ licence: CC BY-SA 4.0
 2. [TEACHING] great-oxidation-teaching-he-1
    - [PRACTICE] great-oxidation-practice-he-1
 3. [TEACHING] nitrogen-teaching-he-1
+   - [SUMMARY] nitrogen-summary-he-1
+   - [PRACTICE] nitrogen-practice-he-1
+   - [MATERIALS] nitrogen-materials-he-1
 4. [TEACHING] nitrates-teaching-he-1
