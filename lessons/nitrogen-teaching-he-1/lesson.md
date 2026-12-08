@@ -453,9 +453,9 @@ status: draft 1 (written by Claude on 2026-12-08 from Gil's document and picture
 
 ## [IMAGE]
 
-- file: images/guano-close-up.jpg
-- caption: גושים של גואנו על אי מול חופי פרו, עם נוצות של עופות ים. היד מראה את הגודל.
-- source: Acatenazzi, own work, https://commons.wikimedia.org/wiki/File:Guano.jpg, CC BY-SA 3.0
+- file: images/guano-ballestas.jpg
+- caption: איי בייסטס (Ballestas) מול חופי פרו היום: הסלעים לבנים מגואנו, הלשלשת של עופות הים שחיים עליהם. על הסלע נח אריה ים.
+- source: BlackNose (Panoramio), https://commons.wikimedia.org/wiki/File:Guano_field_on_Ballestas_-_panoramio.jpg, CC BY 3.0
 
 ## [IMAGE]
 
