@@ -10,7 +10,7 @@ licence: CC BY-SA 4.0
 type: teaching lesson
 level: 3
 minimum questions per topic: 2 (default; the teacher can change it when assigning)
-status: draft (Gil approved everything on 2026-12-08; topic 1 moved here from oxygen-teaching-he-1 on 2026-12-08, for Gil's review)
+status: draft (Gil approved the iron part, Gil's comments and the topic 3 questions on 2026-12-08; topic 1, moved here from oxygen-teaching-he-1, waits for Gil's final look)
 ---
 
 # [TOPIC 1: איך הגיע החמצן לאוויר?]
@@ -201,7 +201,7 @@ status: draft (Gil approved everything on 2026-12-08; topic 1 moved here from ox
 - caption: אפריקה ואמריקה הדרומית לפני כ-200 מיליון שנה, קרובות זו לזו. אותם סלעים, ומאובנים של אותו זוחל (מזוזאורוס) ושל אותו צמח (גלוסופטריס), נמצאים בשני הצדדים, בדיוק במקומות שנגעו זה בזה.
 - source: AI-generated (drawn by Claude)
 
-## [QUESTION: multiple choice] [LEVEL 3] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 3]
 
 בסלעי הברזל המפוספסים, איזה מדע עזר לאיזה מדע?
 
@@ -223,7 +223,7 @@ status: draft (Gil approved everything on 2026-12-08; topic 1 moved here from ox
 - הביולוגיה עזרה לביולוגיה: המאובנים לימדו אותנו על חיידקים
 - אף מדע לא עזר למדע אחר
 
-## [QUESTION: multiple choice] [LEVEL 3] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 3]
 
 למה המאובנים של מזוזאורוס בשני צידי האוקיינוס האטלנטי הם ראיה טובה לכך שאפריקה ואמריקה הדרומית היו מחוברות?
 
