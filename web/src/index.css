@@ -3574,3 +3574,181 @@ details.image-source summary {
 @media print {
   article.lesson { zoom: 1 !important; }
 }
+
+/* The course editor (REQ-4.38, D-123): the course's lessons first (left in English, right in
+   Hebrew and Arabic: the grid follows the page direction), all lessons next to it. */
+.course-new,
+.course-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.course-new label,
+.course-details label:not(.course-public) {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+}
+.course-new input,
+.course-new textarea,
+.course-details input:not([type='checkbox']),
+.course-details textarea,
+.course-search input {
+  font: inherit;
+  font-weight: 400;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--white);
+  width: 100%;
+  box-sizing: border-box;
+}
+.course-public {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.course-row-description {
+  display: block;
+}
+.unsaved-mark {
+  color: var(--accent-text);
+  background: var(--accent-light);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 14px;
+}
+.course-editor-page {
+  max-width: 1320px;
+}
+.course-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .course-editor {
+    grid-template-columns: 1fr;
+  }
+}
+.course-lines,
+.course-library {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.course-library {
+  position: sticky;
+  top: 12px;
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+}
+.course-line-list,
+.library-lessons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.course-line {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 8px 10px;
+  background: var(--white);
+}
+.course-line.dragging {
+  opacity: 0.45;
+}
+.course-line.drop-before {
+  box-shadow: 0 -3px 0 var(--primary);
+}
+.course-line.drop-after {
+  box-shadow: 0 3px 0 var(--primary);
+}
+.course-line-main,
+.course-under li,
+.library-lesson-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.drag-handle {
+  cursor: grab;
+  color: var(--slate);
+  font-size: 18px;
+  user-select: none;
+}
+.course-line-number {
+  font-weight: 700;
+  min-width: 1.6em;
+}
+.course-line-title {
+  flex: 1 1 12em;
+  min-width: 0;
+}
+.course-line-actions {
+  display: flex;
+  gap: 4px;
+}
+.icon-button {
+  font: inherit;
+  font-size: 17px;
+  line-height: 1;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: var(--white);
+  color: var(--ink);
+  cursor: pointer;
+}
+.icon-button:hover:not(:disabled) {
+  background: var(--primary-faint);
+}
+.icon-button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.icon-button.remove {
+  color: var(--fire);
+}
+.course-under {
+  list-style: none;
+  margin: 8px 0 0;
+  padding-inline-start: 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.course-under-removed {
+  font-style: italic;
+}
+.library-lesson {
+  border-bottom: 1px solid var(--line);
+  padding-block: 8px;
+}
+.library-lesson-description {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+.library-lesson-tags {
+  margin: 4px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.tag-chip {
+  font-size: 12px;
+  background: var(--primary-faint);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.in-course {
+  white-space: nowrap;
+}

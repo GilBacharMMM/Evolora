@@ -12,6 +12,9 @@ export interface LessonDetails {
   licence: string
   type: LessonType
   minimumPerTopic: number | null
+  // For finding the lesson in the course editor (REQ-4.39).
+  description?: string
+  tags?: string[]
 }
 
 export interface Tip {
@@ -92,5 +95,7 @@ export interface Course {
   id: string
   title: string
   language: 'he' | 'ar' | 'en'
-  items: (CourseEntry & { kind: 'teaching' | 'exam'; practice: CourseEntry[] })[]
+  description?: string
+  // A practice lesson or exam may stand on a line of its own (REQ-4.38).
+  items: (CourseEntry & { kind: 'teaching' | 'exam' | 'practice'; practice: CourseEntry[] })[]
 }

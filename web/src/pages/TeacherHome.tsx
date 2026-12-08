@@ -71,6 +71,11 @@ export function TeacherHome() {
               {newComments ? <span className="count-badge">{t('comments.newCount', { count: newComments })}</span> : null}
             </button>
           )}
+          {role === 'admin' && (
+            <button type="button" className="button secondary" onClick={() => navigate('/admin/courses')}>
+              {t('courseEditor.title')}
+            </button>
+          )}
           <button type="button" className="button secondary" onClick={() => navigate('/teacher/comments')}>
             {t('comments.mineTitle')}
           </button>

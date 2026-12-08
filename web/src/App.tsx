@@ -18,6 +18,8 @@ const LessonPlayer = lazyFresh(() => import('./pages/LessonPlayer').then((m) => 
 const TeacherClass = lazyFresh(() => import('./pages/TeacherClass').then((m) => ({ default: m.TeacherClass })))
 const TeacherCourses = lazyFresh(() => import('./pages/TeacherCourses').then((m) => ({ default: m.TeacherCourses })))
 const Comments = lazyFresh(() => import('./pages/Comments').then((m) => ({ default: m.Comments })))
+const CourseList = lazyFresh(() => import('./pages/CourseEditor').then((m) => ({ default: m.CourseList })))
+const CourseEditor = lazyFresh(() => import('./pages/CourseEditor').then((m) => ({ default: m.CourseEditor })))
 const follow = () => import('./pages/TeacherFollow')
 const ClassDashboard = lazyFresh(() => follow().then((m) => ({ default: m.ClassDashboard })))
 const GradeTable = lazyFresh(() => follow().then((m) => ({ default: m.GradeTable })))
@@ -113,6 +115,14 @@ function Screens() {
         </Suspense>
       ) : (
         <Message text={t('common.teachersOnly')} />
+      )
+    case 'courseList':
+    case 'courseEditor':
+      // The course editor is for system admins only, for now (REQ-4.38, D-123).
+      return session.role === 'admin' ? (
+        <Suspense fallback={loading}>{route.name === 'courseList' ? <CourseList /> : <CourseEditor key={route.courseId} courseId={route.courseId} />}</Suspense>
+      ) : (
+        <Message text={t('courseEditor.adminOnly')} />
       )
     case 'teacherSettings':
       return isTeacher ? <TeacherSettings /> : <Message text={t('common.teachersOnly')} />
