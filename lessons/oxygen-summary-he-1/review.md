@@ -1,6 +1,6 @@
 # Review report: oxygen summary (REQ-4.36, D-113)
 
-Written by Claude on 2026-12-08. It compares the summary (`oxygen-summary-he-1`) with the teaching lesson (`oxygen-teaching-he-1`). There is no exam on this topic yet. Run again whenever one of them changes, or when an exam is written.
+Written by Claude on 2026-12-08. Updated on 2026-12-08: the Great Oxidation Event moved out of the oxygen lesson into its own level 3 lesson, and the oxygen lesson got a photosynthesis topic instead. It compares the summary (`oxygen-summary-he-1`) with the teaching lesson (`oxygen-teaching-he-1`). There is no exam on this topic yet. Run again whenever one of them changes, or when an exam is written.
 
 ## (a) Important material of the teaching lesson: is it in the summary?
 
@@ -12,10 +12,9 @@ Written by Claude on 2026-12-08. It compares the summary (`oxygen-summary-he-1`)
 | Volume versus mass | Yes: topic 1, note box |
 | Properties: gas, no colour, smell or taste; doesn't burn but helps burning; dissolves a little in water; the glowing-splint test | Yes: topic 2 |
 | Breathing: lungs, blood, energy from food, carbon dioxide; the table of inhaled and exhaled air; mouth-to-mouth; plants breathe too | Yes: topic 4 |
-| The Great Oxidation Event (topic 5) | Left out (Gil, 2026-12-08: no history in a summary) |
-| Uses: medicine, pressure chamber, steel, welding and cutting, divers and astronauts; the safety note | Yes: topic 5 |
-| Making oxygen in the lab: hydrogen peroxide and yeast; electrolysis with baking soda | Yes: topic 6, with the electrolysis picture (added by Gil's choice, 2026-12-08) |
-| Photosynthesis as the source of the oxygen in the air (plants, algae, חיידקים כחוליים) | Yes: topic 3 (added by Gil's choice, 2026-12-08), without the history of the Great Oxidation Event |
+| Photosynthesis (topic 5): what plants take in and give out, chlorophyll, light needed, half the oxygen from the sea | Yes: topic 3 (chlorophyll and "only in light" not in the summary) |
+| Uses (topic 6): medicine, pressure chamber, steel, welding and cutting, divers and astronauts; the safety note | Yes: topic 5 |
+| Making oxygen in the lab (topic 7): hydrogen peroxide and yeast; electrolysis with baking soda | Yes: topic 6, with the electrolysis picture (added by Gil's choice, 2026-12-08) |
 
 ## (b) Exam questions: does the summary cover each one?
 
