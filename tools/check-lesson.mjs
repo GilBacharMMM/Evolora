@@ -19,7 +19,7 @@ const NOT_IN_SUMMARY = /^(QUESTION|VIDEO$|AUDIO$|SIMULATION$)/
 // The only blocks teaching materials may have (REQ-4.37, D-118): links, each with its title.
 const IN_MATERIALS = new Set(['VIDEO', 'AUDIO', 'SIMULATION', 'LINK LIST'])
 const LANGUAGES = ['he', 'ar', 'en']
-const FIELD = /^- (Hint|Solution|Why it's right|Answer|Unit|Grading instructions|Tip|Spot|Extra card|Pair|Extra item|Sentence|Words|Extra words|file|caption|source|link|title|start|end|intro text|instructions for the student):\s*(.*)$/i
+const FIELD = /^- (Hint|Solution|Why it's right|Answer|Unit|Grading instructions|Tip|Spot|Extra card|Pair|Extra item|Sentence|Words|Extra words|file|caption|source|link|title|start|end|subtitles|intro text|instructions for the student):\s*(.*)$/i
 const NUMBER = /^-?\d+(\.\d+)?$/
 const TIME = /^\d{1,2}:\d{2}(:\d{2})?$/
 
@@ -209,6 +209,7 @@ function checkLesson(target) {
         if (!fields.link || !/(youtube\.com\/watch\?v=|youtu\.be\/)/.test(fields.link.value)) err(b.n, 'Video: a YouTube "link" is missing or not a YouTube link.')
         if (!fields.title) err(b.n, 'Video: the "title" line is missing.')
         if (!fields.source) err(b.n, 'Video: the "source" line (the YouTube channel) is missing (REQ-4.23).')
+        if (fields.subtitles && !/^[a-z]{2}$/.test(fields.subtitles.value)) err(fields.subtitles.n, 'Video: "subtitles" must be a two-letter language code, like he, ar or en (REQ-4.23, D-124).')
         for (const k of ['start', 'end']) {
           if (fields[k] && fields[k].value && !fields[k].value.startsWith('(') && !TIME.test(fields[k].value)) err(fields[k].n, `Video: "${k}" must be a time like 1:20.`)
         }

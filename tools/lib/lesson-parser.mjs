@@ -18,7 +18,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 
-const FIELD = /^- (Hint|Solution|Why it['’]s right|Answer|Unit|Grading instructions|Tip|Spot|Extra card|Pair|Extra item|Sentence|Words|Extra words|file|caption|source|link|title|start|end|intro text|instructions for the student):\s*(.*)$/i
+const FIELD = /^- (Hint|Solution|Why it['’]s right|Answer|Unit|Grading instructions|Tip|Spot|Extra card|Pair|Extra item|Sentence|Words|Extra words|file|caption|source|link|title|start|end|subtitles|intro text|instructions for the student):\s*(.*)$/i
 const LATEX = /\\[a-zA-Z]+|\^|_\{/
 const WORDS = /[֐-׿؀-ۿA-Za-z]{2,}/
 const TYPE_KEYS = {
@@ -291,6 +291,7 @@ export function parseLesson(target) {
             source: body.fields.source || '',
             start: seconds(body.fields.start),
             end: seconds(body.fields.end),
+            subtitles: body.fields.subtitles || null,
           }
         case 'AUDIO':
           return { type: 'audio', link: body.fields.link || null, file: body.fields.file || null, title: body.fields.title || '', intro: body.fields['intro text'] || '' }

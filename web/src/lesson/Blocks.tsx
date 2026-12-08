@@ -136,7 +136,7 @@ function ImageBlock({ block }: { block: Extract<Block, { type: 'image' }> }) {
 
 function VideoBlock({ block }: { block: Extract<Block, { type: 'video' }> }) {
   if (!block.youtubeId) return null
-  return <VideoPlayer youtubeId={block.youtubeId} title={block.title} source={block.source} start={block.start} end={block.end} />
+  return <VideoPlayer youtubeId={block.youtubeId} title={block.title} source={block.source} start={block.start} end={block.end} subtitles={block.subtitles ?? null} />
 }
 
 function AudioBlock({ block }: { block: Extract<Block, { type: 'audio' }> }) {

@@ -337,6 +337,9 @@ YouTube videos are shown with YouTube's own player, **embedded in the lesson win
 - pastes the YouTube link
 - may set a **start time** and an **end time** (for example, 1:20 to 3:05), when only part of the video is needed; the player then starts and stops there
 - records the **source**: the channel name, filled in automatically from the link
+- may ask for **subtitles** in a language (for example Hebrew), for a video in another language; the video then starts with subtitles in that language already on (D-124)
+
+**Subtitles (D-124):** if the video has its own subtitles in the chosen language, those are shown. Otherwise YouTube translates the video's subtitles automatically; this translation is made by a machine, so it can be awkward. The student can turn the subtitles off with the player's CC button. If YouTube can't show subtitles in that language, the video still plays, without them.
 
 Evolora uses YouTube's **privacy-enhanced mode**, which doesn't store tracking information about the student until they press play. Ads may appear before or during some videos; see decision D-32. If a video's owner doesn't allow it to be embedded, the student sees a button that opens it on YouTube instead.
 
@@ -345,6 +348,8 @@ Evolora uses YouTube's **privacy-enhanced mode**, which doesn't store tracking i
 - [ ] A creator sets start 0:30 and end 1:00; as a student, the video starts at 0:30 and stops at 1:00.
 - [ ] Under each video, the student sees its source (the channel name), and clicking it opens the video on YouTube.
 - [ ] A video whose owner doesn't allow embedding shows an "Open on YouTube" button instead of an error.
+- [ ] In the oxygen lesson, the photosynthesis video (in English) starts with Hebrew subtitles on, without the student touching anything; the CC button turns them off.
+- [ ] A video without a subtitles request starts with no subtitles, as before.
 
 **REQ-4.22: Type-a-number questions** (Priority 1: must have)
 A new question type: the student types a number, and Evolora checks it automatically. The creator enters the correct answer and the unit (for example, "ס\"מ"), which is shown next to the box. An answer is accepted if it is correct to one digit after the decimal point: it may differ from the exact answer by up to 0.1. For example, if the exact answer is 11.46, then 11.5 and 11.4 are accepted, but 11 is not.

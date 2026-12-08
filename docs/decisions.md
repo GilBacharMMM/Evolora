@@ -1380,3 +1380,11 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Decision:** written into REQ-4.38 and REQ-4.39, with notes in REQ-4.10, REQ-2.2 and REQ-5.8. Also (Claude): changes are kept only on Save, and a Save over someone else's newer save is refused; changing only a lesson's tags or description doesn't make a new lesson version; a course made in the editor gets a made-up name (for example `course-k3f9q2`), which is also its course file's name; the course's language, subject and grade come from its first lesson.
 **Reason:** Gil will step back in the future, and courses people make in Evolora must stay without Claude. Searching needs words beyond the title, and lesson names already tie each teaching lesson to its other lessons.
 **Affects:** REQ-4.38, REQ-4.39, REQ-4.10, REQ-2.2, REQ-2.3, REQ-5.8, D-37, D-72; system-design; lessons/README.md; the teacher kit
+
+### D-124: Subtitles in the student's language for a video
+**Date:** 2026-12-08 · **Status:** Decided · **Decided by:** Gil
+**Context:** The photosynthesis video Gil chose for the oxygen lesson is in English and has no Hebrew subtitles, only English subtitles that YouTube makes automatically. Gil asked whether it can play with Hebrew subtitles. Claude tested it: YouTube's player can translate those subtitles into Hebrew automatically, and Evolora can switch this on when the video starts. The translation is readable but machine-made. The way to switch it on is not one YouTube officially documents, so it may stop working one day.
+**Options considered:** subtitles chosen **per video, in the lesson** (Gil's choice); always on for every video in a language other than the lesson's; not now.
+**Decision:** a video in a lesson can ask for subtitles in a language (`- subtitles: he` in the lesson file). The video then starts with subtitles in that language: the video's own subtitles in that language if it has them, otherwise YouTube's automatic translation. The student can turn them off. If it fails, the video plays without subtitles. Written into REQ-4.23.
+**Reason:** many good science videos are in English; grade 7 students understand them better with Hebrew subtitles, and only the lesson's writer knows which videos need them.
+**Affects:** REQ-4.23; lessons/README.md; the teacher kit

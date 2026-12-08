@@ -130,7 +130,7 @@ Each block starts with a second-level heading in square brackets. Only these blo
 | `## [IMAGE]` | An image | `- file: images/<name>`, `- caption: ...`, `- source: ...` (see "Images") |
 | `## [TABLE]` | A table | A Markdown table |
 | `## [FORMULA]` | A formula, shown on its own line | Line 1: the formula in plain symbols (for example `S = π × R²`). Line 2: the same in LaTeX (for example `S = \pi R^2`) |
-| `## [VIDEO]` | A YouTube video, played inside the lesson | `- link:`, `- title:`, `- source:` (the YouTube channel), optional `- start:` and `- end:` (like `1:20`) to show only part of it |
+| `## [VIDEO]` | A YouTube video, played inside the lesson | `- link:`, `- title:`, `- source:` (the YouTube channel), optional `- start:` and `- end:` (like `1:20`) to show only part of it, optional `- subtitles: he` (or `ar`, `en`) for a video in another language: it starts with subtitles in that language, translated automatically by YouTube if the video has none of its own |
 | `## [AUDIO]` | An audio file or link | `- link:` (or `- file:`), `- title:`, `- intro text:` |
 | `## [SIMULATION]` | An interactive simulation website | `- link:`, `- title:`, `- instructions for the student:` |
 | `## [LINK LIST]` | Further-reading links | A list of `- name: link` |
@@ -241,7 +241,7 @@ Then check it and tell the teacher what you found, as a short report: (a) import
 
 ## Teaching materials
 Teaching materials (`type: teaching materials`, folder `<topic>-materials-<language>-1`) collect the videos, simulations, recordings and links of one teaching lesson in one place, so students can come back to them. When you write a teaching lesson that has any of these, also write its teaching materials:
-- copy each `[VIDEO]`, `[SIMULATION]`, `[AUDIO]` and `[LINK LIST]` block, with its link and title (a video keeps its source, start and end); they stay in the teaching lesson too
+- copy each `[VIDEO]`, `[SIMULATION]`, `[AUDIO]` and `[LINK LIST]` block, with its link and title (a video keeps its source, start, end and subtitles); they stay in the teaching lesson too
 - nothing else: no text, pictures or questions, no `instructions for the student`, no `intro text`, no heading inside a link list; give each item a clear title, not a sentence like "watch this"
 - no `level:` line and no minimum questions; topics may divide it, like the teaching lesson
 - if the teaching lesson has none of these blocks, write no teaching materials
@@ -286,7 +286,7 @@ Before the lesson is sent to Gil, check every item:
 6. Every number question has `Answer` and `Unit`, and you checked the answer twice.
 7. Every open and audio question has grading instructions.
 8. Every image file exists in `images/`, and every image block has a caption and an allowed source. Every picture that belongs to a question is inside the question, not in an image block after it.
-9. Every video has a link, title and source; the questions about it come right after it.
+9. Every video has a link, title and source; the questions about it come right after it. For a video in another language than the lesson, ask the teacher whether to add `- subtitles:` with the lesson's language; either way, its title says the language (for example "(באנגלית, עם כתוביות בעברית)").
 10. No `[NEW: suggested by Claude]` tags are left, and no 🟦 questions to the teacher are left unanswered. (Notes addressed to Gil may stay.)
 11. No real students' personal details anywhere.
 12. Every question (except in exams) has 1 to 3 help tips, and no tip gives away its question's answer.

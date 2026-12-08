@@ -20,5 +20,6 @@ status: draft (photosynthesis video added 2026-12-08, marked [NEW])
 ## [VIDEO] [NEW: suggested by Claude]
 
 - link: https://youtu.be/H3om1WfNEEU
-- title: פוטוסינתזה
+- title: פוטוסינתזה (באנגלית, עם כתוביות בעברית)
 - source: ביולוגיה לבגרות (YouTube): "פוטוסינתיזה"
+- subtitles: he
