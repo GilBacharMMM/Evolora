@@ -9,7 +9,7 @@ creator: גיל בכר
 licence: CC BY-SA 4.0
 type: teaching lesson
 minimum questions per topic: 2 (default; the teacher can change it when assigning)
-status: draft 1 (written by Claude on 2026-12-08 from Gil's document and pictures, broad on purpose, for Gil to cut and arrange)
+status: draft (approved by Gil on 2026-12-08; written by Claude from Gil's document and pictures, with Gil's comments, photos and videos)
 ---
 
 # [TOPIC 1: למה החנקן חשוב?]
