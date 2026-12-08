@@ -451,6 +451,18 @@ status: draft 1 (written by Claude on 2026-12-08 from Gil's document and picture
 
 בתוך כמה עשרות שנים הגואנו כמעט נגמר, והחקלאים נאלצו לחפש מקורות אחרים לחנקן.
 
+## [IMAGE]
+
+- file: images/guano-close-up.jpg
+- caption: גושים של גואנו על אי מול חופי פרו, עם נוצות של עופות ים. היד מראה את הגודל.
+- source: Acatenazzi, own work, https://commons.wikimedia.org/wiki/File:Guano.jpg, CC BY-SA 3.0
+
+## [IMAGE]
+
+- file: images/guano-chincha-1865.jpg
+- caption: פועלים כורים גואנו באיי צ'ינצ'ה שבפרו, בערך בשנת 1865. כל ה"הר" שמאחוריהם עשוי גואנו: לשלשת של ציפורים שהצטברה במשך אלפי שנים. שימו לב כמה קטנים האנשים לידו.
+- source: Henry De Witt Moulton, photograph, https://commons.wikimedia.org/wiki/File:Guano_Mining_in_Chincha_Islands_Peru_(1865)_Moulton.jpg, Public domain
+
 ## [NOTE BOX]
 
 היום בני האדם יודעים להפוך את החנקן שבאוויר לחומר שהצמחים יכולים להשתמש בו, וזה הגדיל מאוד את כמות המזון שמגדלים בעולם. בעתיד נלמד על פיתוח התהליך הזה, שהביא למהפכה של ממש ביכולת של האנושות לייצר מזון.
