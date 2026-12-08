@@ -5,7 +5,7 @@ import { db, functions } from './site'
 import { useSession } from './session'
 import type { Course, LessonType } from './lesson/types'
 import { asElement, type Element } from './elements'
-import { dueFor, groupLessons, isLate, lateGrade, lockedByDue, orderStatuses, withoutSkipped, type DueRule, type Order } from './courseOrder'
+import { dueFor, groupLessons, isLate, lateGrade, lockedByDue, orderStatuses, requiredLessons, withoutSkipped, type DueRule, type Order } from './courseOrder'
 
 // A student's work in their classes (REQ-5.6, 5.7, 6.1, 6.4, 6.11, 6.12, system-design 2.6):
 // what each class gave them, and the status of every lesson.
@@ -172,14 +172,16 @@ export async function loadClasswork(uid: string, classIds: string[]): Promise<Cl
     return progressCache.get(lessonId)!
   }
 
-  // Lessons skipped because of the student's level (REQ-4.32, D-109): only their IDs, per class.
-  // If the service can't be reached, nothing is hidden; it still refuses a skipped lesson.
-  const skips = await httpsCallable<unknown, { skips: Record<string, string[]> }>(functions, 'myLevelSkips')({})
-    .then((r) => r.data.skips || {})
-    .catch(() => ({}) as Record<string, string[]>)
+  // Lessons skipped because of the student's level (REQ-4.32, D-109) or taken off their pages by
+  // the teacher (D-121), and the optional (level 3) lessons they get (D-120): only their IDs, per
+  // class. If the service can't be reached, nothing is hidden; it still refuses a skipped lesson.
+  const { skips, optionals } = await httpsCallable<unknown, { skips: Record<string, string[]>; optional?: Record<string, string[]> }>(functions, 'myLevelSkips')({})
+    .then((r) => ({ skips: r.data.skips || {}, optionals: r.data.optional || {} }))
+    .catch(() => ({ skips: {} as Record<string, string[]>, optionals: {} as Record<string, string[]> }))
   const classes = await Promise.all(
     classIds.map(async (classId): Promise<ClassWork | null> => {
       const skipped = new Set(skips[classId] || [])
+      const optional = new Set(optionals[classId] || [])
       try {
         const c = await getDoc(doc(db, 'classes', classId))
         if (!c.exists()) return null
@@ -206,12 +208,14 @@ export async function loadClasswork(uid: string, classIds: string[]): Promise<Cl
           // date and lateness (REQ-5.9), and its grade when they may see it (REQ-5.22).
           const describe = (e: { lessonId: string; title: string; type: LessonType }, p: P, status: Status): WorkLesson => {
             // A summary lesson or teaching materials have no grade and are never late or locked by a
-            // due date (REQ-4.36, D-113, REQ-4.37, D-118).
+            // due date (REQ-4.36, D-113, REQ-4.37, D-118); an optional (level 3) lesson has a grade
+            // but is never late or locked either (D-120).
             const summary = e.type === 'summary' || e.type === 'materials'
+            const noDue = summary || optional.has(e.lessonId)
             const show = !summary && gradesShown(a.grades, e.type)
             const rule = ruleFor(e.lessonId, a)
-            const due = summary ? null : dueFor(rule, uid)
-            const byDue = !summary && lockedByDue(rule, due, p.finished, now) && !p.notes
+            const due = noDue ? null : dueFor(rule, uid)
+            const byDue = !noDue && lockedByDue(rule, due, p.finished, now) && !p.notes
             // Exams (REQ-4.26, 5.23): open only when the teacher opens them or inside their time window,
             // whatever the course order; done once submitted.
             if (e.type === 'exam') {
@@ -258,12 +262,12 @@ export async function loadClasswork(uid: string, classIds: string[]): Promise<Cl
             const finished = new Set(order.filter((_, i) => progress[i].finished))
             const started = new Set(order.filter((_, i) => progress[i].started))
             // Assignments from before course orders open one after another (D-55).
-            const statuses = orderStatuses(course.items, a.order || 'oneByOne', finished, started, openedEarly)
+            const statuses = orderStatuses(course.items, a.order || 'oneByOne', finished, started, openedEarly, optional)
             const info = (e: { lessonId: string; title: string; type: LessonType }) => describe(e, pOf(e.lessonId), statuses.get(e.lessonId)!)
             const items = course.items.map((it) => ({ ...info(it), practice: it.practice.map(info) }))
-            // Summaries and teaching materials are not required, so they don't count in the course's progress (REQ-4.36, 4.37).
-            const summaries = new Set(course.items.flatMap((it) => it.practice.filter((p) => ['summary', 'materials'].includes((p as { type?: string }).type || '')).map((p) => p.lessonId)))
-            const required = order.filter((id) => !summaries.has(id))
+            // Summaries, teaching materials and optional (level 3) lessons are not required, so they
+            // don't count in the course's progress (REQ-4.36, 4.37, 4.32).
+            const required = requiredLessons(course.items, optional)
             const done = required.filter((id) => finished.has(id)).length
             courses.push({
               courseId: course.id,
@@ -297,6 +301,7 @@ export async function loadClasswork(uid: string, classIds: string[]): Promise<Cl
               new Set(found.filter((f) => f.p.finished).map((f) => f.lessonId)),
               new Set(found.filter((f) => f.p.started).map((f) => f.lessonId)),
               openedEarly,
+              optional,
             )
             for (const f of found) singles.push({ ...describe(f, f.p, statuses.get(f.lessonId)!), language: f.language, givenAt })
           }

@@ -119,7 +119,7 @@ try {
     check('the flag says which question caused it', o.flags.some((f) => f.uid === 'test-student-2' && f.questionId === choiceQ.id && f.open))
     // The course's order as it is now (Gil puts new lessons into the math course), so the progress
     // map's "next" is the first lesson of the course the student hasn't finished.
-    const order = o.courses.find((c) => c.courseId === 'circles-demo').order
+    const order = o.courses.find((c) => c.courseId === 'circles-demo').required
     const p4 = row('test-student-4').positions['circles-demo']
     check('the progress map shows Test Student 4 finished the first circles lesson', p4 && p4.done === 1 && p4.current === order.find((l) => l !== 'circles-teaching-he-1'), JSON.stringify(p4))
     const p2 = row('test-student-2').positions['circles-demo']

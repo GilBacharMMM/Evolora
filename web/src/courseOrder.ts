@@ -21,9 +21,20 @@ const isSummary = (p: { type?: string }) => p.type === 'summary' || p.type === '
 // - any order: everything is open.
 // A summary lesson (REQ-4.36, D-113) or teaching materials (REQ-4.37, D-118) open when its teaching lesson is finished and never holds back
 // the lessons after it.
+// Optional lessons (level 3, REQ-4.32, D-120) may be skipped: an optional lesson opens when the
+// next lesson would, and the next lesson opens at the same time, as if the optional one weren't
+// there. The optional practice lessons of an optional teaching lesson open when it is finished; a
+// required one opens with the teaching lesson, so nothing is held back.
 // Always: a finished lesson is done; a lesson the student started, or the teacher opened early for
 // them (REQ-5.20), is open.
-export function orderStatuses(items: OrderItem[], order: Order, finished: Set<string>, started: Set<string>, openedEarly: Set<string> = new Set()): Map<string, Status> {
+export function orderStatuses(
+  items: OrderItem[],
+  order: Order,
+  finished: Set<string>,
+  started: Set<string>,
+  openedEarly: Set<string> = new Set(),
+  optional: Set<string> = new Set(),
+): Map<string, Status> {
   const out = new Map<string, Status>()
   const flat = items.flatMap((it) => [it.lessonId, ...it.practice.map((p) => p.lessonId)])
   const set = (id: string, openByOrder: boolean) => {
@@ -32,16 +43,39 @@ export function orderStatuses(items: OrderItem[], order: Order, finished: Set<st
   if (order === 'any') {
     for (const id of flat) set(id, true)
   } else if (order === 'paired') {
-    items.forEach((it, i) => {
-      set(it.lessonId, i === 0 || finished.has(items[i - 1].lessonId))
-      for (const p of it.practice) set(p.lessonId, finished.has(it.lessonId))
-    })
+    // A teaching lesson opens when the last required teaching lesson before it is finished.
+    let last: string | null = null
+    for (const it of items) {
+      const opens = last === null || finished.has(last)
+      set(it.lessonId, opens)
+      for (const p of it.practice) set(p.lessonId, finished.has(it.lessonId) || (optional.has(it.lessonId) && !optional.has(p.lessonId) && opens))
+      if (!optional.has(it.lessonId)) last = it.lessonId
+    }
   } else {
-    const chain = items.flatMap((it) => [it.lessonId, ...it.practice.filter((p) => !isSummary(p)).map((p) => p.lessonId)])
-    chain.forEach((id, i) => set(id, i === 0 || finished.has(chain[i - 1])))
-    for (const it of items) for (const p of it.practice.filter(isSummary)) set(p.lessonId, finished.has(it.lessonId))
+    // One after another: each lesson opens when the last required lesson before it is finished.
+    let last: string | null = null
+    for (const it of items) {
+      set(it.lessonId, last === null || finished.has(last))
+      const teachingOptional = optional.has(it.lessonId)
+      if (!teachingOptional) last = it.lessonId
+      for (const p of it.practice) {
+        if (isSummary(p)) {
+          set(p.lessonId, finished.has(it.lessonId))
+          continue
+        }
+        const opens = last === null || finished.has(last)
+        set(p.lessonId, teachingOptional && optional.has(p.lessonId) ? finished.has(it.lessonId) : opens)
+        if (!optional.has(p.lessonId)) last = p.lessonId
+      }
+    }
   }
   return out
+}
+
+// The lessons that count for the course being done: all but summaries, teaching materials and
+// optional (level 3) lessons (REQ-4.36, 4.37, 4.32, D-120).
+export function requiredLessons(items: OrderItem[], optional: Set<string> = new Set()): string[] {
+  return items.flatMap((it) => [it.lessonId, ...it.practice.filter((p) => !isSummary(p)).map((p) => p.lessonId)]).filter((id) => !optional.has(id))
 }
 
 // A course without the lessons skipped for the student because of their level (REQ-4.32, D-109):

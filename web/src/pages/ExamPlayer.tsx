@@ -125,7 +125,7 @@ export function ExamPlayer({
   return (
     <main className="page narrow">
       <div className="player-top">
-        <BackButton />
+        <BackButton fromHistory />
         <TextSizeButtons size={textSize} onChange={changeTextSize} />
         {!submitted && exam?.timer && left !== null && (
           <div className={`exam-timer${left <= 5 * 60_000 ? ' ending' : ''}`}>

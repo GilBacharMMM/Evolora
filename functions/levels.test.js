@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { givenByName, lessonLevelOf, notForLevel, orderWithout, questionLevel } from './levels.js'
+import { givenByName, isOptionalLevel, lessonLevelOf, level3DueFlags, notForLevel, optionalCell, orderWithout, questionLevel } from './levels.js'
 
 test('a lesson with no level written is level 1 (REQ-4.32, D-109)', () => {
   assert.equal(lessonLevelOf(undefined), 1)
@@ -41,4 +41,22 @@ test('a course goes on as if a skipped lesson weren\'t there (REQ-5.8)', () => {
   assert.deepEqual(orderWithout(['a', 'b', 'c'], new Set(['b'])), ['a', 'c'])
   assert.deepEqual(orderWithout(['a', 'b'], new Set()), ['a', 'b'])
   assert.deepEqual(orderWithout(['a', 'b'], undefined), ['a', 'b'])
+})
+
+test('level 3 lessons are optional: cells and red flags at the due date (D-120, D-121)', () => {
+  assert.equal(isOptionalLevel(3), true)
+  assert.equal(isOptionalLevel(2), false)
+  assert.equal(isOptionalLevel(undefined), false)
+  assert.deepEqual(optionalCell({ kind: 'notDone', percent: 0 }, null), { kind: 'optionalNotDone', percent: null })
+  assert.deepEqual(optionalCell({ kind: 'notDone', percent: 0 }, { hide: true }), { kind: 'excused', percent: null, hidden: true })
+  assert.deepEqual(optionalCell({ kind: 'grade', percent: 80 }, { hide: false }), { kind: 'grade', percent: 80 }, 'done anyway: the grade shows')
+  const base = { uid: 'u', lessonId: 'L', due: 1000, finished: false, skipped: false, excused: false }
+  const none = () => false
+  assert.equal(level3DueFlags([base], none, 2000).length, 1)
+  assert.equal(level3DueFlags([base], none, 500).length, 0, 'not before the due date')
+  assert.equal(level3DueFlags([{ ...base, due: null }], none, 2000).length, 0, 'no due date, no flag')
+  assert.equal(level3DueFlags([{ ...base, finished: true }], none, 2000).length, 0)
+  assert.equal(level3DueFlags([{ ...base, skipped: true }], none, 2000).length, 0)
+  assert.equal(level3DueFlags([{ ...base, excused: true }], none, 2000).length, 0)
+  assert.equal(level3DueFlags([base], () => true, 2000).length, 0, 'one flag per student and lesson, ever')
 })

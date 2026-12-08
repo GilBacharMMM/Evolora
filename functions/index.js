@@ -24,7 +24,7 @@ import { CLASS_COLORS, ELEMENT_COLORS, validElement, WAIT_MS, afterWrong, makeCo
 import { addDays, alertEmail, groupAlerts, israelDay, weekKey, weekRange, weeklyCheck } from './codealerts.js'
 import { digestEmail, isDue, isLastEmailDay, readPrefs, stopPage, validPrefs } from './digest.js'
 import { fullPlace } from './lessonplace.js'
-import { givenByName, lessonLevelOf, notForLevel, orderWithout, questionLevel } from './levels.js'
+import { givenByName, isOptionalLevel, lessonLevelOf, level3DueFlags, notForLevel, optionalCell, orderWithout, questionLevel } from './levels.js'
 
 // "public" lets the website reach the service; every call still checks who is signed in.
 setGlobalOptions({ region: 'me-west1', maxInstances: 10, invoker: 'public' })
@@ -622,8 +622,15 @@ const validId = (s) => typeof s === 'string' && s.length > 0 && !s.includes('/')
 
 // What the class was given, read once: courses (in course order, D-55), single lessons, openings.
 async function classWork(classRef) {
-  const [assignSnap, openSnap] = await Promise.all([classRef.collection('assignments').get(), classRef.collection('openings').get()])
+  const [assignSnap, openSnap, excuseSnap] = await Promise.all([classRef.collection('assignments').get(), classRef.collection('openings').get(), classRef.collection('excuses').get()])
   const assignments = assignSnap.docs.map((d) => ({ id: d.id, ...d.data() })).sort((a, b) => (toMillis(a.createdAt) || 0) - (toMillis(b.createdAt) || 0))
+  const lessonIds = [...new Set(assignments.flatMap((a) => a.lessonIds || []))]
+  const lessonSnaps = lessonIds.length ? await db.getAll(...lessonIds.map((l) => db.doc(`lessons/${l}`))) : []
+  // Each lesson's level is for the teachers only (REQ-4.32).
+  const levels = await lessonLevels(lessonIds)
+  const lessons = Object.fromEntries(lessonSnaps.filter((s) => s.exists).map((s) => [s.id, { title: s.data().title, type: s.data().type, language: s.data().language, level: levels[s.id] }]))
+  // Level 3 lessons are optional (REQ-4.32, D-120).
+  const optional = (l) => isOptionalLevel(levels[l])
   const courseIds = [...new Set(assignments.filter((a) => a.kind === 'course' && a.courseId).map((a) => a.courseId))]
   const courseSnaps = courseIds.length ? await db.getAll(...courseIds.map((c) => db.doc(`courses/${c}`))) : []
   const courses = courseSnaps
@@ -636,17 +643,13 @@ async function classWork(classRef) {
         language: c.language,
         items: c.items,
         order: c.items.flatMap((it) => [it.lessonId, ...it.practice.map((p) => p.lessonId)]),
-        // The lessons that count for a student's place in the course: summaries are not required (REQ-4.36).
-        required: c.items.flatMap((it) => [it.lessonId, ...it.practice.filter((p) => p.type !== 'summary' && p.type !== 'materials').map((p) => p.lessonId)]),
+        // The lessons that count for a student's place in the course: summaries, teaching materials
+        // and level 3 lessons are not required (REQ-4.36, 4.37, 4.32, D-120).
+        required: c.items.flatMap((it) => [it.lessonId, ...it.practice.filter((p) => p.type !== 'summary' && p.type !== 'materials').map((p) => p.lessonId)]).filter((l) => !optional(l)),
         // Archived when every assignment of this course in the class is archived (REQ-5.21).
         archived: assignments.filter((a) => a.kind === 'course' && a.courseId === s.id).every((a) => a.archived === true),
       }
     })
-  const lessonIds = [...new Set(assignments.flatMap((a) => a.lessonIds || []))]
-  const lessonSnaps = lessonIds.length ? await db.getAll(...lessonIds.map((l) => db.doc(`lessons/${l}`))) : []
-  // Each lesson's level is for the teachers only (REQ-4.32).
-  const levels = await lessonLevels(lessonIds)
-  const lessons = Object.fromEntries(lessonSnaps.filter((s) => s.exists).map((s) => [s.id, { title: s.data().title, type: s.data().type, language: s.data().language, level: levels[s.id] }]))
   const openings = openSnap.docs.map((d) => ({ id: d.id, ...d.data(), createdAt: toMillis(d.data().createdAt) }))
   // The lessons each student was given: whole-class assignments, and those that name them.
   const givenTo = (uid) => {
@@ -660,7 +663,17 @@ async function classWork(classRef) {
   // name, not started. started(lessonId) says whether they have work on it.
   const skippedFor = (uid, studentLevel, started) =>
     new Set(givenTo(uid).lessonIds.filter((l) => notForLevel({ lessonLevel: levels[l] || 1, studentLevel, byName: givenByName(assignments, uid, l), started: started(l) })))
-  return { assignments, courses, lessons, openings, givenTo, skippedFor }
+  // Students excused from a level 3 lesson (REQ-5.19, D-121), by "<uid>__<lessonId>".
+  const excuses = Object.fromEntries(excuseSnap.docs.map((d) => [d.id, d.data()]))
+  const excuseOf = (uid, l) => excuses[progressId(uid, l)] || null
+  // The assignment that sets a lesson's due date for a student (D-60): the latest one given to them
+  // that includes the lesson and has a due date; otherwise the latest one that includes it.
+  const ruleFor = (uid, l) => {
+    const mine = assignments.filter((a) => (a.everyone || (a.studentIds || []).includes(uid)) && (a.lessonIds || []).includes(l)).reverse()
+    // An extension counts only for the student it was given to (D-60, D-101).
+    return mine.find((a) => a.due || a.extensions?.[uid] != null) || mine[0]
+  }
+  return { assignments, courses, lessons, openings, givenTo, skippedFor, optional, excuseOf, ruleFor }
 }
 
 async function classStudents(classRef) {
@@ -740,9 +753,12 @@ export const classOverview = onCallAgreed(async (request) => {
         createdAt: toMillis(f.createdAt),
         clearedAt: toMillis(f.clearedAt),
         clearNote: f.clearNote || null,
+        excused: f.excused || null,
       }
     })
     .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+  // Level 3 lessons not finished by their due date: a red flag for the teacher (D-120).
+  flags.unshift(...(await raiseLevel3Flags(classId, work, current, given, skipped, p, flags)))
 
   // The middle of the class in each course (REQ-5.10): the median number of finished lessons.
   const middles = Object.fromEntries(
@@ -755,13 +771,7 @@ export const classOverview = onCallAgreed(async (request) => {
   const now = Date.now()
   const warnAt = sentBackLimit(data)
   const awayAt = awayLimit(data)
-  // The assignment that sets a lesson's due date for a student (D-60): the latest one given to them
-  // that includes the lesson and has a due date; otherwise the latest one that includes it.
-  const ruleFor = (uid, l) => {
-    const mine = work.assignments.filter((a) => (a.everyone || (a.studentIds || []).includes(uid)) && (a.lessonIds || []).includes(l)).reverse()
-    // An extension counts only for the student it was given to (D-60, D-101).
-    return mine.find((a) => a.due || a.extensions?.[uid] != null) || mine[0]
-  }
+  const ruleFor = work.ruleFor
   const allRows = students.map((s) => {
     const mine = given[s.id]
     let pastDue = false
@@ -769,12 +779,15 @@ export const classOverview = onCallAgreed(async (request) => {
       mine.lessonIds.map((l) => {
         if (skipped[s.id].has(l)) return [l, { kind: 'notForLevel', percent: null, started: false, waiting: 0, tips: 0, sentBackCount: 0, time: null, due: null, late: false }]
         const pr = p(s.id, l)
-        // A summary or teaching materials are never late (REQ-4.36, D-113, REQ-4.37).
-        const isSummary = ['summary', 'materials'].includes(work.lessons[l]?.type)
+        // A summary, teaching materials or a level 3 lesson is never late (REQ-4.36, D-113, REQ-4.37, D-120).
+        const optional = work.optional(l)
+        const isSummary = ['summary', 'materials'].includes(work.lessons[l]?.type) || optional
         const rule = isSummary ? {} : ruleFor(s.id, l) || {}
         const due = isSummary ? null : dueFor(rule, s.id)
         const finishedAt = toMillis(pr?.finishedAt)
-        const base = lessonCell(pr, work.lessons[l]?.type)
+        // A level 3 lesson not finished: "not done" with no number, or "excused" (D-120, D-121).
+        const plain = lessonCell(pr, work.lessons[l]?.type)
+        const base = optional ? optionalCell(plain, work.excuseOf(s.id, l)) : plain
         if (due && !pr?.finished && now > due) pastDue = true
         const late = !!due && (finishedAt ? finishedAt > due : now > due)
         const cell = base.kind === 'grade' ? { ...base, percent: lateGrade(base.percent, rule, due, finishedAt) } : base
@@ -860,7 +873,7 @@ export const classOverview = onCallAgreed(async (request) => {
       ...columns.map((l) => {
         const c = r.cells[l]
         if (!c) return ''
-        return c.kind === 'notForLevel' ? 'not for this level' : c.kind === 'notDone' ? 'not done (0)' : c.kind === 'pending' ? 'pending' : c.kind === 'doneNoGrade' || c.kind === 'summaryDone' ? 'done' : c.kind === 'summaryNotDone' ? 'not done' : c.percent
+        return c.kind === 'notForLevel' ? 'not for this level' : c.kind === 'notDone' ? 'not done (0)' : c.kind === 'pending' ? 'pending' : c.kind === 'doneNoGrade' || c.kind === 'summaryDone' ? 'done' : c.kind === 'summaryNotDone' || c.kind === 'optionalNotDone' ? 'not done' : c.kind === 'excused' ? 'excused' : c.percent
       }),
     ]),
   ])
@@ -986,7 +999,7 @@ export const lessonResults = onCallAgreed(async (request) => {
           { attempts: st.attempts || [], result: st.result, score: st.score, graded: !!st.graded, changedByTeacher: !!st.changedByTeacher, teacherComment: st.teacherComment || null, markup: st.markup || null, teacherAudio: st.teacherAudio || null, audioUrl: st.audioUrl || null, checkAgain: st.checkAgain ? { result: st.checkAgain.result } : null },
         ]),
       )
-      return { id: s.id, name: s.name, cell: lessonCell(pr, lesson.type), states, submitted: !!pr?.submitted, released: !!pr?.released, sentBack: pr?.sentBack || null, earlier: Object.fromEntries(Object.entries(pr?.history || {}).map(([q, h]) => [q, h.length])),
+      return { id: s.id, name: s.name, cell: work.optional(lessonId) ? optionalCell(lessonCell(pr, lesson.type), work.excuseOf(s.id, lessonId)) : lessonCell(pr, lesson.type), states, submitted: !!pr?.submitted, released: !!pr?.released, sentBack: pr?.sentBack || null, earlier: Object.fromEntries(Object.entries(pr?.history || {}).map(([q, h]) => [q, h.length])),
         // The last answer before it was sent back for corrections, with the teacher's marks (D-77).
         previous: Object.fromEntries(
           Object.entries(pr?.history || {}).map(([q, h]) => {
@@ -1025,16 +1038,76 @@ export const gradeAnswer = onCallAgreed(async (request) => {
   })
 })
 
+// With `excuse` ('open' or 'hide'), clearing the red flag of a level 3 lesson not finished by its
+// due date also excuses the student from it (REQ-5.19, D-121): 'open' keeps the lesson open for
+// them, 'hide' takes it off their pages (unless they started it).
 export const clearFlag = onCallAgreed(async (request) => {
-  const { flagId, note } = request.data || {}
+  const { flagId, note, excuse = null } = request.data || {}
   if (!validId(flagId)) throw new HttpsError('invalid-argument', 'Missing flag.')
+  if (excuse !== null && excuse !== 'open' && excuse !== 'hide') throw new HttpsError('invalid-argument', 'Unknown excuse.')
   const ref = db.doc(`flags/${flagId}`)
   const snap = await ref.get()
   if (!snap.exists) throw new HttpsError('not-found', 'No such flag.')
-  await requireClassTeacher(request.auth, snap.data().classId)
+  const f = snap.data()
+  await requireClassTeacher(request.auth, f.classId)
+  if (excuse && (f.kind !== 'level3Skipped' || f.open === false)) throw new HttpsError('failed-precondition', 'Only an open flag of a level 3 lesson can excuse the student.')
   const text = typeof note === 'string' ? note.trim().slice(0, 1000) : ''
-  await ref.update({ open: false, clearedAt: FieldValue.serverTimestamp(), clearedBy: request.auth.uid, clearNote: text || null })
+  const batch = db.batch()
+  batch.update(ref, { open: false, clearedAt: FieldValue.serverTimestamp(), clearedBy: request.auth.uid, clearNote: text || null, ...(excuse ? { excused: excuse } : {}) })
+  if (excuse) batch.set(db.doc(`classes/${f.classId}/excuses/${progressId(f.uid, f.lessonId)}`), { uid: f.uid, lessonId: f.lessonId, hide: excuse === 'hide', flagId, by: request.auth.uid, at: FieldValue.serverTimestamp() })
+  await batch.commit()
   return { ok: true }
+})
+
+// Takes back an excuse from a level 3 lesson (REQ-5.19, D-121): the lesson is "not done" again, and
+// back on the student's pages if it was taken off. No new red flag is raised for it.
+export const takeBackExcuse = onCallAgreed(async (request) => {
+  const { classId, studentId, lessonId } = request.data || {}
+  const { ref } = await requireClassTeacher(request.auth, classId)
+  if (!validId(studentId) || !validId(lessonId)) throw new HttpsError('invalid-argument', 'Missing details.')
+  const excuseRef = ref.collection('excuses').doc(progressId(studentId, lessonId))
+  if (!(await excuseRef.get()).exists) throw new HttpsError('not-found', 'The student was not excused from this lesson.')
+  await excuseRef.delete()
+  return { ok: true }
+})
+
+// Raises a red flag for each level 3 lesson a student hasn't finished by its due date (D-120), once
+// per student and lesson. Each flag has a fixed name, so two dashboards opened at once raise it once.
+// Returns the new flags, as the dashboard lists them.
+async function raiseLevel3Flags(classId, work, students, given, skipped, progressOf, flags) {
+  const now = Date.now()
+  const candidates = students.flatMap((s) =>
+    given[s.id].lessonIds
+      .filter((l) => work.optional(l) && work.lessons[l]?.type !== 'exam')
+      .map((l) => ({ uid: s.id, name: s.name, lessonId: l, due: dueFor(work.ruleFor(s.id, l) || {}, s.id), finished: !!progressOf(s.id, l)?.finished, skipped: skipped[s.id].has(l), excused: !!work.excuseOf(s.id, l) })),
+  )
+  const toRaise = level3DueFlags(candidates, (uid, l) => flags.some((f) => f.uid === uid && f.lessonId === l && f.kind === 'level3Skipped'), now)
+  const raised = []
+  for (const c of toRaise) {
+    const id = `${classId}__level3__${progressId(c.uid, c.lessonId)}`
+    const data = { classId, uid: c.uid, studentName: c.name || '', lessonId: c.lessonId, lessonTitle: work.lessons[c.lessonId]?.title || null, questionId: null, kind: 'level3Skipped', due: c.due, open: true, createdAt: FieldValue.serverTimestamp() }
+    const created = await db.doc(`flags/${id}`).create(data).then(() => true).catch(() => false)
+    if (created) raised.push({ id, uid: c.uid, studentName: data.studentName, lessonId: c.lessonId, lessonTitle: data.lessonTitle, questionId: null, topicName: null, kind: 'level3Skipped', awayCount: null, reasons: null, alsoMinimum: false, open: true, createdAt: now, clearedAt: null, clearNote: null, excused: null })
+  }
+  return raised
+}
+
+// Every hour: red flags for level 3 lessons not finished by their due date (D-120), so the teacher
+// gets them even before opening the class's dashboard.
+export const level3FlagsHourly = onSchedule({ schedule: '10 * * * *', timeZone: 'Asia/Jerusalem' }, async () => {
+  for (const c of (await db.collection('classes').get()).docs) {
+    const [work, students] = await Promise.all([classWork(c.ref), classStudents(c.ref)])
+    if (!Object.keys(work.lessons).some((l) => work.optional(l))) continue
+    const current = students.filter((s) => !s.removed)
+    const given = Object.fromEntries(current.map((s) => [s.id, work.givenTo(s.id)]))
+    const pairs = current.flatMap((s) => given[s.id].lessonIds.filter((l) => work.optional(l)).map((l) => progressId(s.id, l)))
+    const snaps = pairs.length ? await db.getAll(...pairs.map((id) => db.doc(`progress/${id}`))) : []
+    const progress = Object.fromEntries(snaps.filter((x) => x.exists).map((x) => [x.id, x.data()]))
+    const p = (uid, l) => progress[progressId(uid, l)]
+    const skipped = Object.fromEntries(current.map((s) => [s.id, work.skippedFor(s.id, s.level, (l) => !!p(s.id, l))]))
+    const flags = (await db.collection('flags').where('classId', '==', c.id).where('kind', '==', 'level3Skipped').get()).docs.map((d) => ({ uid: d.data().uid, lessonId: d.data().lessonId, kind: 'level3Skipped' }))
+    await raiseLevel3Flags(c.id, work, current, given, skipped, p, flags)
+  }
 })
 
 // Opens one lesson of a course given to the class early, for the whole class or chosen students
@@ -1315,25 +1388,35 @@ export const myWork = onCallAgreed(async (request) => {
 })
 
 // The lessons skipped for the student, per class (REQ-4.32, D-109): above their level there, not
-// given to them by name, not started. Only the lesson IDs, never a lesson's level or their own.
+// given to them by name, not started; and those the teacher excused them from and took off their
+// pages, unless started (D-121). Also the optional lessons they get (level 3, D-120), which open
+// with the next lesson and are never late. Only lesson IDs, never a lesson's level or their own.
 export const myLevelSkips = onCallAgreed(async (request) => {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in first.')
   const uid = request.auth.uid
   const m = await db.doc(`memberships/${uid}`).get()
   const skips = {}
+  const optional = {}
   for (const c of m.exists ? m.data().classIds || [] : []) {
     const assignments = (await db.collection(`classes/${c}/assignments`).get()).docs.map((d) => d.data()).filter((a) => a.everyone || (a.studentIds || []).includes(uid))
     const levels = await lessonLevels(assignments.flatMap((a) => a.lessonIds || []))
     const higher = Object.keys(levels).filter((l) => levels[l] > 1)
     if (!higher.length) continue
     const studentLevel = await classLevel(c, uid)
-    const over = higher.filter((l) => levels[l] > studentLevel && !givenByName(assignments, uid, l))
-    if (!over.length) continue
-    const started = await db.getAll(...over.map((l) => db.doc(`progress/${progressId(uid, l)}`)))
-    const list = over.filter((l, i) => notForLevel({ lessonLevel: levels[l], studentLevel, byName: false, started: started[i].exists }))
+    const candidates = higher.filter((l) => (levels[l] > studentLevel && !givenByName(assignments, uid, l)) || isOptionalLevel(levels[l]))
+    if (!candidates.length) continue
+    const started = Object.fromEntries((await db.getAll(...candidates.map((l) => db.doc(`progress/${progressId(uid, l)}`)))).map((s, i) => [candidates[i], s.exists]))
+    const list = higher.filter((l) => levels[l] > studentLevel && !givenByName(assignments, uid, l) && notForLevel({ lessonLevel: levels[l], studentLevel, byName: false, started: started[l] }))
+    const mine = higher.filter((l) => isOptionalLevel(levels[l]) && !list.includes(l))
+    if (mine.length) {
+      const excuses = await db.getAll(...mine.map((l) => db.doc(`classes/${c}/excuses/${progressId(uid, l)}`)))
+      excuses.forEach((e, i) => e.exists && e.data().hide && !started[mine[i]] && list.push(mine[i]))
+      const shown = mine.filter((l) => !list.includes(l))
+      if (shown.length) optional[c] = shown
+    }
     if (list.length) skips[c] = list
   }
-  return { skips }
+  return { skips, optional }
 })
 
 // Trying a lesson as a teacher (REQ-5.32): answers are checked as for a student, but nothing is

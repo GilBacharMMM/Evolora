@@ -24,7 +24,9 @@ import type { LessonType } from '../lesson/types'
 
 const call = <T,>(name: string, data: unknown) => httpsCallable<unknown, T>(functions, name)(data).then((r) => r.data)
 
-export type Cell = { kind: 'notDone' | 'pending' | 'grade' | 'doneNoGrade' | 'notForLevel' | 'summaryDone' | 'summaryNotDone'; percent: number | null; started: boolean; waiting: number; tips: number; sentBack?: 'review' | 'corrections' | null; sentBackCount?: number; time?: LessonTime | null; due?: number | null; late?: boolean }
+// 'optionalNotDone' and 'excused': a level 3 lesson not finished (D-120), or one the student was
+// excused from (D-121; hidden: taken off the student's pages).
+export type Cell = { kind: 'notDone' | 'pending' | 'grade' | 'doneNoGrade' | 'notForLevel' | 'summaryDone' | 'summaryNotDone' | 'optionalNotDone' | 'excused'; hidden?: boolean; percent: number | null; started: boolean; waiting: number; tips: number; sentBack?: 'review' | 'corrections' | null; sentBackCount?: number; time?: LessonTime | null; due?: number | null; late?: boolean }
 
 // Time on a lesson (REQ-5.33).
 export type LessonTime = { totalMs: number; netMs: number; awayCount: number; awayMs: number }
@@ -82,7 +84,9 @@ export interface Flag {
   lessonTitle: string | null
   questionId: string
   topicName: string | null
-  kind: 'checkAgainWrong' | 'minimumNotReached' | 'examWrong' | 'awayALot' | 'dragWrong' | 'blanksWrong' | 'matchWrong' | 'sortWrong' | 'levelMixed'
+  kind: 'checkAgainWrong' | 'minimumNotReached' | 'examWrong' | 'awayALot' | 'dragWrong' | 'blanksWrong' | 'matchWrong' | 'sortWrong' | 'levelMixed' | 'level3Skipped'
+  // For 'level3Skipped' (D-120): whether the teacher excused the student when clearing it (D-121).
+  excused?: 'open' | 'hide' | null
   awayCount?: number | null
   // For 'levelMixed': the reasons that disagree (D-98).
   reasons?: LevelReason[] | null
@@ -346,8 +350,8 @@ function ProgressMap({ course, student, lessons }: { course: CourseInfo; student
   return (
     <div className="progress-map">
       <div className="map-marks" aria-hidden="true">
-        {/* Summaries are not required, so they are not on the map (REQ-4.36). */}
-        {course.order.filter((l) => student.cells[l]?.kind !== 'notForLevel' && lessons[l]?.type !== 'summary' && lessons[l]?.type !== 'materials').map((l) => {
+        {/* Summaries, teaching materials and level 3 lessons are not required, so they are not on the map (REQ-4.36, 4.37, D-120). */}
+        {course.order.filter((l) => student.cells[l]?.kind !== 'notForLevel' && lessons[l]?.type !== 'summary' && lessons[l]?.type !== 'materials' && lessons[l]?.level !== 3).map((l) => {
           const c = student.cells[l]
           const state = c && c.kind !== 'notDone' ? 'done' : l === pos.current && pos.working ? 'working' : 'ahead'
           return <span key={l} className={`map-mark map-${state}`} title={lessons[l]?.title} />
@@ -437,6 +441,7 @@ function flagText(f: Flag, t: (k: string, o?: Record<string, unknown>) => string
   if (f.kind === 'matchWrong') return t('follow.flagMatch', { question: f.questionId })
   if (f.kind === 'sortWrong') return t('follow.flagSort', { question: f.questionId })
   if (f.kind === 'awayALot') return t('follow.flagAway', { count: f.awayCount ?? 0 })
+  if (f.kind === 'level3Skipped') return t('follow.flagLevel3')
   if (f.kind === 'levelMixed') return t('follow.flagLevelMixed', { reasons: (f.reasons || []).map((r) => reasonText(r, t)).join('; ') })
   return f.kind === 'checkAgainWrong' ? t('follow.flagCheckAgain', { question: f.questionId }) : t('follow.flagMinimum', { topic: f.topicName || '' })
 }
@@ -470,7 +475,7 @@ export function OpenFlags({ classId, flags, onCleared, showStudent = true }: { c
               </span>
               <span className="muted small-note">{when(f.createdAt, i18n.language)}</span>
             </span>
-            <ClearFlag flagId={f.id} onCleared={onCleared} />
+            <ClearFlag flagId={f.id} onCleared={onCleared} excusable={f.kind === 'level3Skipped'} />
           </li>
         ))}
       </ul>
@@ -478,10 +483,13 @@ export function OpenFlags({ classId, flags, onCleared, showStudent = true }: { c
   )
 }
 
-function ClearFlag({ flagId, onCleared }: { flagId: string; onCleared: () => Promise<void> }) {
+// excusable: the red flag of a level 3 lesson not finished by its due date (D-120); clearing it can
+// also excuse the student from the lesson, which stays open for them or disappears (D-121).
+function ClearFlag({ flagId, onCleared, excusable = false }: { flagId: string; onCleared: () => Promise<void>; excusable?: boolean }) {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
+  const [excuse, setExcuse] = useState<'none' | 'open' | 'hide'>('none')
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   if (!open) {
@@ -499,7 +507,7 @@ function ClearFlag({ flagId, onCleared }: { flagId: string; onCleared: () => Pro
         setBusy(true)
         setFailed(false)
         try {
-          await call('clearFlag', { flagId, note })
+          await call('clearFlag', { flagId, note, excuse: excuse === 'none' ? null : excuse })
           await onCleared()
         } catch {
           setFailed(true)
@@ -511,6 +519,17 @@ function ClearFlag({ flagId, onCleared }: { flagId: string; onCleared: () => Pro
         <span>{t('follow.clearNote')}</span>
         <input value={note} onChange={(e) => setNote(e.target.value)} maxLength={1000} dir="auto" />
       </label>
+      {excusable && (
+        <fieldset className="excuse-choice">
+          <legend>{t('follow.excuseTitle')}</legend>
+          {(['none', 'open', 'hide'] as const).map((v) => (
+            <label key={v} className="radio-line">
+              <input type="radio" name={`excuse-${flagId}`} value={v} checked={excuse === v} onChange={() => setExcuse(v)} />
+              <span>{t(`follow.excuse.${v}`)}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
       <div className="button-row">
         <button type="submit" className="button primary" disabled={busy}>
           {t('follow.clearNow')}
@@ -524,6 +543,38 @@ function ClearFlag({ flagId, onCleared }: { flagId: string; onCleared: () => Pro
   )
 }
 
+// Takes back an excuse from a level 3 lesson (D-121): it is "not done" again, with no new red flag.
+function TakeBackExcuse({ classId, studentId, lessonId, title, onDone }: { classId: string; studentId: string; lessonId: string; title: string; onDone: () => Promise<void> }) {
+  const { t } = useTranslation()
+  const [busy, setBusy] = useState(false)
+  const [failed, setFailed] = useState(false)
+  return (
+    <>
+      <button
+        type="button"
+        className="link-button"
+        disabled={busy}
+        aria-label={t('follow.takeBackExcuseFor', { title })}
+        onClick={async () => {
+          setBusy(true)
+          setFailed(false)
+          try {
+            await call('takeBackExcuse', { classId, studentId, lessonId })
+            await onDone()
+          } catch {
+            setFailed(true)
+          } finally {
+            setBusy(false)
+          }
+        }}
+      >
+        {t('follow.takeBackExcuse')}
+      </button>
+      {failed && <span className="notice" role="alert">{t('teacher.actionFailed')}</span>}
+    </>
+  )
+}
+
 export function GradeCell({ cell }: { cell: Cell | undefined }) {
   const { t } = useTranslation()
   if (!cell) return <span className="muted">—</span>
@@ -533,6 +584,9 @@ export function GradeCell({ cell }: { cell: Cell | undefined }) {
   if (cell.kind === 'doneNoGrade' || cell.kind === 'summaryDone') return <span className="grade-chip done">{t('status.done')}</span>
   // A summary not read: no grade, and not counted (REQ-4.36, D-113).
   if (cell.kind === 'summaryNotDone') return <span className="grade-chip summary-notdone">{t('follow.notDone')}</span>
+  // A level 3 lesson not finished: no number, not counted (D-120); or the student was excused (D-121).
+  if (cell.kind === 'optionalNotDone') return <span className="grade-chip summary-notdone">{t('follow.notDone')}</span>
+  if (cell.kind === 'excused') return <span className="grade-chip summary-notdone">{t(cell.hidden ? 'follow.excusedHidden' : 'follow.excused')}</span>
   return (
     <span className="grade-chip graded">
       {cell.percent}%{cell.late ? ` (${t('status.late')})` : ''}
@@ -672,6 +726,7 @@ export function StudentPage({ classId, studentId }: { classId: string; studentId
       <span className="given-to">
         {s.cells[l]?.sentBack && <span className="notes-chip">{t(`follow.sentBack.${s.cells[l].sentBack}`)}</span>}{' '}
         {(s.cells[l]?.sentBackCount ?? 0) > 0 && <span className="muted sent-back-count">{t('follow.sentBackTimes', { count: s.cells[l].sentBackCount })}</span>} <GradeCell cell={s.cells[l]} />
+        {s.cells[l]?.kind === 'excused' && !removed && <TakeBackExcuse classId={classId} studentId={s.id} lessonId={l} title={data.lessons[l].title} onDone={reloadAll} />}
       </span>
       {s.cells[l]?.time && <TimeLine time={s.cells[l].time!} awayALot={s.awayLessons?.includes(l) ?? false} />}
     </li>
@@ -786,6 +841,7 @@ export function StudentPage({ classId, studentId }: { classId: string; studentId
                 <span className="muted small-note">
                   {t('follow.clearedOn', { date: when(f.clearedAt, i18n.language) })}
                   {f.clearNote ? ` · ${f.clearNote}` : ''}
+                  {f.excused ? ` · ${t(f.excused === 'hide' ? 'follow.excusedHidden' : 'follow.excused')}` : ''}
                 </span>
               </span>
             </li>

@@ -1358,3 +1358,10 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Decision:** written into REQ-5.19, with a pointer in REQ-4.32.
 **Reason:** the teacher knows the student; after talking with them, the teacher can decide the extra lesson isn't needed.
 **Affects:** REQ-5.19, REQ-4.32, REQ-5.10, REQ-5.24
+
+### D-122: Back in a lesson, and correcting a drag-and-drop answer before checking
+**Date:** 2026-12-08 · **Status:** Decided · **Decided by:** Gil
+**Context:** Gil found that Back in a lesson always went to the home page, though it should return to the course page so the student can see the other lessons; and that in a drag-and-drop question a card already placed couldn't be dragged again, so a student who noticed a mistake before checking couldn't correct it.
+**Decision:** Back returns to the page the student came from (the home page if the lesson was opened straight from its address). Before pressing Check, a student can move a placed card to another spot or back to the pile, by dragging or by clicking; only Check uses an attempt, so correcting has no penalty (Gil). Written into REQ-6.2 and REQ-4.12.
+**Reason:** students should find their way to the next lesson easily, and should be able to fix a mistake they noticed themselves.
+**Affects:** REQ-6.2, REQ-6.12, REQ-4.12

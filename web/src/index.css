@@ -1970,6 +1970,27 @@ figcaption {
   font-size: 15px;
 }
 
+/* Excusing a student from a level 3 lesson when clearing its red flag (D-121). */
+.clear-form .excuse-choice {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 0;
+  padding: 8px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.clear-form .excuse-choice legend {
+  font-weight: 700;
+  padding-inline: 6px;
+}
+
+.clear-form label.radio-line {
+  flex-direction: row;
+}
+
+
 .clear-form input,
 .comment-box textarea,
 .score-input input {
@@ -2652,9 +2673,11 @@ details.image-source summary {
   background: var(--primary-light);
 }
 
+/* A card already on a spot: still readable and movable (D-122), shown as a dashed outline. */
 .drag-card.used {
-  opacity: 0.4;
-  cursor: default;
+  border-style: dashed;
+  background: transparent;
+  color: var(--muted, #52606d);
 }
 
 .drag-board .image-missing {

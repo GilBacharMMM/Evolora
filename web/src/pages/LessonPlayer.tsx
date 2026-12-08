@@ -443,7 +443,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
   if (gate === 'locked' || gate === 'lockedByNotes' || gate === 'lockedByDue' || gate === 'lockedByExam' || gate === 'notGiven') {
     return (
       <main className="page narrow">
-        <BackButton />
+        <BackButton fromHistory />
         <div className="card message-card">
           <p>{gate === 'locked' ? t('lesson.locked') : gate === 'lockedByNotes' ? t('lesson.lockedByNotes') : gate === 'lockedByDue' ? t('lesson.lockedByDue') : gate === 'lockedByExam' ? t('exam.lockedByExam') : t('lesson.notAllowed')}</p>
           <button type="button" className="button primary" onClick={() => navigate('/')}>
@@ -456,7 +456,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
   if (problem) {
     return (
       <main className="page narrow">
-        <BackButton />
+        <BackButton fromHistory />
         <div className="card message-card">
           <p>{problem === 'notFound' ? t('lesson.notFound') : t('lesson.notAllowed')}</p>
           <button type="button" className="button primary" onClick={() => navigate('/')}>
@@ -495,7 +495,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
   return (
     <main className="page narrow">
       <div className="player-top">
-        <BackButton />
+        <BackButton fromHistory />
         <TextSizeButtons size={textSize} onChange={changeTextSize} />
         {minimumFor(activeTopic) > 0 && activeTopic !== undefined && !finished && !whole && (
           <div className="topic-progress" aria-live="polite">

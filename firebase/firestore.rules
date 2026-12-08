@@ -148,6 +148,13 @@ service cloud.firestore {
         allow write: if isLoader();
       }
 
+      // Students excused from a level 3 lesson (REQ-5.19, D-121): changed and read only through the
+      // class service, which tells teachers and students what they need. Never read directly, as it
+      // would tell a student a lesson's level.
+      match /excuses/{id} {
+        allow read, write: if isLoader();
+      }
+
       // Lessons the teacher opened early (REQ-5.20), read the same way as assignments.
       match /openings/{openingId} {
         allow read: if isLoader() || teachesThisClass()

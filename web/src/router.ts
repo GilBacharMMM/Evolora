@@ -3,11 +3,19 @@ import { useEffect, useState } from 'react'
 // A very small router: the address bar decides which screen is shown, so the browser's
 // back button works and screens can be reached by typing their address.
 
+// Each page reached inside Evolora is marked, so a Back button can return to the page before it
+// (D-122); a page opened straight from its address has no such mark.
 export function navigate(to: string) {
   if (to === location.pathname) return
-  history.pushState(null, '', to)
+  history.pushState({ inApp: true }, '', to)
   window.dispatchEvent(new PopStateEvent('popstate'))
   window.scrollTo(0, 0)
+}
+
+// Back to the page the student came from inside Evolora, or to `fallback` (D-122).
+export function goBack(fallback = '/') {
+  if ((history.state as { inApp?: boolean } | null)?.inApp) history.back()
+  else navigate(fallback)
 }
 
 export function usePath(): string {

@@ -48,7 +48,7 @@ let FRESH = null
 let STARTED = null
 for (const id of forAll) {
   const l = (await getDoc(doc(ldb, 'lessons', id))).data()
-  if (!l || l.type === 'exam') continue
+  if (!l || ['exam', 'summary', 'materials'].includes(l.type)) continue
   const started = (await getDoc(doc(ldb, 'progress', `${STUDENT}__${id}`))).exists()
   if (started) STARTED ??= id
   else if (!assignments.some((a) => !a.everyone && (a.studentIds || []).includes(STUDENT) && (a.lessonIds || []).includes(id))) FRESH ??= id

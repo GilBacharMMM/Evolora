@@ -416,6 +416,7 @@ Short answer checked automatically (a word or a number), math-expression answers
 
 **Drag-and-drop checking (Gil, D-70):**
 - The answer is right only when every spot has its right card.
+- **Correcting before checking, without penalty** (Gil, 2026-12-08, D-122): until the student presses Check, they can change their answer freely: drag a placed card to another spot or back to the pile, drop another card on it to swap, or click it to pick it up again. Only pressing Check uses an attempt.
 - The student gets as many attempts as the number of cards (extra cards included) minus 2, and never fewer than 2.
 - After each attempt, each placed card gets a green outline if right and a red outline if wrong. Right cards stay locked; wrong cards go back to the pile.
 - The hint shows after the first wrong attempt.
@@ -424,6 +425,7 @@ Short answer checked automatically (a word or a number), math-expression answers
 
 *Acceptance criteria:*
 - [ ] As a student, in the circles teaching lesson, place the cards on the circle drawing by dragging, and also by clicking a card and then a spot: both work.
+- [ ] Place a card on a spot, then, before checking, drag it to another spot and then back to the pile; also click a placed card and then another spot: the card moves each time, and the attempts left don't change.
 - [ ] Place one card wrongly and check: the right cards have a green outline and stay on their spots, the wrong card has a red outline and goes back to the pile, and the hint appears.
 - [ ] The circle question (4 spots and 1 extra card, 5 cards) gives 3 attempts. A question with 4 cards or fewer gives 2.
 - [ ] All cards right on the first attempt gives full marks; on the second, half; on the third, a quarter.
@@ -1199,9 +1201,12 @@ On a finished lesson, a student can ask for more practice, and gets more questio
 **REQ-6.2: Taking a lesson** (Priority 1: foundation)
 The student moves through the lesson block by block: reads, watches, listens and answers questions. If they leave, they continue from the same point next time.
 
+**Back** (Gil, 2026-12-08, D-122): the lesson's Back button returns to the page the student came from, for example the course page, so they can go on to other lessons. A lesson opened straight from its address (with no page of Evolora before it) goes back to the home page.
+
 *Acceptance criteria:*
 - [ ] A student closes the lesson in the middle and later returns to exactly where they stopped.
 - [ ] Answers already given are kept.
+- [ ] Open a lesson from a course page and press Back: the course page shows again. Open it from the home page: Back returns to the home page.
 
 **REQ-6.3: Attempts and scoring** (Priority 1: foundation)
 For multiple choice questions, a student has **2 attempts** (REQ-4.16):

@@ -472,7 +472,18 @@
     "notForLevel": "not for this level",
     "notForLevelList": "Don't get this lesson because of their level ({{count}}): {{names}}",
     "allAtLevel": "Every student given this lesson is at its level or above.",
-    "flagSort": "Sorting question {{question}}: every attempt failed"
+    "flagSort": "Sorting question {{question}}: every attempt failed",
+    "flagLevel3": "An extra lesson (level 3) not finished by its due date: ask the student why they skipped it",
+    "excuseTitle": "Excuse the student from this lesson?",
+    "excuse": {
+      "none": "No, keep it as not done",
+      "open": "Excuse: the lesson stays open for the student",
+      "hide": "Excuse: take the lesson off the student's pages"
+    },
+    "excused": "Excused",
+    "excusedHidden": "Excused, hidden",
+    "takeBackExcuse": "Take back the excuse",
+    "takeBackExcuseFor": "Take back the excuse from {{title}}"
   },
   "library": {
     "search": "Search by title",
@@ -577,7 +588,7 @@
     "theRightPairs": "The right pairs:"
   },
   "drag": {
-    "howTo": "Drag each card to its place on the picture, or click a card and then click its place.",
+    "howTo": "Drag each card to its place on the picture, or click a card and then click its place. To change your mind before checking, drag a placed card elsewhere or back to the cards, or click it.",
     "fillAll": "Put a card on every place first.",
     "spotEmpty": "Place {{n}}, empty",
     "spotWith": "Place {{n}}: {{card}}",

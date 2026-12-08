@@ -116,7 +116,18 @@ export function DragQuestion({ q, state: rawState, lessonId, label, uid, trying,
                   : t('drag.spotEmpty', { n: i + 1 })
               }
               disabled={finished || isLocked}
-              onClick={() => (picked ? put(i, picked) : placed[i] && put(i, null))}
+              // Before checking, a placed card can be corrected without using an attempt (D-122):
+              // clicked, it goes back to the pile and is picked, ready for another spot; dragged, it
+              // moves to another spot or back to the pile.
+              onClick={() => {
+                if (picked) return put(i, picked)
+                const card = placed[i]
+                if (!card) return
+                put(i, null)
+                setPicked(card)
+              }}
+              draggable={!finished && !isLocked && !!placed[i]}
+              onDragStart={(e) => placed[i] && e.dataTransfer.setData('text/plain', placed[i]!)}
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => {
                 e.preventDefault()
@@ -140,19 +151,30 @@ export function DragQuestion({ q, state: rawState, lessonId, label, uid, trying,
           <p className="muted small-note">
             <Ui>{t('drag.howTo')}</Ui> <Ui>{t('drag.attemptsLeft', { count: allowed - attemptsMade })}</Ui>
           </p>
-          <div className="drag-bank" role="group">
+          <div
+            className="drag-bank"
+            role="group"
+            // A placed card dropped on the pile goes back to it (D-122).
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault()
+              const card = e.dataTransfer.getData('text/plain')
+              const spot = placed.indexOf(card)
+              if (spot >= 0) put(spot, null)
+            }}
+          >
             {cards
               .filter((c) => !locked.includes(c.id))
               .map((c) => {
                 const used = placed.includes(c.id)
+                // A card already on a spot can still be picked or dragged, to move it (D-122).
                 return (
                   <button
                     key={c.id}
                     type="button"
                     className={`drag-card${picked === c.id ? ' picked' : ''}${used ? ' used' : ''}`}
-                    draggable={!used}
+                    draggable
                     aria-pressed={picked === c.id}
-                    disabled={used}
                     onClick={() => setPicked(picked === c.id ? null : c.id)}
                     onDragStart={(e) => e.dataTransfer.setData('text/plain', c.id)}
                   >

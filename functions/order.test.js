@@ -3,7 +3,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { dueFor, groupLessons, isLate, lateGrade, lockedByDue, orderStatuses, withoutSkipped } from '../web/src/courseOrder.ts'
+import { dueFor, groupLessons, isLate, lateGrade, lockedByDue, orderStatuses, requiredLessons, withoutSkipped } from '../web/src/courseOrder.ts'
 import { moveSentence } from '../web/src/sortRules.ts'
 
 // learning A + practice A1, A2; learning B + practice B1; learning C
@@ -108,4 +108,35 @@ test('teaching materials open when the teaching lesson is finished, last under i
   assert.equal(orderStatuses(items, 'oneByOne', new Set(['T1', 'P1']), new Set()).get('T2'), 'open', 'materials not opened do not hold back the next lesson')
   const grouped = groupLessons([{ lessonId: 'T', type: 'teaching' }, { lessonId: 'P', type: 'practice' }, { lessonId: 'M', type: 'materials' }])
   assert.deepEqual(grouped[0].practice.map((p) => p.lessonId), ['P', 'M'])
+})
+
+test('level 3 lessons are optional: the next lesson opens at the same time (REQ-4.32, D-120)', () => {
+  // T1 with practice P1 (level 3), then T2 (level 3) with practice P2 (level 3), then T3.
+  const items = [
+    { lessonId: 'T1', practice: [{ lessonId: 'P1', type: 'practice' }] },
+    { lessonId: 'T2', practice: [{ lessonId: 'P2', type: 'practice' }] },
+    { lessonId: 'T3', practice: [] },
+  ]
+  const optional = new Set(['P1', 'T2', 'P2'])
+  const one = (done) => orderStatuses(items, 'oneByOne', new Set(done), new Set(), new Set(), optional)
+  assert.equal(one([]).get('P1'), 'locked')
+  assert.equal(one(['T1']).get('P1'), 'open', 'a level 3 practice lesson opens when the lesson before it is finished')
+  assert.equal(one(['T1']).get('T2'), 'open', 'the next lesson opens at the same time')
+  assert.equal(one(['T1']).get('T3'), 'open', 'a skipped level 3 teaching lesson holds nothing back')
+  assert.equal(one(['T1']).get('P2'), 'locked', 'the level 3 practice of a level 3 teaching lesson waits for it')
+  assert.equal(one(['T1', 'T2']).get('P2'), 'open')
+  const paired = (done) => orderStatuses(items, 'paired', new Set(done), new Set(), new Set(), optional)
+  assert.equal(paired(['T1']).get('T2'), 'open')
+  assert.equal(paired(['T1']).get('T3'), 'open', 'in paired order too, the next teaching lesson opens with the level 3 one')
+  assert.equal(paired(['T1']).get('P2'), 'locked')
+  // A required practice lesson under a level 3 teaching lesson opens with it, so nothing is held back.
+  const mixed = [{ lessonId: 'T1', practice: [] }, { lessonId: 'T2', practice: [{ lessonId: 'R2', type: 'practice' }] }, { lessonId: 'T3', practice: [] }]
+  const m1 = orderStatuses(mixed, 'oneByOne', new Set(['T1']), new Set(), new Set(), new Set(['T2']))
+  assert.equal(m1.get('R2'), 'open')
+  assert.equal(m1.get('T3'), 'locked', 'the required practice lesson still comes before the next one')
+  assert.equal(orderStatuses(mixed, 'paired', new Set(['T1']), new Set(), new Set(), new Set(['T2'])).get('R2'), 'open')
+  // Without optional lessons nothing changes.
+  assert.deepEqual(Object.fromEntries(orderStatuses(items, 'oneByOne', new Set(['T1']), new Set())), { T1: 'done', P1: 'open', T2: 'locked', P2: 'locked', T3: 'locked' })
+  assert.deepEqual(requiredLessons(items, optional), ['T1', 'T3'])
+  assert.deepEqual(requiredLessons([{ lessonId: 'A', practice: [{ lessonId: 'S', type: 'summary' }, { lessonId: 'B', type: 'practice' }] }]), ['A', 'B'])
 })

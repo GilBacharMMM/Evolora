@@ -31,3 +31,24 @@ export function questionLevel(studentLevel, lessonLevel) {
 export function orderWithout(order, skipped) {
   return skipped && skipped.size ? order.filter((l) => !skipped.has(l)) : order
 }
+
+// Level 3 lessons are optional (REQ-4.32, D-120): they may be skipped, don't count for the course
+// being done, are never late, and an unfinished one has no number and doesn't lower the average.
+export function isOptionalLevel(level) {
+  return level === 3
+}
+
+// How an optional (level 3) lesson shows on the dashboard (D-120, D-121): its own cell when the
+// student finished it; otherwise "excused" when the teacher excused them, or "not done" with no number.
+export function optionalCell(cell, excuse) {
+  if (cell.kind !== 'notDone') return cell
+  return excuse ? { kind: 'excused', percent: null, hidden: excuse.hide === true } : { kind: 'optionalNotDone', percent: null }
+}
+
+// The red flags to raise for level 3 lessons not finished by their due date (D-120): one per student
+// and lesson, ever, so clearing it or taking back an excuse never raises it again; none for a lesson
+// skipped because of the student's level, an excused one, or one with no due date.
+// lessons: [{ uid, lessonId, due, finished, skipped, excused }]; flagged(uid, lessonId): a flag was raised before.
+export function level3DueFlags(lessons, flagged, now) {
+  return lessons.filter((l) => l.due && now > l.due && !l.finished && !l.skipped && !l.excused && !flagged(l.uid, l.lessonId))
+}
