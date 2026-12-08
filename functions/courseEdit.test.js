@@ -87,3 +87,21 @@ test('the search finds words in the title, tags and short description', () => {
   assert.equal(matchesSearch(lessons[0], 'חמצן מעגל'), false)
   assert.equal(matchesSearch(L('x', 'teaching', { title: 'Present Simple' }), 'present SIMPLE'), true)
 })
+
+test('a practice lesson or exam on a line of its own opens in its turn (Gil, REQ-5.8)', async () => {
+  const { orderStatuses } = await import('../web/src/courseOrder.ts')
+  // teaching A with practice A1, then practice P on its own, then teaching B
+  const items = [
+    { lessonId: 'A', practice: [{ lessonId: 'A1', type: 'practice' }] },
+    { lessonId: 'P', practice: [] },
+    { lessonId: 'B', practice: [] },
+  ]
+  const st = (order, finished) => Object.fromEntries(orderStatuses(items, order, new Set(finished), new Set()))
+  assert.equal(st('oneByOne', ['A']).P, 'locked')
+  assert.equal(st('oneByOne', ['A', 'A1']).P, 'open')
+  assert.equal(st('oneByOne', ['A', 'A1']).B, 'locked')
+  assert.equal(st('paired', []).P, 'locked')
+  assert.equal(st('paired', ['A']).P, 'open')
+  assert.equal(st('paired', ['A']).B, 'locked')
+  assert.equal(st('any', []).P, 'open')
+})

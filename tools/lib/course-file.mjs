@@ -42,11 +42,13 @@ export function courseFileText(course) {
 
 // Copies the courses changed in the course editor into their course files. Returns report lines.
 // Throws, before writing anything, if a course was changed both in the editor and in its file.
-export async function pullAppCourses(db, root) {
+// `only`: just these courses (for the automatic test).
+export async function pullAppCourses(db, root, { only = null } = {}) {
   const changed = await getDocs(query(collection(db, 'courses'), where('editedInApp', '==', true)))
   const plans = []
   const clashes = []
   for (const d of changed.docs) {
+    if (only && !only.includes(d.id)) continue
     const course = d.data()
     const file = path.join(root, 'courses', `${d.id}.md`)
     const exists = fs.existsSync(file)
