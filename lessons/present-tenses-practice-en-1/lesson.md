@@ -1,5 +1,7 @@
 ---
 title: Practice: Present Simple and Present Progressive
+description: Practice reading, identifying, choosing and correcting the Present Simple and the Present Progressive.
+tags: present simple, present progressive, tenses, grammar, practice
 language: en
 subject: English
 grade: 7

@@ -89,6 +89,10 @@ function checkLesson(target) {
   if (meta.language && !LANGUAGES.includes(meta.language)) err(1, `Lesson details: language must be he, ar or en (found "${meta.language}").`)
   if (meta.grade && !(Number(meta.grade) >= 7 && Number(meta.grade) <= 12)) err(1, `Lesson details: grade must be 7 to 12 (found "${meta.grade}").`)
   if (meta.licence && meta.licence !== 'CC BY-SA 4.0') err(1, `Lesson details: licence must be "CC BY-SA 4.0" (found "${meta.licence}").`)
+  // Tags and a short description, for finding the lesson in the course editor (REQ-4.39, D-123).
+  if (!meta.description) warn(1, 'Lesson details: no "description:" line. Add one or two sentences on what the lesson teaches, so it can be found in the course editor (REQ-4.39).')
+  else if (meta.description.length > 300) warn(1, `Lesson details: the description is long (${meta.description.length} characters); keep it to one or two sentences.`)
+  if (!meta.tags) warn(1, 'Lesson details: no "tags:" line. Add a few words separated by commas, for example "tags: חמצן, גזים, נשימה" (REQ-4.39).')
   if (meta.type && !LESSON_TYPES.includes(meta.type)) err(1, `Lesson details: type must be one of: ${LESSON_TYPES.join(', ')} (found "${meta.type}").`)
   const isExam = meta.type === 'exam'
   const isSummary = meta.type === 'summary lesson'
@@ -423,7 +427,7 @@ function checkLesson(target) {
   }
 }
 
-// Course files (REQ-4.10): numbered [TEACHING] or [EXAM] lines, each teaching lesson
+// Course files (REQ-4.10): numbered [TEACHING], [EXAM] or [PRACTICE] lines (a practice lesson on its own, REQ-4.38), each teaching lesson
 // followed by zero or more "- [PRACTICE]" and "- [SUMMARY]" lines (REQ-4.36), and last "- [MATERIALS]" (REQ-4.37). Every name must be a lesson folder in
 // lessons/, with the matching type, and the lesson itself must pass the lesson check.
 function checkCourse(file) {
@@ -453,7 +457,7 @@ function checkCourse(file) {
     const text = lines[i]
     const n = i + 1
     if (!text.trim() || text.trim().startsWith('>')) continue
-    const top = text.match(/^\d+\.\s*\[(TEACHING|EXAM)\]\s*(\S+)\s*$/)
+    const top = text.match(/^\d+\.\s*\[(TEACHING|EXAM|PRACTICE)\]\s*(\S+)\s*$/)
     const sub = text.match(/^\s+-\s*\[(PRACTICE|SUMMARY|MATERIALS)\]\s*(\S+)\s*$/)
     let kind, name
     if (top) { kind = top[1]; name = top[2]; lastTeaching = kind === 'TEACHING'; materialsLine = 0 }

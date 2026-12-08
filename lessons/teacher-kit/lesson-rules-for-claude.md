@@ -57,6 +57,7 @@ A teacher may also want a **course**: an ordered set of lessons, usually for a s
 ```
 ---
 title: <course title>
+description: <a short description of the course>
 language: he
 subject: <subject>
 grade: <grade>
@@ -71,7 +72,10 @@ licence: CC BY-SA 4.0
 3. [TEACHING] <lesson folder name>
    - [PRACTICE] <lesson folder name>
 4. [EXAM] <lesson folder name>
+5. [PRACTICE] <lesson folder name>
 ```
+
+A practice lesson or an exam may stand on its own numbered line (like lines 4 and 5); students then do it in its turn, after the lesson before it.
 
 Each practice lesson has `type: practice lesson` at its top and a title that makes clear which teaching lesson it practises. The teacher who assigns the course chooses the order in which lessons open, so don't write it in the file. When sending, put the course file and all its lesson folders in one zip file.
 
@@ -87,6 +91,8 @@ Create a zip file of the lesson folder (only `lesson.md` and `images/`, not the 
 ```
 ---
 title: <lesson title, in the lesson's language>
+description: <one or two sentences on what the lesson teaches, in the lesson's language>
+tags: <a few words, separated by commas, in the lesson's language>
 language: he            (he = Hebrew, ar = Arabic, en = English)
 subject: <subject>
 grade: <grade, 7 to 12>
@@ -97,6 +103,8 @@ minimum questions per topic: 3 (default; the teacher can change it when assignin
 status: draft 1
 ---
 ```
+
+**Description and tags:** the `description:` and `tags:` lines help teachers find the lesson when building courses in Evolora (REQ-4.39). Write them yourself from the lesson's content, show them to the teacher, and change them as the teacher asks. Tags are the main subject words a teacher would search for (for example `חמצן, גזים, אוויר, נשימה`).
 
 **Lesson level (optional):** add `level: 2` or `level: 3` for a lesson meant only for stronger students (REQ-4.32). Students below that level don't get it (unless their teacher gives it to them by name), and in a course it is skipped for them. Its questions must be at its level or above, and each topic needs at least the minimum of questions **at the lesson's level**. Leave the line out for a lesson for everyone (level 1). Never in exams. Ask the teacher before giving a lesson a level.
 
@@ -270,7 +278,7 @@ When you draw an SVG, check how it looks (for example, by opening it in a browse
 ## Final checklist
 Before the lesson is sent to Gil, check every item:
 
-1. The lesson details at the top are complete, and the teacher agreed to the CC BY-SA 4.0 licence.
+1. The lesson details at the top are complete, including the description and tags, and the teacher agreed to the CC BY-SA 4.0 licence.
 2. Every block heading is one of the blocks listed above, written exactly.
 3. The lesson is divided into topics, and every topic has at least the minimum number of **level 1** questions, plus extra practice questions.
 4. Every multiple choice and number question has a level, a hint, a full solution, a short "Why it's right" explanation and at least one check-again question (extra practice questions: hint, solution and explanation).

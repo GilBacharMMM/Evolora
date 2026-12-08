@@ -7,6 +7,8 @@
 //   node tools/load.mjs --site test lessons/archimedes-density courses/density-demo.md
 //
 // What it does, in order:
+// 0. Copies the courses made or changed in the course editor into their course files, so loading
+//    never erases them (REQ-4.38, D-123). A course changed in both places stops everything.
 // 1. Runs tools/check-lesson.mjs on everything. If there is any error, nothing is loaded.
 // 2. Uploads each lesson's images to file storage.
 // 3. Saves each lesson as a new version (an unchanged lesson is skipped), with its
@@ -25,6 +27,7 @@ import { spawnSync } from 'node:child_process'
 import { arrayUnion, collection, doc, getDoc, getDocs, query, where, writeBatch, serverTimestamp } from 'firebase/firestore'
 import { ref, uploadBytes } from 'firebase/storage'
 import { parseLesson, parseCourse } from './lib/lesson-parser.mjs'
+import { courseFingerprint, pullAppCourses } from './lib/course-file.mjs'
 import { ROOT, chosenSite, connect, finish } from './lib/connect.mjs'
 
 const CONTENT_TYPES = { '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.webp': 'image/webp' }
@@ -63,6 +66,9 @@ async function storageWorks(storage) {
 
 export async function loadAll(conn, targets, { skipImages = false, log = console.log } = {}) {
   const { db, storage } = conn
+  // First, the courses saved in the course editor reach their course files (REQ-4.38, D-123).
+  const pulled = await pullAppCourses(db, ROOT)
+  pulled.forEach((line) => log(line))
   const { lessonDirs, courses } = resolveTargets(targets)
 
   const check = runCheck([...lessonDirs.map((d) => path.relative(ROOT, d)), ...courses.map((c) => path.relative(ROOT, c.file))])
@@ -81,13 +87,22 @@ export async function loadAll(conn, targets, { skipImages = false, log = console
     }
   }
 
-  const report = []
+  const report = [...pulled]
   for (const lesson of parsed) {
     const lessonRef = doc(db, 'lessons', lesson.id)
     const existing = await getDoc(lessonRef)
     const old = existing.exists() ? existing.data() : null
     const imagesState = uploadImages ? 'uploaded' : lesson.images.length ? 'missing' : 'none'
     if (old && old.fingerprint === lesson.fingerprint && (old.imagesState !== 'missing' || imagesState === 'missing')) {
+      // Only the tags or description changed: updated in place, with no new version (REQ-4.39, D-123).
+      const { description, tags } = lesson.details
+      if ((old.description || '') !== description || JSON.stringify(old.tags || []) !== JSON.stringify(tags)) {
+        const batch = writeBatch(db)
+        batch.update(lessonRef, { description, tags })
+        await batch.commit()
+        report.push(`${lesson.id}: tags and description updated (still version ${old.currentVersion}).`)
+        continue
+      }
       report.push(`${lesson.id}: unchanged (still version ${old.currentVersion}), not loaded again.`)
       continue
     }
@@ -127,7 +142,7 @@ export async function loadAll(conn, targets, { skipImages = false, log = console
   }
 
   const byId = Object.fromEntries(parsed.map((p) => [p.id, p]))
-  for (const { course } of courses) {
+  for (const { course, file } of courses) {
     const courseRef = doc(db, 'courses', course.id)
     const existing = await getDoc(courseRef)
     const entry = (id) => ({ lessonId: id, title: byId[id].details.title, type: byId[id].details.type })
@@ -137,6 +152,11 @@ export async function loadAll(conn, targets, { skipImages = false, log = console
       items: course.items.map((it) => ({ ...entry(it.lessonId), kind: it.kind, practice: it.practice.map(entry) })),
       lessonIds: course.lessonIds,
       classIds: existing.exists() ? existing.data().classIds || [] : [],
+      // For the course editor (REQ-4.38, D-123): the course file this was loaded from, and a new
+      // revision, so a course open in the editor can't be saved over this load.
+      fileFingerprint: courseFingerprint(fs.readFileSync(file, 'utf8')),
+      editedInApp: false,
+      revision: (existing.exists() ? existing.data().revision || 0 : 0) + 1,
       updatedAt: serverTimestamp(),
     })
     await batch.commit()

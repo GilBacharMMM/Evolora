@@ -1,5 +1,7 @@
 ---
 title: Teaching materials: Present Simple and Present Progressive
+description: The videos and links of the present tenses lesson, in one place.
+tags: present simple, present progressive, video
 language: en
 subject: English
 grade: 7

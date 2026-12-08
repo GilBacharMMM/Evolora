@@ -62,6 +62,17 @@ function readMeta(lines) {
   return { meta, next: i }
 }
 
+// "tags: a, b , c" becomes ['a', 'b', 'c'] (REQ-4.39).
+export function splitTags(text) {
+  return (text || '').split(/[,،]/).map((t) => t.trim()).filter(Boolean)
+}
+
+// The file without its tags and description lines (in the details at the top), as it was before
+// they existed, so a lesson's fingerprint doesn't change when only they change (REQ-4.39, D-123).
+function withoutFindingLines(lines, next) {
+  return lines.filter((l, i) => !(i > 0 && i < next - 1 && /^(tags|description)\s*:/i.test(l))).join('\n')
+}
+
 function headingTags(line) {
   return [...line.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1].trim())
 }
@@ -187,6 +198,9 @@ export function parseLesson(target) {
     licence: meta.licence,
     type: TYPE_KEYS[meta.type] || meta.type,
     minimumPerTopic: parseInt(meta['minimum questions per topic'] || '', 10) || null,
+    // For finding the lesson in the course editor (REQ-4.39, D-123).
+    description: meta.description || '',
+    tags: splitTags(meta.tags),
   }
   // The lesson's level (REQ-4.32, D-109): 2 or 3, otherwise 1. Kept out of the details, which
   // students can read; the loading program saves it apart, in lessonLevels.
@@ -383,7 +397,9 @@ export function parseLesson(target) {
     }),
   }))
 
-  const fingerprint = crypto.createHash('sha256').update(source)
+  // The tags and description lines are left out of the fingerprint: changing only them doesn't
+  // make a new version of the lesson (REQ-4.39, D-123); the loading program updates them in place.
+  const fingerprint = crypto.createHash('sha256').update(withoutFindingLines(lines, next))
   for (const img of images) if (fs.existsSync(img.localPath)) fingerprint.update(fs.readFileSync(img.localPath))
 
   return {
@@ -406,11 +422,12 @@ export function parseCourse(file) {
   for (let i = next; i < lines.length; i++) {
     const text = lines[i]
     if (!text.trim() || isNote(text)) continue
-    const top = text.match(/^\d+\.\s*\[(TEACHING|EXAM)\]\s*(\S+)\s*$/)
+    const top = text.match(/^\d+\.\s*\[(TEACHING|EXAM|PRACTICE)\]\s*(\S+)\s*$/)
     // Practice and summary lessons and teaching materials go under their teaching lesson (REQ-4.36, 4.37).
     const sub = text.match(/^\s+-\s*\[(?:PRACTICE|SUMMARY|MATERIALS)\]\s*(\S+)\s*$/)
-    if (top) items.push({ kind: top[1] === 'EXAM' ? 'exam' : 'teaching', lessonId: top[2], practice: [] })
-    else if (sub && items.length) items[items.length - 1].practice.push(sub[1])
+    // A practice lesson or exam may stand on a line of its own (REQ-4.38, D-123).
+    if (top) items.push({ kind: top[1].toLowerCase(), lessonId: top[2], practice: [] })
+    else if (sub && items.length && items[items.length - 1].kind === 'teaching') items[items.length - 1].practice.push(sub[1])
   }
   return {
     id: path.basename(file, '.md'),
@@ -421,6 +438,9 @@ export function parseCourse(file) {
       grade: Number(meta.grade),
       creator: meta.creator,
       licence: meta.licence,
+      // A short description, and whether the course is public (REQ-4.38): private unless "public: yes".
+      description: meta.description || '',
+      public: /^(yes|true)$/i.test(meta.public || ''),
     },
     items,
     lessonIds: items.flatMap((it) => [it.lessonId, ...it.practice]),

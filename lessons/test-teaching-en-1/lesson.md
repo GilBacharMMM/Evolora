@@ -1,5 +1,7 @@
 ---
 title: Test lesson
+description: A short lesson for testing Evolora.
+tags: test
 language: en
 subject: English
 grade: 7

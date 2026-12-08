@@ -10,6 +10,8 @@ Pilot teachers write lessons with the **lesson-writing kit** in [teacher-kit](te
 
 The top of the file has the lesson details (title, language, subject, grade, creator, licence, type: teaching lesson, practice lesson, exam, summary lesson or teaching materials, REQ-4.20, and the default minimum questions per topic, REQ-4.21, except in exams, summaries and teaching materials). An optional `level: 2` or `level: 3` gives the whole lesson a level (REQ-4.32, D-109): only students at that level or above get it, unless the teacher gives it to them by name; with no level line the lesson is level 1, for everyone. A leveled lesson's questions are at its level or above, and each topic's minimum counts the questions at the lesson's level. Exams have no level. Practice lessons go by their own level, not their teaching lesson's. The creator is the teacher's real name only if the teacher agreed to be named; otherwise `creator: מורה אנונימי/ת` (`Anonymous teacher` in English lessons), because lesson files are public (D-79).
 
+**Tags and a short description** (REQ-4.39, D-123): right after the title, a `description:` line says in one or two sentences what the lesson teaches, and a `tags:` line gives a few words separated by commas, both in the lesson's language, for example `tags: חמצן, גזים, אוויר, נשימה`. They are used to find the lesson in the course editor (REQ-4.38). The lesson check warns when one is missing. Changing only these two lines doesn't make a new version of the lesson.
+
 A heading like `# [TOPIC 2: name]` starts a new topic (REQ-4.21). Every block after it, until the next topic, belongs to that topic.
 
 Each block starts with a heading in square brackets, matching the block types in REQ-4.2:
@@ -66,11 +68,13 @@ A course is written as a **course file** (REQ-4.10), in the `courses` folder, fo
 ```
 ---
 title: גאומטריה לכיתה ז'
+description: מעגלים, משולשים ושטחים
 language: he
 subject: מתמטיקה
 grade: 7
 creator: <name>
 licence: CC BY-SA 4.0
+public: no
 ---
 
 1. [TEACHING] circles-teaching-he-1
@@ -82,7 +86,9 @@ licence: CC BY-SA 4.0
 4. [EXAM] circles-and-triangles-exam-he-1
 ```
 
-An exam is listed as its own numbered line, as in line 4. A summary lesson goes under its teaching lesson, like a practice lesson: `   - [SUMMARY] circles-summary-he-1` (REQ-4.36), and so do teaching materials, always last, after the summary and the practice lessons: `   - [MATERIALS] circles-materials-he-1` (REQ-4.37). Each listed lesson must exist as its own lesson folder, with `type: teaching lesson`, `type: practice lesson`, `type: exam`, `type: summary lesson` or `type: teaching materials` at the top. The teacher chooses the course order (one after another, paired or any order) when assigning the course (REQ-5.8), so it is not written in the file.
+The `description:` line (a short description) and `public:` line (`yes` puts the course in the course library; `no` or no line keeps it private) are optional (REQ-4.38). An exam is listed as its own numbered line, as in line 4. A practice lesson can also stand on its own numbered line, `5. [PRACTICE] circles-practice-he-2`: it then takes its turn in the course order like a teaching lesson (REQ-4.38, REQ-5.8). A summary lesson goes under its teaching lesson, like a practice lesson: `   - [SUMMARY] circles-summary-he-1` (REQ-4.36), and so do teaching materials, always last, after the summary and the practice lessons: `   - [MATERIALS] circles-materials-he-1` (REQ-4.37). Each listed lesson must exist as its own lesson folder, with `type: teaching lesson`, `type: practice lesson`, `type: exam`, `type: summary lesson` or `type: teaching materials` at the top. The teacher chooses the course order (one after another, paired or any order) when assigning the course (REQ-5.8), so it is not written in the file.
+
+**Courses made in the course editor** (REQ-4.38, D-123): a system admin can also create and edit courses in Evolora. What is saved there is the master copy. Each time Claude loads, the loading program first copies every course created or changed in the editor into its course file here (a new course gets a made-up name, like `courses/course-k3f9q2.md`), and reports it, so the file can be committed. If a course was changed both in the editor and in its file since the last load, nothing is loaded, and Claude asks Gil which to keep.
 
 ## Exams
 

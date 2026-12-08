@@ -1,5 +1,7 @@
 ---
 title: Summary: Present Simple and Present Progressive
+description: Summary for the test: when to use each present tense, how to build the sentence, and time expressions.
+tags: present simple, present progressive, tenses, grammar, summary
 language: en
 subject: English
 grade: 7

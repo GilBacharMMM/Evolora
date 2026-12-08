@@ -1,5 +1,7 @@
 ---
 title: Present Simple and Present Progressive
+description: When to use the Present Simple and the Present Progressive, how to build each sentence, and their time expressions.
+tags: present simple, present progressive, tenses, grammar, English
 language: en
 subject: English
 grade: 7
