@@ -82,6 +82,14 @@ export async function rememberLanguages(uids) {
 }
 
 // Lesson and course titles are content in their own language, not interface text (REQ-9.1).
+// Courses the course editor flow made (REQ-4.38): removed before and after the screen tests.
+export async function removeScreenTestCourses() {
+  const d = await db()
+  for (const c of (await getDocs(collection(d, 'courses'))).docs) {
+    if (String(c.data().title || '').startsWith('Screen test course')) await deleteDoc(c.ref)
+  }
+}
+
 export async function contentTitles() {
   const d = await db()
   const titles = []

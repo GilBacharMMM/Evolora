@@ -280,3 +280,68 @@ export async function publicPages({ page, lang, screens, step }) {
     await screens.check(page, F, 'accessibility')
   })
 }
+
+// 6. The system admin makes a course in the course editor (REQ-4.38, D-123): a new course, the
+// search, a teaching lesson added with its related lessons, removing and adding back, moving with
+// the arrows and by dragging, saving. The course's lessons are on the left in English and on the
+// right in Hebrew and Arabic.
+export async function courseEditor({ page, lang, screens, step }) {
+  const F = 'courses'
+  const title = `Screen test course (${lang})`
+  const lines = page.locator('li.course-line')
+  const firstTitle = async () => (await lines.first().locator('.course-line-title').first().innerText()).trim()
+  await step('Test Admin opens the courses from the home page', async () => {
+    await openSite(page)
+    await signInAs(page, lang, 'Test Admin')
+    await page.getByRole('button', { name: tr(lang, 'courseEditor.title'), exact: true }).click()
+    await page.waitForURL(/\/admin\/courses$/)
+    await page.getByRole('heading', { name: tr(lang, 'courseEditor.allCourses') }).waitFor()
+    await page.locator('table.data-table tbody tr').first().waitFor({ timeout: 20000 })
+    await screens.check(page, F, 'course-list')
+  })
+  await step('makes a new course with a title and a short description', async () => {
+    await page.getByLabel(tr(lang, 'courseEditor.courseTitle')).fill(title)
+    await page.getByLabel(tr(lang, 'courseEditor.description')).fill('A course made by the screen test')
+    await page.getByRole('button', { name: tr(lang, 'courseEditor.create') }).click()
+    await page.waitForURL(/\/admin\/courses\/course-[0-9a-z]+$/, { timeout: 20000 })
+    await page.getByText(tr(lang, 'courseEditor.empty')).waitFor({ timeout: 20000 })
+    const course = await page.locator('section.course-lines').boundingBox()
+    const library = await page.locator('section.course-library').boundingBox()
+    const leftFirst = course.x < library.x
+    expect(lang === 'en' ? leftFirst : !leftFirst, `The course's lessons are on the ${leftFirst ? 'left' : 'right'} in ${lang}`)
+  })
+  await step('searches the lessons and adds the circles teaching lesson with its related lessons', async () => {
+    await page.getByPlaceholder(tr(lang, 'courseEditor.searchPlaceholder')).fill('מעגל')
+    const shown = page.locator('li.library-lesson')
+    await shown.first().waitFor()
+    const texts = await shown.allInnerTexts()
+    expect(texts.length >= 4 && texts.every((t) => t.includes('מעגל')), `The search shows: ${texts.map((t) => t.split('\n')[0]).join(' | ')}`)
+    await page.getByRole('button', { name: tr(lang, 'courseEditor.addLesson', { title: 'המעגל והמספר פאי' }) }).click()
+    await lines.nth(1).waitFor()
+    expect((await lines.count()) === 2, `${await lines.count()} lines in the course, not 2 (the teaching lesson and its exam)`)
+    expect((await lines.first().locator('.course-under li').count()) === 3, 'Not 3 lessons under the teaching lesson')
+    await screens.check(page, F, 'course-editor')
+  })
+  await step('removes the practice lesson and adds it back', async () => {
+    await page.getByRole('button', { name: tr(lang, 'courseEditor.remove', { title: 'תרגול: המעגל והמספר פאי' }) }).click()
+    const back = page.getByRole('button', { name: tr(lang, 'courseEditor.addBack') })
+    await back.waitFor()
+    expect((await lines.first().locator('.course-under li').count()) === 3, 'The removed lesson is not offered back')
+    await back.click()
+    await back.waitFor({ state: 'detached' })
+  })
+  await step('moves the exam up with its arrow, and back down by dragging', async () => {
+    await page.getByRole('button', { name: tr(lang, 'courseEditor.moveUp', { title: 'מבחן: המעגל והמספר פאי' }) }).click()
+    expect((await firstTitle()) === 'מבחן: המעגל והמספר פאי', 'The up arrow did not move the exam to the top')
+    await lines.nth(1).dragTo(lines.nth(0))
+    expect((await firstTitle()) === 'המעגל והמספר פאי', 'Dragging did not move the teaching lesson back to the top')
+  })
+  await step('saves, and the course is the same after opening it again', async () => {
+    await page.getByRole('button', { name: tr(lang, 'courseEditor.save'), exact: true }).click()
+    await page.getByText(tr(lang, 'courseEditor.saved')).waitFor({ timeout: 20000 })
+    await page.reload()
+    await lines.nth(1).waitFor({ timeout: 20000 })
+    expect((await firstTitle()) === 'המעגל והמספר פאי' && (await lines.count()) === 2, 'The saved course is not as it was saved')
+    await screens.check(page, F, 'course-saved')
+  })
+}

@@ -3617,7 +3617,7 @@ details.image-source summary {
   background: var(--accent-light);
   border-radius: 999px;
   padding: 4px 12px;
-  font-size: 14px;
+  font-size: 15px;
 }
 .course-editor-page {
   max-width: 1320px;
@@ -3734,7 +3734,7 @@ details.image-source summary {
 }
 .library-lesson-description {
   margin: 4px 0 0;
-  font-size: 14px;
+  font-size: 15px;
 }
 .library-lesson-tags {
   margin: 4px 0 0;
@@ -3743,7 +3743,7 @@ details.image-source summary {
   gap: 4px;
 }
 .tag-chip {
-  font-size: 12px;
+  font-size: 15px;
   background: var(--primary-faint);
   border: 1px solid var(--line);
   border-radius: 999px;

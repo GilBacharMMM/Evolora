@@ -17,7 +17,7 @@ import path from 'node:path'
 import { BROWSERS } from './lib/browsers.mjs'
 import { Screens, OUT } from './lib/checks.mjs'
 import { StepFailed, StepFailedGoOn } from './lib/helpers.mjs'
-import { joinClass, publicPages, studentLesson, teacherGrades, termsFirst } from './lib/flows.mjs'
+import { courseEditor, joinClass, publicPages, studentLesson, teacherGrades, termsFirst } from './lib/flows.mjs'
 import { writeReport } from './lib/report.mjs'
 import * as data from '../../tools/lib/screen-test-data.mjs'
 
@@ -28,7 +28,7 @@ const show = argv.includes('--show')
 const asked = argv.filter((a) => a in BROWSERS)
 const browsers = asked.length ? asked : Object.keys(BROWSERS)
 
-const USERS = ['test-student-1', 'test-student-5', 'test-student-7', 'test-teacher-1']
+const USERS = ['test-student-1', 'test-student-5', 'test-student-7', 'test-teacher-1', 'test-admin']
 
 fs.rmSync(OUT, { recursive: true, force: true })
 fs.mkdirSync(OUT, { recursive: true })
@@ -56,6 +56,7 @@ try {
       ['3. Test Student 7 joins the test class with its code', joinClass, null],
       ['4. A teacher grades Test Student 5\'s open answer', teacherGrades, async () => data.fillStudent5Work()],
       ['5. The terms of use and the accessibility statement', publicPages, null],
+      ['6. The system admin builds a course in the course editor', courseEditor, async () => data.removeScreenTestCourses()],
     ]
     let page = null
     for (const [title, flow, prepare] of flows) {
@@ -115,6 +116,7 @@ try {
   await restoreLanguages()
   await restoreClass()
   await closeArchimedes()
+  await data.removeScreenTestCourses()
 }
 
 const file = writeReport(results, { classCode, seconds: Math.round((Date.now() - started) / 1000) })
