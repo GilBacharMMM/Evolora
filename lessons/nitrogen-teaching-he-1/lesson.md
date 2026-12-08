@@ -332,6 +332,15 @@ status: draft 1 (written by Claude on 2026-12-08 from Gil's document and picture
 - caption: מחזור החנקן: חיידקים בשורשי קטניות ומפעלי דשנים מעבירים חנקן מהאוויר לאדמה. הצמחים קולטים אותו מהאדמה ובונים ממנו חלבונים, בעלי חיים אוכלים את הצמחים, וחיידקים מפרקים את ההפרשות ואת הצמחים ובעלי החיים המתים ומחזירים את החנקן לאדמה. חיידקים אחרים מחזירים חלק מהחנקן לאוויר.
 - source: AI-generated (drawn by Claude)
 
+## [VIDEO]
+
+- link: https://www.youtube.com/watch?v=s_NIZ1XTM0M
+- title: מחזור החנקן (באנגלית, עם כתוביות בעברית)
+- source: Microbiology Mantra (YouTube): "The Complete Nitrogen Cycle Explained | Microbiology"
+- start: 0:00
+- end: 2:56
+- subtitles: he
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 איך בעלי חיים מקבלים את החנקן שהם צריכים?
