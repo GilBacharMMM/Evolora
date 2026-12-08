@@ -1365,3 +1365,18 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Decision:** Back returns to the page the student came from (the home page if the lesson was opened straight from its address). Before pressing Check, a student can move a placed card to another spot or back to the pile, by dragging or by clicking; only Check uses an attempt, so correcting has no penalty (Gil). Written into REQ-6.2 and REQ-4.12.
 **Reason:** students should find their way to the next lesson easily, and should be able to fix a mistake they noticed themselves.
 **Affects:** REQ-6.2, REQ-6.12, REQ-4.12
+
+### D-123: The course editor, and tags and descriptions for lessons
+**Date:** 2026-12-08 · **Status:** Decided · **Decided by:** Gil (Claude's questions)
+**Context:** Gil wants to start building lesson creation inside Evolora, beginning with a course editor: create a course with a title and short description, add existing lessons with their related lessons (summary, teaching materials, practice, exam) and remove any of them, add practice lessons and exams on their own, search all lessons by title, tags and description, and reorder by dragging and with arrows. Until now courses were only course files (D-37).
+**Options considered and Gil's choices:**
+1. Who: **system admins only, for now** (not: all teachers; not: teachers editing their own courses). Teachers come with edit mode (REQ-2.3).
+2. Related lessons: **known by their names** (`oxygen-teaching-he-1` brings `oxygen-practice-he-1` and the rest) (not: from courses already loaded; not: a new line in the teaching lesson file).
+3. Tags and descriptions: **two new lines in each lesson file**, filled in by Claude for the existing lessons (not: titles only for now; not: typed in the app).
+4. Course files: **the course saved in Evolora is the master copy and stays.** Each time Claude loads, the loading program first copies courses created or changed in the editor into their course files, so loading never erases them; a course changed in both places stops the load. Gil asked whether Evolora itself could update GitHub; Claude explained that the website can't write files on Gil's computer, and that writing to GitHub means every save goes public, needs a key that can change the project, and must keep names out (rule 7). Gil: GitHub is for later (future idea 12) (not: files win; not: separate kinds of courses).
+5. Classes that already have the course: **they get the changes, as when loading a course file (D-72)**; removed lessons stay open to them (not: only classes given the course later).
+6. A practice lesson or exam on its own line: **opens in its turn, like a teaching lesson** (not: open from the start).
+7. A new course: **private, with a switch to make it public** (not: public at first).
+**Decision:** written into REQ-4.38 and REQ-4.39, with notes in REQ-4.10, REQ-2.2 and REQ-5.8. Also (Claude): changes are kept only on Save, and a Save over someone else's newer save is refused; changing only a lesson's tags or description doesn't make a new lesson version; a course made in the editor gets a made-up name (for example `course-k3f9q2`), which is also its course file's name; the course's language, subject and grade come from its first lesson.
+**Reason:** Gil will step back in the future, and courses people make in Evolora must stay without Claude. Searching needs words beyond the title, and lesson names already tie each teaching lesson to its other lessons.
+**Affects:** REQ-4.38, REQ-4.39, REQ-4.10, REQ-2.2, REQ-2.3, REQ-5.8, D-37, D-72; system-design; lessons/README.md; the teacher kit

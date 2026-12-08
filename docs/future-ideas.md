@@ -204,6 +204,10 @@
 
 ---
 
+## 12. Courses made in Evolora published to GitHub (Gil, 2026-12-08)
+
+Today a course made in the course editor (REQ-4.38) reaches its course file only when Claude next loads (D-123). Later, Evolora itself could publish courses to GitHub, so they are open without Claude. Open questions: a separate GitHub project for content only, so the key can't change Evolora's code; leaving out the creator's name unless they agreed (rule 7, D-79); whether half-finished courses are published at once or only when marked ready; the same for lessons, once they are written in Evolora.
+
 ## General questions
 1. Priority order among the six topics?
 2. Dependencies between topics (e.g. levels → tags → search)?

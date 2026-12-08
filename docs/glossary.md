@@ -40,7 +40,8 @@ These are the terms we use in all documents and in the app. When a term is used,
 | **Material** | The learning content inside a lesson that the student reads, watches or listens to. | proposed |
 | **Simulation** | An interactive element inside a lesson: either a link or embed of an outside website, or one built into Evolora. | proposed |
 | **Question** | Something the student must answer inside a lesson, usually before they can continue. | proposed |
-| **Course** | An ordered list of teaching lessons, each with zero or more practice lessons paired with it. Usually one per semester. A course is either *public* or *private*. In stage 1, written as a course file. | proposed |
+| **Course** | An ordered list of teaching lessons, each with zero or more practice lessons paired with it. Usually one per semester. A course is either *public* or *private*. Written as a course file, or made in the course editor. A practice lesson or exam can also stand on a line of its own. | proposed |
+| **Course editor** | The screen where a system admin creates and edits courses inside Evolora (REQ-4.38). In Hebrew: עורך הקורסים. | proposed |
 | **Course file** | A plain-text list of a course's lessons, in order, with each teaching lesson's practice lessons. In the `courses` folder. In Hebrew: קובץ קורס. | proposed |
 | **Course order** | How a course's lessons open for a student, chosen by the teacher when assigning: **one after another** (each lesson opens when the previous one is finished), **paired** (teaching lessons in order; practice lessons of finished teaching lessons open in any order; recommended), or **any order** (all open; not recommended). In Hebrew: סדר הקורס. | proposed |
 | **Archived course** | A course the teacher has put away, for example at the end of a semester. Students can still read its lessons. In Hebrew: קורס בארכיון. | proposed |

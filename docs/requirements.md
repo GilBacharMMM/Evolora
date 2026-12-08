@@ -53,7 +53,7 @@ Evolora has four roles: **system admin**, **teacher**, **creator** and **student
 - [ ] A person with several roles can reach the features of all of them without signing in again.
 
 **REQ-2.2: System admin registers teachers** (Priority 1: foundation)
-Only a system admin can make someone a teacher. Anyone else who signs in is a student. In stage 1 there are no admin screens: the system admin's tasks (adding teachers, loading lessons and courses, resetting the test site) are done by asking Claude (D-47). Admin screens come in stage 2. A system admin is also a teacher (D-117): the admin has every teacher feature, such as creating classes, plus the admin pages (the comments inbox, REQ-4.27).
+Only a system admin can make someone a teacher. Anyone else who signs in is a student. In stage 1 there are no admin screens: the system admin's tasks (adding teachers, loading lessons and courses, resetting the test site) are done by asking Claude (D-47). Admin screens come in stage 2, except the comments inbox (REQ-4.27) and the course editor (REQ-4.38). A system admin is also a teacher (D-117): the admin has every teacher feature, such as creating classes, plus the admin pages (the comments inbox, REQ-4.27).
 
 *Acceptance criteria:*
 - [ ] The admin enters a teacher's email address; when that person signs in, they see the teacher features.
@@ -118,7 +118,7 @@ Each person sees only what their role and classes allow.
 
 **Stage 1 (decision D-33):** lessons are not created inside Evolora. Gil, and pilot teachers who want to write lessons, write each lesson with Claude Code as a **lesson file** (REQ-4.25). Teachers send their finished lesson files to Gil, and Claude loads them into Evolora (REQ-4.24). Stage 1 concentrates on what teachers and students see and do.
 
-So in this section, wherever a requirement says that "the creator writes" or "the creator sets" something (hints, levels, topics, video times and so on), in stage 1 this means it is written in the lesson file. The screens for creating and editing lessons inside Evolora (REQ-2.3, 4.1, the editing part of 4.2, the formula editor in 4.3, 4.6, 4.8) come in stage 2. Acceptance criteria that mention the lesson builder are checked in stage 2; in stage 1, the same check is done by Claude when loading the lesson file.
+So in this section, wherever a requirement says that "the creator writes" or "the creator sets" something (hints, levels, topics, video times and so on), in stage 1 this means it is written in the lesson file. The screens for creating and editing lessons inside Evolora (REQ-2.3, 4.1, the editing part of 4.2, the formula editor in 4.3, 4.6, 4.8) come in stage 2. The first creating screen, the course editor (REQ-4.38, D-123), is already here, for system admins. Acceptance criteria that mention the lesson builder are checked in stage 2; in stage 1, the same check is done by Claude when loading the lesson file.
 
 **REQ-3.5: Automatic sign-out** (Priority 1: foundation; Gil, 2026-11-27, D-85)
 To meet the Ministry of Education's security standard (sections 4.1.6 and 4.1.7; see `docs/moe-approval-steps.he.md`, section 12.6), Evolora signs a person out:
@@ -226,14 +226,14 @@ Teachers can browse and search all lessons by title, subject, grade level, langu
 - [ ] A teacher can filter lessons to show only Hebrew, 7th-grade math lessons.
 
 **REQ-4.10: Courses** (Priority 1: must have)
-A course is an ordered list of **teaching lessons**. Each teaching lesson has **zero or more practice lessons** (for example, none, one, or three), which the course's creator names and pairs with it. In stage 1, courses are written as **course files** by Gil with Claude, or by pilot teachers with Claude Code (sent to Gil, who loads them), like lessons (D-37). In stage 2, a teacher can also bundle lessons from the lesson library into a course inside Evolora. A course is either **public** (listed in the course library) or **private**, which means unlisted: it doesn't appear in the course library and only classes it is assigned to can use it, but its lessons are still open to everyone in the lesson library.
+A course is an ordered list of **teaching lessons**. Each teaching lesson has **zero or more practice lessons** (for example, none, one, or three), which the course's creator names and pairs with it. A practice lesson or an exam can also stand on a line of its own (REQ-4.38). In stage 1, courses are written as **course files** by Gil with Claude, or by pilot teachers with Claude Code (sent to Gil, who loads them), like lessons (D-37). A system admin can also create and edit courses inside Evolora, in the course editor (REQ-4.38, D-123); in stage 2 teachers can too, with edit mode (REQ-2.3). A course is either **public** (listed in the course library) or **private**, which means unlisted: it doesn't appear in the course library and only classes it is assigned to can use it, but its lessons are still open to everyone in the lesson library.
 
 When a lesson is added to a course that classes already have, every class that has the course gets the new lesson by itself, with the same students as the rest of the course (D-72). The teacher doesn't need to give the course again. A lesson taken out of a course stays open to classes that already had it, so students don't lose their work.
 
 *Acceptance criteria:*
 - [ ] A course is given to a class. A practice lesson is then added to the course file and loaded. The class's students see the new practice lesson in the course and can open it, and the teacher sees it on the class's follow-up page, without giving the course again.
 - [ ] A course file with 3 teaching lessons, the first with 2 practice lessons and the second with none, loads and shows the lessons in the right order and pairing.
-- [ ] (Stage 2) A teacher can create a course from 3 existing lessons and change their order.
+- [ ] A system admin can create a course from 3 existing lessons and change their order (REQ-4.38); teachers can in stage 2.
 - [ ] A public course appears in the course library; a private one does not.
 - [ ] The lessons inside a private course can still be found in the lesson library.
 
@@ -648,6 +648,44 @@ A fifth type of lesson. Teaching materials come after a teaching lesson and coll
 - [ ] The lesson check refuses text, a picture, a question or simulation instructions in teaching materials.
 - [ ] A teaching lesson with no videos, simulations, recordings or links has no teaching materials.
 
+**REQ-4.38: The course editor** (Priority 1: must have; Gil, 2026-12-08, D-123)
+The first screen for creating in Evolora (REQ-2.3 starts here). A system admin creates a new course, or edits any course, inside Evolora, without a course file. Teachers get the course editor later, with edit mode (REQ-2.3); for now it is for **system admins only** (Gil).
+
+- **Where:** a **"Courses"** button on the system admin's home page opens the list of all courses, with the number of lessons in each and how many classes have it. **"New course"** asks for a **title** and a **short description**, and opens the new course in the editor. **"Edit"** opens any course in the editor.
+- **The editor has two lists side by side:** the **course's lessons**, on the left in English, and **all the lessons in Evolora**, next to it, on the right. In Hebrew and Arabic the screen is mirrored: the course's lessons are on the right (REQ-9.1). Above the list of all lessons is a **search box** that narrows the list by the words typed, looking in each lesson's title, tags and short description (REQ-4.39). Each lesson in the list shows its title, type, level and short description, with an **"Add"** button; a lesson already in the course shows "In the course" instead.
+- **Adding a teaching lesson brings its related lessons** (Gil): its summary, practice lessons and teaching materials come under it, and its exam comes right after it, on a line of its own. Related lessons are known by their names (Gil): a teaching lesson `oxygen-teaching-he-1` brings `oxygen-summary-he-1`, `oxygen-practice-he-1` (and `-2`, `-3`...), `oxygen-materials-he-1` and `oxygen-exam-he-1`, if they exist. Under the teaching lesson they come in the usual order: summary, practice lessons, teaching materials last (REQ-4.37). Each related lesson has a **remove** button (×); a removed one shows as "Add back" under its teaching lesson, so it can be returned.
+- **A practice lesson or an exam can be added on its own** (Gil), on a line of its own. In the course order it takes its turn like a teaching lesson: it opens when the lesson before it is finished (Gil, REQ-5.8). Summaries and teaching materials are added only with their teaching lesson.
+- **Changing the order:** each line of the course (a teaching lesson with the lessons under it, or a practice lesson or exam on its own) moves up and down by **dragging it with the mouse**, or with its **up and down arrow buttons** (also from the keyboard). The lessons under a teaching lesson move with it. Each line also has a **remove** button.
+- **Course details:** the title and short description can be changed at any time. A new course is **private** (Gil): only classes it is given to see it. A switch makes it **public**, so it will appear in the course library (REQ-4.10). The course's language, subject and grade are taken from its first lesson.
+- **Saving:** changes are kept only when the admin presses **"Save"**. Leaving the page with unsaved changes asks first. If someone else saved the same course in the meantime, Save says so and nothing is overwritten; the admin opens the course again.
+- **Classes that already have the course** (Gil): saving works like loading a course file (D-72): every class that has the course gets the added lessons by itself, with the same students, and sees the new order. A lesson removed from the course stays open to those classes, so no student loses their work. Before saving, the editor shows how many classes have the course.
+- **Courses made in Evolora stay** (Gil): what is saved in the course editor is the course's master copy, in Evolora. Course files written by Claude still work. Each time Claude loads lessons or courses, the loading program first checks the website for courses created or changed in the course editor and copies them into their course files in the `courses` folder, so loading never erases them (Gil). If a course was changed both in the editor and in its course file since the last load, nothing is loaded, and Claude asks Gil which to keep. Publishing courses to GitHub straight from Evolora comes later (Gil; future idea 12).
+
+*Acceptance criteria:*
+- [ ] As the system admin, the home page has a "Courses" button; it lists all courses. As a teacher, there is no such button, and typing the editor's address shows a message that the page is for the system admin only.
+- [ ] "New course" with a title and a short description opens an empty course in the editor; after Save it appears in the list of courses.
+- [ ] Typing "חמצן" in the search box leaves only the lessons whose title, tags or description contain it.
+- [ ] Adding `oxygen-teaching-he-1` adds its summary, practice lesson and teaching materials under it, in that order. Removing the practice lesson leaves the other two; "Add back" returns it.
+- [ ] A practice lesson added on its own shows on a line of its own. A summary has no "Add" button of its own.
+- [ ] Dragging the second line above the first, or pressing its up arrow, swaps them, with the lessons under each moving along. After Save and opening the course again, the new order is there.
+- [ ] In Hebrew, the course's lessons are on the right and all the lessons on the left; in English, the other way round.
+- [ ] A course given to Test Class 7A gets a new lesson in the editor and is saved: a student of 7A sees the new lesson in the course, in its place, without the teacher giving the course again. A lesson removed in the editor stays open to the student.
+- [ ] A practice lesson on its own, in "one after another", opens only when the lesson before it is finished.
+- [ ] A course made in the editor is in the `courses` folder as a course file after Claude's next load, and loading again doesn't change it.
+- [ ] Two admins edit the same course: the second to press Save is told it was changed meanwhile, and the first one's changes are kept.
+
+**REQ-4.39: Tags and a short description for each lesson** (Priority 1: must have; Gil, 2026-12-08, D-123)
+So lessons can be found in the course editor (REQ-4.38), each lesson file has two new lines at the top (Gil):
+- `description:` one or two sentences on what the lesson teaches, in the lesson's language.
+- `tags:` a few words, separated by commas, for example `tags: חמצן, גזים, כימיה, נשימה`.
+
+Both are optional for now; the lesson check warns when one is missing. Claude writes them for the lessons already in Evolora. Changing only these two lines doesn't make a new version of the lesson (REQ-4.7): students in the middle of it see no change.
+
+*Acceptance criteria:*
+- [ ] Every lesson in Evolora shows a short description in the course editor.
+- [ ] The lesson check warns about a lesson file with no `description:` or no `tags:` line, and still lets it load.
+- [ ] Adding a tag to a lesson file and loading it again keeps the lesson at the same version, and the new tag finds it in the course editor's search.
+
 ## 5. Class management (teachers)
 
 **REQ-5.1: Create a class** (Priority 1: must have)
@@ -724,7 +762,7 @@ When assigning a course, the teacher chooses how its lessons open for each stude
 - **Paired** (recommended): teaching lessons open in order, each one when the previous teaching lesson is finished. The practice lessons of every finished teaching lesson are open, and the student does them in any order, whenever they like.
 - **Any order**: everything is open from the start. The teacher sees it marked "optional, not recommended".
 
-In every order, the student must finish all the lessons for the course to count as done (except summaries, teaching materials and level 3 lessons, which are optional: REQ-4.36, REQ-4.37, REQ-4.32), and the teacher can open any lesson early (REQ-5.20). For a selection of single lessons, the same three choices apply.
+A practice lesson or an exam on a line of its own (REQ-4.38) takes its turn like a teaching lesson: it opens when the lesson before it is finished. In every order, the student must finish all the lessons for the course to count as done (except summaries, teaching materials and level 3 lessons, which are optional: REQ-4.36, REQ-4.37, REQ-4.32), and the teacher can open any lesson early (REQ-5.20). For a selection of single lessons, the same three choices apply.
 
 *Acceptance criteria:*
 - [ ] In "one after another", practice A is locked until learning A is finished, and learning B until practice A is finished.
