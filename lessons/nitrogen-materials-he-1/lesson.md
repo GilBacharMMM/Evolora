@@ -8,7 +8,7 @@ grade: 7
 creator: גיל בכר
 licence: CC BY-SA 4.0
 type: teaching materials
-status: draft 1 (written by Claude on 2026-12-09: the two videos of the approved nitrogen lesson)
+status: ready (approved by Gil on 2026-12-09)
 ---
 
 ## [VIDEO]
@@ -16,7 +16,7 @@ status: draft 1 (written by Claude on 2026-12-09: the two videos of the approved
 - link: https://www.youtube.com/watch?v=b2t1XBmrn2A
 - title: ניסויים בחנקן נוזלי
 - source: מוזיאון המדע ירושלים (YouTube): "חנקן נוזלי - 'מעבדת הבית'"
-- start: 0:42
+- start: 0:43
 - end: 5:20
 
 ## [VIDEO]

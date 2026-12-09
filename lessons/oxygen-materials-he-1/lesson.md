@@ -8,7 +8,7 @@ grade: 7
 creator: גיל בכר
 licence: CC BY-SA 4.0
 type: teaching materials
-status: draft (photosynthesis video added 2026-12-08, marked [NEW])
+status: ready (approved by Gil on 2026-12-09)
 ---
 
 ## [VIDEO]
@@ -17,7 +17,7 @@ status: draft (photosynthesis video added 2026-12-08, marked [NEW])
 - title: ניסוי הקיסם העומם: קיסם עומם נדלק שוב בחמצן
 - source: Nigel Baldwin (YouTube): "Testing for oxygen with a glowing splint"
 
-## [VIDEO] [NEW: suggested by Claude]
+## [VIDEO]
 
 - link: https://youtu.be/H3om1WfNEEU
 - title: פוטוסינתזה (באנגלית, עם כתוביות בעברית)

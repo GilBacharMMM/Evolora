@@ -8,7 +8,7 @@ grade: 7
 creator: גיל בכר
 licence: CC BY-SA 4.0
 type: summary lesson
-status: draft 1 (written by Claude on 2026-12-09 from the approved nitrogen lesson, for Gil's review)
+status: ready (approved by Gil on 2026-12-09)
 ---
 
 # [TOPIC 1: איפה נמצא החנקן?]
