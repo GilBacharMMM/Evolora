@@ -9,7 +9,7 @@ creator: גיל בכר
 licence: CC BY-SA 4.0
 type: practice lesson
 minimum questions per topic: 2 (default; the teacher can change it when assigning)
-status: draft (Gil approved the first 3 questions on 2026-12-08; the questions marked [NEW] wait for Gil)
+status: draft (approved by Gil on 2026-12-09)
 ---
 
 ## [QUESTION: drag and drop] [LEVEL 1]
@@ -28,6 +28,7 @@ status: draft (Gil approved the first 3 questions on 2026-12-08; the questions m
 - Hint: החמצן נוצר ליד הקוטב החיובי, והמימן ליד הקוטב השלילי. בדקו לאיזה צד של הסוללה מחובר כל עיפרון.
 - Solution: העיפרון הימני מחובר לקוטב החיובי (+), ולכן לידו עולות בועות חמצן. העיפרון השמאלי מחובר לקוטב השלילי (−), ולכן לידו עולות בועות מימן. בכוס יש מים עם מעט סודה לשתייה.
 - Why it's right: נכון. החמצן נוצר ליד הקוטב החיובי, והמימן ליד הקוטב השלילי.
+- Tip: איזה גז ליד איזה קוטב? | החמצן נמשך לקוטב החיובי, והמימן נמשך לקוטב השלילי.
 
 ## [QUESTION: matching] [LEVEL 1]
 
@@ -94,19 +95,19 @@ status: draft (Gil approved the first 3 questions on 2026-12-08; the questions m
 - Answer: 4
 - Unit: ליטר
 
-## [QUESTION: fill in the blanks] [LEVEL 1] [NEW: suggested by Claude]
+## [QUESTION: fill in the blanks] [LEVEL 1]
 
 השלימו את המשפטים על תכונות החמצן. גררו כל מילה למקום שלה.
 
-בטמפרטורת החדר החמצן הוא ____. אין לו צבע, ריח או ____. החמצן לא ____ בעצמו, אבל הוא עוזר לדברים אחרים לבעור. החמצן מתמוסס מעט ב____, ולכן דגים יכולים לנשום.
+בטמפרטורת החדר החמצן הוא ____. אין לו צבע, ריח או ____. החמצן לא ____ בעצמו, אבל הוא עוזר לדברים אחרים לבעור. החמצן מתמוסס ב____, ולכן דגים יכולים לנשום.
 
 - Words: גז, טעם, בוער, מים
 - Extra words: נוזל, מכבה
 - Hint: חשבו על ניסוי הקיסם העומם: מה החמצן עושה לקיסם?
-- Solution: גז, טעם, בוער, מים. החמצן הוא גז בלי צבע, ריח או טעם. הוא לא בוער בעצמו, אבל עוזר לדברים אחרים לבעור. הוא מתמוסס מעט במים, והזימים של הדגים לוקחים את החמצן המומס.
+- Solution: גז, טעם, בוער, מים. החמצן הוא גז בלי צבע, ריח או טעם. הוא לא בוער בעצמו, אבל עוזר לדברים אחרים לבעור. הוא מתמוסס במים, והזימים של הדגים לוקחים את החמצן המומס.
 - Why it's right: נכון. אלה ארבע התכונות החשובות של החמצן.
 
-## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 1]
 
 באיזה מהחומרים האלה **אין** חמצן?
 
@@ -128,7 +129,7 @@ status: draft (Gil approved the first 3 questions on 2026-12-08; the questions m
 - גז החנקן
 - ברזל שלא החליד
 
-## [QUESTION: number] [LEVEL 1] [NEW: suggested by Claude]
+## [QUESTION: number] [LEVEL 1]
 
 ב-100 גרם של סלעים מקרום כדור הארץ יש כ-46 גרם חמצן. כמה גרם חמצן יש ב-200 גרם של סלעים?
 
@@ -148,7 +149,7 @@ status: draft (Gil approved the first 3 questions on 2026-12-08; the questions m
 - Answer: 23
 - Unit: גרם
 
-## [QUESTION: number] [LEVEL 2] [NEW: suggested by Claude]
+## [QUESTION: number] [LEVEL 2]
 
 כשני שלישים ממסת הגוף שלנו הם חמצן. ילד שוקל 45 ק"ג. כמה ק"ג מהגוף שלו הם חמצן?
 
@@ -169,7 +170,7 @@ status: draft (Gil approved the first 3 questions on 2026-12-08; the questions m
 - Answer: 40
 - Unit: ק"ג
 
-## [QUESTION: sorting] [LEVEL 1] [NEW: suggested by Claude]
+## [QUESTION: sorting] [LEVEL 1]
 
 סדרו לפי הסדר את הדרך של החמצן בגוף שלנו. גררו משפט למעלה או למטה, או הזיזו אותו בחצים.
 
@@ -182,7 +183,7 @@ status: draft (Gil approved the first 3 questions on 2026-12-08; the questions m
 - Solution: האוויר נכנס לריאות, החמצן עובר לדם, הדם מוביל אותו לכל הגוף, שם החמצן עוזר לשחרר אנרגיה מהמזון ונוצר פחמן דו-חמצני, והדם מחזיר אותו לריאות כדי שנוציא אותו בנשיפה.
 - Why it's right: נכון. זו הדרך של החמצן מהאוויר אל הגוף, ושל הפחמן הדו-חמצני מהגוף החוצה.
 
-## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 1]
 
 כל בני האדם ובעלי החיים נושמים חמצן כל הזמן, ואש משתמשת בחמצן. למה החמצן באוויר לא נגמר?
 
@@ -204,7 +205,7 @@ status: draft (Gil approved the first 3 questions on 2026-12-08; the questions m
 - מדורה
 - מכונית בנסיעה
 
-## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 1]
 
 בניסוי עם מי חמצן ושמרים נוצר קצף של בועות. איך אפשר לבדוק שבבועות יש חמצן?
 
@@ -226,7 +227,7 @@ status: draft (Gil approved the first 3 questions on 2026-12-08; the questions m
 - הקיסם עשוי מחמצן
 - במבחנה יש מים
 
-## [QUESTION: multiple choice] [LEVEL 2] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 2]
 
 מטפסי הרים שעולים להרים גבוהים מאוד לוקחים איתם בלוני חמצן. למה?
 
@@ -248,7 +249,7 @@ status: draft (Gil approved the first 3 questions on 2026-12-08; the questions m
 - כי החמצן עוזר לחללית לטוס
 - כי בחלל יש יותר מדי חמצן
 
-## [QUESTION: open] [LEVEL 2] [NEW: suggested by Claude]
+## [QUESTION: open] [LEVEL 2]
 
 דני אמר: "בחדר שלי אין חמצן, כי אני לא רואה אותו ולא מריח אותו." הסבירו מה הטעות של דני.
 
