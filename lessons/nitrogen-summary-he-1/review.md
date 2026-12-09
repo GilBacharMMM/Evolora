@@ -15,7 +15,7 @@ Written by Claude on 2026-12-09. It compares the summary (`nitrogen-summary-he-1
 | Argon in the leftover gas; Lavoisier's name "azote"; Rutherford's portrait | Left out: history details, not needed for the exam |
 | The nitrogen cycle (topic 5): plants from the soil, animals from food, bacteria break down waste, rhizobium and symbiosis, yellow leaves, the cycle picture | Yes: topic 4 |
 | Agriculture (topic 6): fertilizers, manure, crop rotation | Yes: topic 5 |
-| The guano curiosity, the shmita year and the quote from Leviticus | Left out: stories and openings stay out of a summary (Gil, 2026-12-05). Gil may want the shmita year back, since it is a farming idea and not only history |
+| The guano curiosity, the shmita year and the quote from Leviticus | Left out: stories and openings stay out of a summary (Gil, 2026-12-05). Gil confirmed the shmita year stays out too (2026-12-09) |
 | Uses (topic 7) and the safety note | Yes: topic 6 |
 
 ## (b) Exam questions: does the summary cover each one?
