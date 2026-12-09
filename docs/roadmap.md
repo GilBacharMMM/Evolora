@@ -9,7 +9,7 @@
 
 **Fixed since the code reviews:** all of ChatGPT's findings (D-99 to D-102). The last two gaps, students reading lessons not given to them and seeing hidden grades or their level with the browser's developer tools, were fixed in D-106.
 
-**Checked by Gil:** the teacher Settings page and the terms of use (version 0.3) (D-107).
+**Checked by Gil:** the teacher Settings page and the terms of use (version 0.3) (D-107); the course editor, with lesson tags and descriptions (REQ-4.38, 4.39; 2026-12-09).
 
 **Left before the pilot:**
 - Gil's checks of what is waiting on the test site (the lists in requirements.md).

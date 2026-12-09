@@ -667,6 +667,7 @@ The first screen for creating in Evolora (REQ-2.3 starts here). A system admin c
 - **Courses made in Evolora stay** (Gil): what is saved in the course editor is the course's master copy, in Evolora. Course files written by Claude still work. Each time Claude loads lessons or courses, the loading program first checks the website for courses created or changed in the course editor and copies them into their course files in the `courses` folder, so loading never erases them (Gil). If a course was changed both in the editor and in its course file since the last load, nothing is loaded, and Claude asks Gil which to keep. Publishing courses to GitHub straight from Evolora comes later (Gil; future idea 12).
 
 *Acceptance criteria:*
+- [x] Gil checked the course editor on the test site: "checked, ok" (2026-12-09). The real site still needs his approval.
 - [ ] As the system admin, the home page has a "Courses" button; it lists all courses. As a teacher, there is no such button, and typing the editor's address shows a message that the page is for the system admin only.
 - [ ] "New course" with a title and a short description opens an empty course in the editor; after Save it appears in the list of courses.
 - [ ] Typing "חמצן" in the search box leaves only the lessons whose title, tags or description contain it.
@@ -687,6 +688,7 @@ So lessons can be found in the course editor (REQ-4.38), each lesson file has tw
 Both are optional for now; the lesson check warns when one is missing. Claude writes them for the lessons already in Evolora. Changing only these two lines doesn't make a new version of the lesson (REQ-4.7): students in the middle of it see no change.
 
 *Acceptance criteria:*
+- [x] Gil checked the course editor on the test site: "checked, ok" (2026-12-09). The real site still needs his approval.
 - [ ] Every lesson in Evolora shows a short description in the course editor.
 - [ ] The lesson check warns about a lesson file with no `description:` or no `tags:` line, and still lets it load.
 - [ ] Adding a tag to a lesson file and loading it again keeps the lesson at the same version, and the new tag finds it in the course editor's search.
