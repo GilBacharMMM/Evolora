@@ -9,10 +9,10 @@ creator: גיל בכר
 licence: CC BY-SA 4.0
 type: practice lesson
 minimum questions per topic: 2 (default; the teacher can change it when assigning)
-status: draft 1 (written by Claude on 2026-12-09; all questions marked [NEW] wait for Gil)
+status: ready (approved by Gil on 2026-12-09)
 ---
 
-## [QUESTION: number] [LEVEL 1] [NEW: suggested by Claude]
+## [QUESTION: number] [LEVEL 1]
 
 בבלון יש 50 ליטר אוויר. כ-78% מהאוויר הוא חנקן. כמה ליטר חנקן יש בבלון?
 
@@ -32,7 +32,7 @@ status: draft 1 (written by Claude on 2026-12-09; all questions marked [NEW] wai
 - Answer: 780
 - Unit: ליטר
 
-## [QUESTION: matching] [LEVEL 1] [NEW: suggested by Claude]
+## [QUESTION: matching] [LEVEL 1]
 
 התאימו כל דבר לשימוש או לתפקיד שלו.
 
@@ -45,7 +45,7 @@ status: draft 1 (written by Claude on 2026-12-09; all questions marked [NEW] wai
 - Solution: חנקן נוזלי קר מאוד, ולכן מקפיאים בו מזון מהר. החנקן בשקית מחליף את החמצן ושומר על החטיף. מאמוניה מייצרים דשנים. חיידקי הריזוביום קולטים חנקן מהאוויר. "עזרה לאש לבעור" לא מתאים לאף אחד, כי החנקן לא עוזר לבעירה.
 - Why it's right: נכון. ו"עזרה לאש לבעור" היא תכונה של החמצן, לא של החנקן.
 
-## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 1]
 
 איזה משפט נכון על החנקן ועל החמצן?
 
@@ -67,7 +67,7 @@ status: draft 1 (written by Claude on 2026-12-09; all questions marked [NEW] wai
 - להסתכל על צבע הגז
 - לשקול את המבחנות
 
-## [QUESTION: fill in the blanks] [LEVEL 1] [NEW: suggested by Claude]
+## [QUESTION: fill in the blanks] [LEVEL 1]
 
 השלימו את המשפטים על מחזור החנקן. גררו כל מילה למקום המתאים.
 
@@ -79,7 +79,7 @@ status: draft 1 (written by Claude on 2026-12-09; all questions marked [NEW] wai
 - Solution: צמחים קולטים חנקות מהאדמה דרך השורשים. בעלי חיים מקבלים חנקן מהמזון. חיידקים באדמה מפרקים את הפסולת, והחנקן חוזר לאדמה.
 - Why it's right: נכון. כך החנקן עובר מהאדמה לצמחים, לבעלי החיים ובחזרה לאדמה.
 
-## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 1]
 
 למה עובדים עם הרבה גז חנקן רק במקום מאוורר?
 
@@ -101,7 +101,7 @@ status: draft 1 (written by Claude on 2026-12-09; all questions marked [NEW] wai
 - כי הוא חומר חומצי
 - כי יש לו ריח שנדבק לידיים
 
-## [QUESTION: sorting] [LEVEL 2] [NEW: suggested by Claude]
+## [QUESTION: sorting] [LEVEL 2]
 
 סדרו לפי הסדר את המסע של אטום חנקן אחד, מהאוויר ובחזרה לאדמה. גררו משפט למעלה או למטה, או הזיזו אותו בחצים.
 
@@ -114,7 +114,7 @@ status: draft 1 (written by Claude on 2026-12-09; all questions marked [NEW] wai
 - Solution: חיידקי הריזוביום קולטים את החנקן מהאוויר ונותנים אותו לתלתן. התלתן בונה ממנו חלבונים. הפרה אוכלת את התלתן, ומפרישה זבל. חיידקים באדמה מפרקים את הזבל, והחנקן חוזר לאדמה.
 - Why it's right: נכון. זה מחזור החנקן: מהאוויר, דרך הצמח ובעל החיים, ובחזרה לאדמה.
 
-## [QUESTION: number] [LEVEL 2] [NEW: suggested by Claude]
+## [QUESTION: number] [LEVEL 2]
 
 בחדר יש 300 מ"ק אוויר. בכל 100 מ"ק אוויר יש כ-78 מ"ק חנקן וכ-21 מ"ק חמצן. בכמה מ"ק יש בחדר יותר חנקן מחמצן?
 
@@ -136,7 +136,7 @@ status: draft 1 (written by Claude on 2026-12-09; all questions marked [NEW] wai
 - Answer: 114
 - Unit: מ"ק
 
-## [QUESTION: multiple choice] [LEVEL 2] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 2]
 
 מכניסים נר דולק לצנצנת ומכסים אותה. אחרי זמן מה הנר כבה. מאיזה גז יש הכי הרבה בצנצנת אחרי שהנר כבה?
 
@@ -158,7 +158,7 @@ status: draft 1 (written by Claude on 2026-12-09; all questions marked [NEW] wai
 - בכל הגזים שבאוויר
 - בכל הגזים חוץ מהפחמן הדו-חמצני
 
-## [QUESTION: multiple choice] [LEVEL 2] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 2]
 
 כ-78% מהאוויר הוא חנקן, ובכל זאת צמחים רבים סובלים ממחסור בחנקן. איך זה ייתכן?
 
@@ -180,14 +180,14 @@ status: draft 1 (written by Claude on 2026-12-09; all questions marked [NEW] wai
 - כי גז החנקן יבער בשדה
 - כי גז החנקן יקר מאוד
 
-## [QUESTION: open] [LEVEL 2] [NEW: suggested by Claude]
+## [QUESTION: open] [LEVEL 2]
 
 חבר אומר: "החנקן הוא גז מיותר. אי אפשר לנשום אותו, והוא לא עוזר לאש." האם אתם מסכימים? הסבירו, ותנו לפחות שתי דוגמאות מהשיעור.
 
 - Grading instructions: תשובה טובה לא מסכימה עם החבר, ונותנת לפחות שתי דוגמאות לחשיבות החנקן, למשל: (1) החנקן הוא חלק מהחלבונים ומה-DNA של כל יצור חי; (2) צמחים קולטים תרכובות חנקן מהאדמה, ובלעדיהן הם לא גדלים; (3) מהחנקן שבאוויר מייצרים אמוניה ודשנים, שבזכותם מגדלים מספיק מזון; (4) שימושים: שמירה על מזון בשקיות, חנקן נוזלי להקפאה וברפואה. תשובה מצוינת גם מסבירה שדווקא בגלל שהחנקן "עצלן" ולא עוזר לבעירה, הוא שומר על מזון.
 - Tip: איך מתחילים? | חשבו ממה בנוי הגוף שלכם, ומה צמחים צריכים כדי לגדול.
 
-## [QUESTION: multiple choice] [LEVEL 1] [EXTRA] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 1] [EXTRA]
 
 על השורשים של איזה צמח חיים חיידקים שמעשירים את האדמה בחנקן?
 
@@ -200,7 +200,7 @@ status: draft 1 (written by Claude on 2026-12-09; all questions marked [NEW] wai
 - Solution: הפול הוא ממשפחת הקטניות: הזרעים שלו גדלים בתרמילים, ועל השורשים שלו חיים חיידקי הריזוביום. חיטה, עגבנייה ותירס אינם קטניות.
 - Why it's right: נכון. הפול הוא קטנית.
 
-## [QUESTION: multiple choice] [LEVEL 1] [EXTRA] [NEW: suggested by Claude]
+## [QUESTION: multiple choice] [LEVEL 1] [EXTRA]
 
 למה רתרפורד קרא לגז שגילה "אוויר מזיק"?
 
