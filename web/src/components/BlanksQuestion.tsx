@@ -16,6 +16,17 @@ import type { Question } from '../lesson/types'
 
 export const BLANK = '＿＿＿'
 
+// Puts card `card` in place `i` (D-122): the card leaves the place it was on, and the card that was in
+// place `i` moves there instead, so two cards dropped on each other swap places. `from` is the place a
+// picked card was taken from, when it was picked up by clicking it. An empty `card` empties place `i`.
+// Used for word lists here and for the picture spots in drag and drop.
+export function placeCard<T extends string | null>(vals: T[], i: number, card: T, empty: T, from: number | null = null): T[] {
+  const j = card ? vals.indexOf(card) : -1
+  const src = j >= 0 ? j : from
+  const old = vals[i]
+  return vals.map((x, k) => (k === i ? card : src !== null && k === src ? (old && old !== card ? old : empty) : x))
+}
+
 type Mark = 'right' | 'wrong' | 'solution' | ''
 
 // The text with a control in every blank. `values` holds, per blank, the typed text, the chosen
@@ -89,6 +100,9 @@ export function BlanksText({
           disabled={off}
           aria-label={values[i] ? `${label}: ${cardText(values[i])}` : label}
           onClick={() => onBlankClick?.(i)}
+          // Before checking, a placed word can be dragged to another blank or back to the words (D-122).
+          draggable={!off && !!values[i]}
+          onDragStart={(e) => values[i] && e.dataTransfer.setData('text/plain', values[i])}
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault()
@@ -107,10 +121,21 @@ export function BlanksText({
 }
 
 // The word cards still free to place (word list).
-export function WordBank({ q, uid, values, picked, onPick }: { q: Question; uid: string; values: string[]; picked: string | null; onPick: (id: string | null) => void }) {
+// A word already in a blank can still be picked or dragged, to move it; a placed word dropped here
+// goes back to the words (D-122).
+export function WordBank({ q, uid, values, picked, onPick, onReturn }: { q: Question; uid: string; values: string[]; picked: string | null; onPick: (id: string | null) => void; onReturn: (id: string) => void }) {
   if (q.blanksKind !== 'words') return null
   return (
-    <div className="drag-bank" role="group">
+    <div
+      className="drag-bank"
+      role="group"
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => {
+        e.preventDefault()
+        const id = e.dataTransfer.getData('text/plain')
+        if (id) onReturn(id)
+      }}
+    >
       {shuffle(q.cards || [], `${uid}:${q.id}`).map((c) => {
         const used = values.includes(c.id)
         return (
@@ -118,9 +143,8 @@ export function WordBank({ q, uid, values, picked, onPick }: { q: Question; uid:
             key={c.id}
             type="button"
             className={`drag-card${picked === c.id ? ' picked' : ''}${used ? ' used' : ''}`}
-            draggable={!used}
+            draggable
             aria-pressed={picked === c.id}
-            disabled={used}
             onClick={() => onPick(picked === c.id ? null : c.id)}
             onDragStart={(e) => e.dataTransfer.setData('text/plain', c.id)}
           >
@@ -148,6 +172,7 @@ export function BlanksQuestion({ q, state: raw, lessonId, label, uid, trying, on
   const locked = state?.locked || Array.from({ length: n }, () => null)
   const [values, setValues] = useState<string[]>(() => locked.map((v) => v || ''))
   const [picked, setPicked] = useState<string | null>(null)
+  const [pickedFrom, setPickedFrom] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
   const finished = !!state?.result
@@ -164,8 +189,26 @@ export function BlanksQuestion({ q, state: raw, lessonId, label, uid, trying, on
 
   const set = (i: number, v: string) => {
     if (finished || locked[i]) return
-    setValues((vals) => vals.map((x, k) => (k === i ? v : q.blanksKind === 'words' && x === v ? '' : x)))
+    setValues((vals) => (q.blanksKind === 'words' ? placeCard(vals, i, v, '', v === picked ? pickedFrom : null) : vals.map((x, k) => (k === i ? v : x))))
     setPicked(null)
+    setPickedFrom(null)
+  }
+  // Clicking a placed word before checking picks it up, to put it in another blank (D-122).
+  const clickBlank = (i: number) => {
+    if (picked) return set(i, picked)
+    const word = values[i]
+    if (!word || finished || locked[i]) return
+    setValues((vals) => vals.map((x, k) => (k === i ? '' : x)))
+    setPicked(word)
+    setPickedFrom(i)
+  }
+  const pick = (id: string | null) => {
+    setPicked(id)
+    setPickedFrom(null)
+  }
+  const giveBack = (id: string) => {
+    const i = values.indexOf(id)
+    if (i >= 0) set(i, '')
   }
 
   async function check() {
@@ -207,7 +250,7 @@ export function BlanksQuestion({ q, state: raw, lessonId, label, uid, trying, on
         disabled={finished ? shown.map(() => true) : locked.map((v) => !!v)}
         picked={picked}
         onChange={set}
-        onBlankClick={(i) => (picked ? set(i, picked) : values[i] && set(i, ''))}
+        onBlankClick={clickBlank}
       />
       {!finished && (
         <>
@@ -216,7 +259,7 @@ export function BlanksQuestion({ q, state: raw, lessonId, label, uid, trying, on
               <p className="muted small-note">
                 <Ui>{t('blanks.howToWords')}</Ui>
               </p>
-              <WordBank q={q} uid={uid} values={values} picked={picked} onPick={setPicked} />
+              <WordBank q={q} uid={uid} values={values} picked={picked} onPick={pick} onReturn={giveBack} />
             </>
           )}
           <p className="muted small-note">

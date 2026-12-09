@@ -1364,7 +1364,8 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Context:** Gil found that Back in a lesson always went to the home page, though it should return to the course page so the student can see the other lessons; and that in a drag-and-drop question a card already placed couldn't be dragged again, so a student who noticed a mistake before checking couldn't correct it.
 **Decision:** Back returns to the page the student came from (the home page if the lesson was opened straight from its address). Before pressing Check, a student can move a placed card to another spot or back to the pile, by dragging or by clicking; only Check uses an attempt, so correcting has no penalty (Gil). Written into REQ-6.2 and REQ-4.12.
 **Reason:** students should find their way to the next lesson easily, and should be able to fix a mistake they noticed themselves.
-**Affects:** REQ-6.2, REQ-6.12, REQ-4.12
+**Affects:** REQ-6.2, REQ-6.12, REQ-4.12, REQ-4.30
+**Update (2026-12-09, Gil):** Gil found the same problem in fill-in-the-blanks questions with a word list: a placed word couldn't be dragged out, so two swapped words could only be fixed by dragging a wrong word over one of them. Now a placed word can be dragged to another blank, back to the cards, or clicked to pick it up, and a word dropped on a filled blank swaps places with the word there. The same swap works for picture drag-and-drop cards. Written into REQ-4.30 and REQ-4.12.
 
 ### D-123: The course editor, and tags and descriptions for lessons
 **Date:** 2026-12-08 · **Status:** Decided · **Decided by:** Gil (Claude's questions)

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useBeforeSignOut } from '../drafts'
-import { BlanksText, WordBank, blankAnswerTexts } from '../components/BlanksQuestion'
+import { BlanksText, WordBank, blankAnswerTexts, placeCard } from '../components/BlanksQuestion'
 import { useTranslation } from 'react-i18next'
 import { doc, getDoc } from 'firebase/firestore'
 import { httpsCallable } from 'firebase/functions'
@@ -272,20 +272,40 @@ function ExamBlanks({ q, uid, value, onChange }: { q: Question; uid: string; val
   const n = (q.blanks || []).length
   const values = Array.from({ length: n }, (_, i) => (Array.isArray(value) ? String((value as string[])[i] ?? '') : ''))
   const [picked, setPicked] = useState<string | null>(null)
-  const set = (i: number, v: string) => {
-    const next = values.map((x, k) => (k === i ? v : q.blanksKind === 'words' && x === v ? '' : x))
+  const [pickedFrom, setPickedFrom] = useState<number | null>(null)
+  const set = (i: number, v: string, from: number | null = null) => {
+    const next = q.blanksKind === 'words' ? placeCard(values, i, v, '', from) : values.map((x, k) => (k === i ? v : x))
     setPicked(null)
+    setPickedFrom(null)
     onChange(next, q.blanksKind !== 'typed')
+  }
+  // Clicking a placed word picks it up, to put it in another blank (D-122).
+  const clickBlank = (i: number) => {
+    if (picked) return set(i, picked, pickedFrom)
+    if (!values[i]) return
+    onChange(values.map((x, k) => (k === i ? '' : x)), true)
+    setPicked(values[i])
+    setPickedFrom(i)
   }
   return (
     <>
-      <BlanksText q={q} uid={uid} values={values} picked={picked} onChange={set} onBlankClick={(i) => (picked ? set(i, picked) : values[i] && set(i, ''))} />
+      <BlanksText q={q} uid={uid} values={values} picked={picked} onChange={set} onBlankClick={clickBlank} />
       {q.blanksKind === 'words' && (
         <>
           <p className="muted small-note">
             <Ui>{t('blanks.howToWords')}</Ui>
           </p>
-          <WordBank q={q} uid={uid} values={values} picked={picked} onPick={setPicked} />
+          <WordBank
+            q={q}
+            uid={uid}
+            values={values}
+            picked={picked}
+            onPick={(id) => {
+              setPicked(id)
+              setPickedFrom(null)
+            }}
+            onReturn={(id) => values.indexOf(id) >= 0 && set(values.indexOf(id), '')}
+          />
         </>
       )}
     </>

@@ -7,6 +7,7 @@ import { functions, storage } from '../site'
 import { Ui } from '../lesson/Blocks'
 import { Markdown } from '../lesson/Rich'
 import { shuffle } from '../shuffle'
+import { placeCard } from './BlanksQuestion'
 import type { QuestionState } from '../lesson/answers'
 import type { Question } from '../lesson/types'
 
@@ -33,6 +34,7 @@ export function DragQuestion({ q, state: rawState, lessonId, label, uid, trying,
   const locked = state?.locked || spots.map(() => null)
   const [placed, setPlaced] = useState<(string | null)[]>(() => [...locked])
   const [picked, setPicked] = useState<string | null>(null)
+  const [pickedFrom, setPickedFrom] = useState<number | null>(null)
   const [url, setUrl] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [problem, setProblem] = useState<string | null>(null)
@@ -59,8 +61,10 @@ export function DragQuestion({ q, state: rawState, lessonId, label, uid, trying,
   const put = (spot: number, card: string | null) => {
     if (finished || locked[spot]) return
     if (card && locked.includes(card)) return
-    setPlaced((p) => p.map((c, i) => (i === spot ? card : c === card ? null : c)))
+    // A card dropped on a spot that has a card swaps places with it (D-122).
+    setPlaced((p) => placeCard<string | null>(p, spot, card, null, card && card === picked ? pickedFrom : null))
     setPicked(null)
+    setPickedFrom(null)
   }
 
   async function check() {
@@ -125,6 +129,7 @@ export function DragQuestion({ q, state: rawState, lessonId, label, uid, trying,
                 if (!card) return
                 put(i, null)
                 setPicked(card)
+                setPickedFrom(i)
               }}
               draggable={!finished && !isLocked && !!placed[i]}
               onDragStart={(e) => placed[i] && e.dataTransfer.setData('text/plain', placed[i]!)}
@@ -175,7 +180,10 @@ export function DragQuestion({ q, state: rawState, lessonId, label, uid, trying,
                     className={`drag-card${picked === c.id ? ' picked' : ''}${used ? ' used' : ''}`}
                     draggable
                     aria-pressed={picked === c.id}
-                    onClick={() => setPicked(picked === c.id ? null : c.id)}
+                    onClick={() => {
+                      setPicked(picked === c.id ? null : c.id)
+                      setPickedFrom(null)
+                    }}
                     onDragStart={(e) => e.dataTransfer.setData('text/plain', c.id)}
                   >
                     <bdi>{c.text}</bdi>

@@ -617,7 +617,7 @@
   "blanks": {
     "blank": "Blank {{n}}",
     "fillAll": "Fill in every blank first.",
-    "howToWords": "Drag each word to its place in the text, or click a word and then the blank.",
+    "howToWords": "Drag each word to its place in the text, or click a word and then the place. To correct before checking, drag a placed word to another place (if a word is there, the two swap) or back to the words, or click it.",
     "someWrong_one": "1 blank was wrong (marked red) and was emptied. The right ones (green) stay.",
     "someWrong_other": "{{count}} blanks were wrong (marked red) and were emptied. The right ones (green) stay."
   },

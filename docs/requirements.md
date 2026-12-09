@@ -421,7 +421,7 @@ Short answer checked automatically (a word or a number), math-expression answers
 
 **Drag-and-drop checking (Gil, D-70):**
 - The answer is right only when every spot has its right card.
-- **Correcting before checking, without penalty** (Gil, 2026-12-08, D-122): until the student presses Check, they can change their answer freely: drag a placed card to another spot or back to the pile, drop another card on it to swap, or click it to pick it up again. Only pressing Check uses an attempt.
+- **Correcting before checking, without penalty** (Gil, 2026-12-08, D-122): until the student presses Check, they can change their answer freely: drag a placed card to another spot (if that spot has a card, the two swap places) or back to the pile, drop another card on it to replace it, or click it to pick it up again. Only pressing Check uses an attempt.
 - The student gets as many attempts as the number of cards (extra cards included) minus 2, and never fewer than 2.
 - After each attempt, each placed card gets a green outline if right and a red outline if wrong. Right cards stay locked; wrong cards go back to the pile.
 - The hint shows after the first wrong attempt.
@@ -499,7 +499,7 @@ A creator can mark a word or term in the lesson text and attach a short explanat
 The student sees a text with missing words (blanks) and fills each blank with a word or two. There are three kinds; one question uses one kind:
 - **Typed:** the student types into each blank.
 - **Choose in each blank:** each blank has a dropdown list of words, in random order.
-- **Word list:** the words are shown as cards below the text, in random order. The student drags a card into a blank, or clicks a card and then a blank, as in drag-and-drop questions (REQ-4.12). Each card is used once. The writer may add extra cards that fit nowhere.
+- **Word list:** the words are shown as cards below the text, in random order. The student drags a card into a blank, or clicks a card and then a blank, as in drag-and-drop questions (REQ-4.12). Each card is used once. The writer may add extra cards that fit nowhere. Before pressing Check, the student can correct the words without using an attempt (D-122): drag a placed word to another blank (if that blank has a word, the two swap places), drag it back to the cards, or click it to pick it up again; a word already placed can also be picked from the cards and put in another blank.
 
 **Checking typed blanks:** extra spaces, nikud and punctuation are ignored. The writer may give more than one right answer for a blank (for example "זהב" or "הזהב"). A typing mistake counts as wrong.
 
@@ -517,6 +517,7 @@ Fill-in-the-blanks questions can be used in every type of lesson: teaching lesso
 
 *Acceptance criteria:*
 - [ ] As a student, in the Archimedes teaching lesson, answer the three demo questions (typed, choose in each blank, word list) about the crown.
+- [ ] Word list: place two words in each other's blanks, then drag one onto the other: they swap, and no attempt is used.
 - [ ] Typed: "הזהב" and "זהב " are accepted where the writer allowed them; "זהבב" is wrong.
 - [ ] The dropdown words and the word-list cards are in a different order for different students.
 - [ ] Fill one blank wrongly: it gets a red outline and empties, the right blanks get a green outline and stay, and the hint shows.
