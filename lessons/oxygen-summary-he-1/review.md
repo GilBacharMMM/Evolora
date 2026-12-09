@@ -7,7 +7,7 @@ Written by Claude on 2026-12-08. Updated on 2026-12-08: the Great Oxidation Even
 | Teaching lesson | In the summary |
 |---|---|
 | Why oxygen matters (topic 1) and the picture of photosynthesis, breathing and burning | Yes: topic 3, with the picture |
-| Where oxygen is found: free in the air (21%, O₂), in water (89%), the crust (46%, sand), living things (2/3) | Yes: topic 1, with the picture and two solved examples. Added at Gil's request: more compounds (carbon dioxide, rust, sugar) |
+| Where oxygen is found: free in the air (21%, O₂), in water (89%), the crust (about half, sand; changed from 46% to match the picture, Gil 2026-12-09), living things (2/3) | Yes: topic 1, with the picture and two solved examples. Added at Gil's request: more compounds (carbon dioxide, rust, sugar) |
 | Ozone (O₃) and the ozone layer | Left out (Gil, 2026-12-08) |
 | Volume versus mass | Yes: topic 1, note box |
 | Properties: gas, no colour, smell or taste; doesn't burn but helps burning; dissolves a little in water; the glowing-splint test | Yes: topic 2 |
