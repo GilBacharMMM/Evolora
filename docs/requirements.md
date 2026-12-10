@@ -517,7 +517,7 @@ Fill-in-the-blanks questions can be used in every type of lesson: teaching lesso
 
 *Acceptance criteria:*
 - [ ] As a student, in the Archimedes teaching lesson, answer the three demo questions (typed, choose in each blank, word list) about the crown.
-- [ ] Word list: place two words in each other's blanks, then drag one onto the other: they swap, and no attempt is used.
+- [x] Word list: place two words in each other's blanks, then drag one onto the other: they swap, and no attempt is used. (Gil, 2026-12-10, on the alpha site)
 - [ ] Typed: "הזהב" and "זהב " are accepted where the writer allowed them; "זהבב" is wrong.
 - [ ] The dropdown words and the word-list cards are in a different order for different students.
 - [ ] Fill one blank wrongly: it gets a red outline and empties, the right blanks get a green outline and stay, and the hint shows.
