@@ -430,7 +430,7 @@ Short answer checked automatically (a word or a number), math-expression answers
 
 *Acceptance criteria:*
 - [ ] As a student, in the circles teaching lesson, place the cards on the circle drawing by dragging, and also by clicking a card and then a spot: both work.
-- [ ] Place a card on a spot, then, before checking, drag it to another spot and then back to the pile; also click a placed card and then another spot: the card moves each time, and the attempts left don't change.
+- [x] Place a card on a spot, then, before checking, drag it to another spot and then back to the pile; also click a placed card and then another spot: the card moves each time, and the attempts left don't change. (Gil, 2026-12-10, on the alpha site)
 - [x] Drop a placed card onto a spot that has another card: the two cards swap places, and no attempt is used (Gil, 2026-12-10, on the alpha site).
 - [ ] Place one card wrongly and check: the right cards have a green outline and stay on their spots, the wrong card has a red outline and goes back to the pile, and the hint appears.
 - [ ] The circle question (4 spots and 1 extra card, 5 cards) gives 3 attempts. A question with 4 cards or fewer gives 2.
