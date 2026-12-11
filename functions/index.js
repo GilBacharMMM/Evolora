@@ -1478,6 +1478,33 @@ export const archiveCourse = onCallAgreed(async (request) => {
   return { archived }
 })
 
+// A teacher makes a line of a course the class has optional, or required again (REQ-5.38, D-131),
+// from the class's "Courses in the class" tab. For the whole class: every assignment of the course
+// in the class. Students' work is kept. Returns the course's optional lines for the class.
+export const setOptionalLine = onCallAgreed(async (request) => {
+  const { classId, courseId, lessonId, optional } = request.data || {}
+  const { ref } = await requireClassTeacher(request.auth, classId)
+  if (!validId(courseId) || !validId(lessonId) || typeof optional !== 'boolean') throw new HttpsError('invalid-argument', 'Missing course or line.')
+  const course = await db.doc(`courses/${courseId}`).get()
+  if (!course.exists) throw new HttpsError('not-found', 'No such course.')
+  const items = course.data().items || []
+  if (!items.some((it) => it.lessonId === lessonId)) throw new HttpsError('invalid-argument', 'Not a line of the course.')
+  const own = items.filter((it) => it.optional).map((it) => it.lessonId)
+  const snap = await ref.collection('assignments').where('courseId', '==', courseId).get()
+  const given = snap.docs.filter((d) => d.data().kind === 'course')
+  if (!given.length) throw new HttpsError('not-found', 'The course was not given to this class.')
+  const batch = db.batch()
+  const lines = new Set()
+  for (const d of given) {
+    const now = Array.isArray(d.data().optional) ? d.data().optional : own
+    const next = optional ? [...new Set([...now, lessonId])] : now.filter((l) => l !== lessonId)
+    batch.update(d.ref, { optional: next })
+    for (const l of next) lines.add(l)
+  }
+  await batch.commit()
+  return { optional: items.map((it) => it.lessonId).filter((l) => lines.has(l)) }
+})
+
 // A teacher changes a student's interface language (REQ-9.6); it applies the next time the student
 // opens Evolora (the website reads the saved language when they sign in, REQ-9.4).
 export const setStudentLanguage = onCallAgreed(async (request) => {

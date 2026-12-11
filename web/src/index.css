@@ -3770,3 +3770,14 @@ details.image-source summary {
   font-size: 15px;
   white-space: nowrap;
 }
+
+/* A course line with its "Optional" box on the class's courses tab (REQ-5.38, D-131). */
+.class-course-line {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.class-course-line .class-course-lesson {
+  flex: 1;
+  width: auto;
+}

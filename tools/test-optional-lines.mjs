@@ -139,6 +139,30 @@ try {
     await line.waitFor({ timeout: 30000 })
     check('the student sees the lesson open, with the label "Optional"', (await line.isEnabled()) && (await line.locator('.optional-chip').count()) === 1 && (await line.locator('.due-chip').count()) === 0)
     await page.screenshot({ path: path.join(ROOT, 'tests/screens/out/optional-line.png') })
+
+    // The teacher changes it on "Courses in the class" (Gil, 2026-12-11): unticking makes it required.
+    const tpage = await (await browser.newContext()).newPage({ viewport: { width: 1366, height: 768 } })
+    await openSite(tpage)
+    await signInAs(tpage, 'en', 'Test Teacher 1')
+    await goTo(tpage, `/teacher/class/${CLASS}/courses`)
+    const course = tpage.locator('details.class-course', { hasText: 'Test course: optional lines' })
+    await course.locator('summary').click()
+    const box = course.locator('.course-line-optional input')
+    await box.waitFor({ timeout: 30000 })
+    check('the courses tab shows "Optional" ticked next to the line', await box.isChecked())
+    await box.click()
+    for (let i = 0; i < 60 && !((await box.isChecked()) === false && (await box.isEnabled())); i++) await tpage.waitForTimeout(500)
+    const a2 = (await getDoc(doc(ldb, 'classes', CLASS, 'assignments', given[0]))).data()
+    check('unticking it makes the line required for the class', Array.isArray(a2.optional) && a2.optional.length === 0, JSON.stringify(a2.optional))
+    const o3 = await as(TEACHER, ({ call }) => call('classOverview', { classId: CLASS }))
+    const c3 = row(o3).cells[LESSON]
+    check('required again: not done counts, with its due date', c3?.kind === 'notDone' && c3.due != null && !c3.noAverage, JSON.stringify(c3))
+    await box.click()
+    for (let i = 0; i < 60 && !((await box.isChecked()) === true && (await box.isEnabled())); i++) await tpage.waitForTimeout(500)
+    const a3 = (await getDoc(doc(ldb, 'classes', CLASS, 'assignments', given[0]))).data()
+    check('ticking it again makes it optional again', JSON.stringify(a3.optional) === JSON.stringify([LESSON]), JSON.stringify(a3.optional))
+    check('a line not in the course is refused', await as(TEACHER, ({ call }) => refused(() => call('setOptionalLine', { classId: CLASS, courseId: COURSE, lessonId: 'not-in-course', optional: true }))))
+    check('a student can\'t change it', await as(STUDENT, ({ call }) => refused(() => call('setOptionalLine', { classId: CLASS, courseId: COURSE, lessonId: LESSON, optional: false }))))
   } finally {
     await browser.close()
   }

@@ -1402,4 +1402,5 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 6. For students: **a label "Optional"** next to the lesson, in its place in the course (not: a separate list at the end).
 **Decision:** written as REQ-5.38, with REQ-5.8 and REQ-4.38. Claude's details: the course file marks a line `[OPTIONAL]`; the teacher's choice is kept with the class's assignment; if the same lesson is optional in one course a class has and required in another, it is optional for that class.
 **Reason:** students who want more practice can have it, without it holding anyone back or lowering anyone's average.
-**Affects:** REQ-5.38, REQ-5.8, REQ-4.38, REQ-5.10, REQ-4.21
+**Affects:** REQ-5.38, REQ-5.8, REQ-4.38, REQ-5.10, REQ-4.21, REQ-5.35
+**Update (2026-12-11, Gil):** teachers can also change a course's optional lines after giving it: an "Optional" box next to each line on the class's "Courses in the class" tab (REQ-5.35). Claude's details: the change is for the whole class, every assignment of that course in the class; students' work is kept.
