@@ -203,6 +203,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(ROOT, 'too
   } else {
     try {
       const site = chosenSite(argv)
+      // Lessons and courses marked "test only: yes" go only to the test site (REQ-8.1, D-132).
+      if (site !== 'test') {
+        for (const t of targets) {
+          const f = t.endsWith('.md') ? t : path.join(t, 'lesson.md')
+          if (fs.existsSync(f) && /^test only:s*yess*$/m.test(fs.readFileSync(f, 'utf8'))) throw new Error(`"${t}" is marked "test only: yes": it can be loaded only into the test site (REQ-8.1).`)
+        }
+      }
       const conn = await connect(site)
       const report = await loadAll(conn, targets, { skipImages })
       console.log(`\nLoaded into the ${site} site:`)

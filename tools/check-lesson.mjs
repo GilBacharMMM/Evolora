@@ -119,7 +119,10 @@ function checkLesson(target) {
     if (!meta[key]) err(1, `Lesson details: "${key}" is missing.`)
   }
   if (meta.language && !LANGUAGES.includes(meta.language)) err(1, `Lesson details: language must be he, ar or en (found "${meta.language}").`)
-  if (meta.grade && !(Number(meta.grade) >= 7 && Number(meta.grade) <= 12)) err(1, `Lesson details: grade must be 7 to 12 (found "${meta.grade}").`)
+  // A lesson marked "test only: yes" goes only to the test site, and may be for any grade from 1 to 12 (REQ-8.1, D-132).
+  if (meta['test only'] && meta['test only'] !== 'yes') err(1, `Lesson details: "test only" must be "yes", or the line left out (found "${meta['test only']}").`)
+  const testOnly = meta['test only'] === 'yes'
+  if (meta.grade && !(Number(meta.grade) >= (testOnly ? 1 : 7) && Number(meta.grade) <= 12)) err(1, testOnly ? `Lesson details: grade must be 1 to 12 (found "${meta.grade}").` : `Lesson details: grade must be 7 to 12 (found "${meta.grade}"). Only a lesson marked "test only: yes" may be for grades 1 to 6 (REQ-8.1).`)
   if (meta.licence && meta.licence !== 'CC BY-SA 4.0') err(1, `Lesson details: licence must be "CC BY-SA 4.0" (found "${meta.licence}").`)
   // Tags and a short description, for finding the lesson in the course editor (REQ-4.39, D-123).
   if (!meta.description) warn(1, 'Lesson details: no "description:" line. Add one or two sentences on what the lesson teaches, so it can be found in the course editor (REQ-4.39).')
@@ -492,6 +495,10 @@ function checkCourse(file) {
   for (const key of ['title', 'language', 'subject', 'grade', 'creator', 'licence']) {
     if (!meta[key]) err(1, `Course details: "${key}" is missing.`)
   }
+  // A course with a test-only lesson is test only too, so it is never loaded anywhere else (REQ-8.1, D-132).
+  if (meta['test only'] && meta['test only'] !== 'yes') err(1, `Course details: "test only" must be "yes", or the line left out (found "${meta['test only']}").`)
+  const courseTestOnly = meta['test only'] === 'yes'
+  if (meta.grade && !(Number(meta.grade) >= (courseTestOnly ? 1 : 7) && Number(meta.grade) <= 12)) err(1, `Course details: grade must be ${courseTestOnly ? 1 : 7} to 12 (found "${meta.grade}").`)
   const lessonsDir = path.join(path.dirname(path.dirname(path.resolve(file))), 'lessons')
   const wanted = { TEACHING: 'teaching lesson', PRACTICE: 'practice lesson', EXAM: 'exam', SUMMARY: 'summary lesson', MATERIALS: 'teaching materials' }
   let count = 0
@@ -517,6 +524,7 @@ function checkCourse(file) {
     if (!fs.existsSync(lessonFile)) { err(n, `There is no lesson folder "lessons/${name}".`); continue }
     const type = (fs.readFileSync(lessonFile, 'utf8').match(/^type:\s*(.+)$/m) || [])[1]
     if ((type || '').trim() !== wanted[kind]) err(n, `"${name}" is listed as ${kind}, but its type is "${(type || '').trim()}".`)
+    if (!courseTestOnly && /^test only:s*yess*$/m.test(fs.readFileSync(lessonFile, 'utf8'))) err(n, `"${name}" is a test-only lesson, so this course must be test only too: add "test only: yes" to the course details (REQ-8.1).`)
     const r = checkLesson(lessonFile)
     if (r.errors.length) err(n, `The lesson "${name}" has ${r.errors.length} error(s); run the check on it.`)
   }

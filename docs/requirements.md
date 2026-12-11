@@ -1462,8 +1462,11 @@ When a student finishes a lesson in which they talked to the AI help line, the A
 **REQ-8.1: Any subject, grades 7 to 12** (Priority 1: foundation)
 Evolora is not tied to any subject. Lessons are tagged with a subject and a grade level (7 to 12). The pilot is 7th grade.
 
+- **Test-only lessons (D-132):** a lesson or course marked "test only" may be for any grade from 1 to 12. It can be loaded only into the test site, never into a school site. This lets Gil try lessons for younger grades without opening them to schools.
+
 *Acceptance criteria:*
 - [ ] A creator can choose a subject from a list (or add a new one) and a grade from 7 to 12.
+- [ ] On the test site, the course "מדעים לכיתה ג'" with its grade 3 lesson "מחזור הירח" can be given to a class. The same course is not on the alpha site.
 
 ---
 

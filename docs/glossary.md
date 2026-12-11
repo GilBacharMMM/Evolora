@@ -52,7 +52,7 @@ These are the terms we use in all documents and in the app. When a term is used,
 | **Lesson library** | The searchable collection of all lessons in Evolora. Every lesson is open: any teacher can use it, and any creator can copy and change it. | proposed |
 | **Copy (of a lesson)** | A new lesson made from an existing one, edited by a new creator. It credits both the new and the original creator. | proposed |
 | **Attribution** | Showing the creator's name on their lessons, including on copies. | proposed |
-| **Subject / grade level** | Tags on each lesson, such as "Science" and "Grade 7". Grades 7 to 12 are supported. | proposed |
+| **Subject / grade level** | Tags on each lesson, such as "Science" and "Grade 7". Grades 7 to 12 are supported; a test-only lesson (only on the test site) may be for grades 1 to 12 (D-132). | proposed |
 | **Edit mode** | A mode any teacher (or creator) can switch on to create and edit lessons and courses. Stage 2. | proposed |
 | **Lesson version** | A saved state of a lesson. When a creator changes a lesson, students who already started it finish the version they started; new students get the new version. | proposed |
 | **Fill-in-the-blanks question** | A question where the student completes a text with missing words: by typing, by choosing in each blank, or by placing words from a list (REQ-4.30). | agreed |

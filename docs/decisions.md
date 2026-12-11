@@ -1404,3 +1404,11 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Reason:** students who want more practice can have it, without it holding anyone back or lowering anyone's average.
 **Affects:** REQ-5.38, REQ-5.8, REQ-4.38, REQ-5.10, REQ-4.21, REQ-5.35
 **Update (2026-12-11, Gil):** teachers can also change a course's optional lines after giving it: an "Optional" box next to each line on the class's "Courses in the class" tab (REQ-5.35). Claude's details: the change is for the whole class, every assignment of that course in the class; students' work is kept.
+
+### D-132: Test-only lessons for younger grades
+**Date:** 2026-12-11 · **Status:** Decided · **Decided by:** Gil (Claude's question)
+**Context:** Gil asked for a grade 3 lesson on the moon's phases, in a new course "מדעים לכיתה ג'", on the test site only. REQ-8.1 allows only grades 7 to 12, so the lesson check refused it.
+**Options considered:** 1. Widen REQ-8.1 to grades 1 to 12 for everyone. 2. **Allow any grade only for lessons loaded to the test site.** 3. Keep 7 to 12 and mark the lesson grade 7.
+**Decision:** option 2. A lesson or course with `test only: yes` in its details may be for grades 1 to 12; the loading program refuses to load it into any site other than the test site; a course that lists a test-only lesson must be test only too.
+**Reason:** Gil can try lessons for younger grades without changing what schools get.
+**Affects:** REQ-8.1, lessons/README.md, the lesson check, the loading program
