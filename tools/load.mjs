@@ -149,7 +149,7 @@ export async function loadAll(conn, targets, { skipImages = false, log = console
     const batch = writeBatch(db)
     batch.set(courseRef, {
       ...course.details,
-      items: course.items.map((it) => ({ ...entry(it.lessonId), kind: it.kind, practice: it.practice.map(entry) })),
+      items: course.items.map((it) => ({ ...entry(it.lessonId), kind: it.kind, practice: it.practice.map(entry), ...(it.optional ? { optional: true } : {}) })),
       lessonIds: course.lessonIds,
       classIds: existing.exists() ? existing.data().classIds || [] : [],
       // For the course editor (REQ-4.38, D-123): the course file this was loaded from, and a new

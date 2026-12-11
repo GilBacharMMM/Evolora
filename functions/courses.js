@@ -59,7 +59,8 @@ export function buildCourse(input, lessons) {
     }
     // A stable sort keeps the practice lessons in the order given.
     practice.sort((a, b) => UNDER_ORDER[a.type] - UNDER_ORDER[b.type])
-    items.push({ ...entry(id), kind: type, practice })
+    // An optional line (REQ-5.38, D-131): open from the start, not required.
+    items.push({ ...entry(id), kind: type, practice, ...(it.optional === true ? { optional: true } : {}) })
   }
   const first = items.length ? lessons[items[0].lessonId] : null
   return {
@@ -85,4 +86,13 @@ export function assignmentLessons(lessonIds, had) {
   const before = Array.isArray(had) ? had : []
   const next = [...lessonIds, ...before.filter((l) => !lessonIds.includes(l))]
   return next.length === before.length && next.every((l, i) => l === before[i]) ? null : next
+}
+
+// The lessons in a course's optional lines for a class (REQ-5.38, D-131): the lines the teacher chose
+// when giving the course (the assignment's `optional`, the lines' lesson IDs), or else the course's
+// own, each with everything under it. The same rule as optionalLineLessons in web/src/courseOrder.ts.
+export function optionalLineLessons(items, chosen) {
+  const list = Array.isArray(items) ? items : []
+  const tops = Array.isArray(chosen) ? chosen : list.filter((it) => it.optional).map((it) => it.lessonId)
+  return new Set(list.filter((it) => tops.includes(it.lessonId)).flatMap((it) => [it.lessonId, ...(it.practice || []).map((p) => p.lessonId)]))
 }

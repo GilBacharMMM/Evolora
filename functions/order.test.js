@@ -140,3 +140,46 @@ test('level 3 lessons are optional: the next lesson opens at the same time (REQ-
   assert.deepEqual(requiredLessons(items, optional), ['T1', 'T3'])
   assert.deepEqual(requiredLessons([{ lessonId: 'A', practice: [{ lessonId: 'S', type: 'summary' }, { lessonId: 'B', type: 'practice' }] }]), ['A', 'B'])
 })
+
+// Optional lines of a course (REQ-5.38, D-131).
+test('an optional line is open from the start, with everything under it, and holds nothing back', async () => {
+  const { optionalLineLessons } = await import('../web/src/courseOrder.ts')
+  const course = [
+    { lessonId: 'A', practice: [{ lessonId: 'A1' }] },
+    { lessonId: 'B', practice: [{ lessonId: 'Bs', type: 'summary' }, { lessonId: 'B1' }, { lessonId: 'Bm', type: 'materials' }], optional: true },
+    { lessonId: 'C', practice: [] },
+  ]
+  const free = optionalLineLessons(course)
+  assert.deepEqual([...free], ['B', 'Bs', 'B1', 'Bm'])
+  for (const order of ['oneByOne', 'paired']) {
+    const s = Object.fromEntries(orderStatuses(course, order, new Set(), new Set(), new Set(), new Set(), free))
+    assert.equal(s.B, 'open', order)
+    assert.equal(s.Bs, 'open', order)
+    assert.equal(s.B1, 'open', order)
+    assert.equal(s.Bm, 'open', order)
+    assert.equal(s.C, 'locked', order)
+  }
+  // One after another: C opens when A1 is finished, B not needed.
+  const s1 = Object.fromEntries(orderStatuses(course, 'oneByOne', new Set(['A', 'A1']), new Set(), new Set(), new Set(), free))
+  assert.equal(s1.C, 'open')
+  // Paired: C opens when A is finished.
+  const s2 = Object.fromEntries(orderStatuses(course, 'paired', new Set(['A']), new Set(), new Set(), new Set(), free))
+  assert.equal(s2.C, 'open')
+  // Not required for the course.
+  assert.deepEqual(requiredLessons(course, free), ['A', 'A1', 'C'])
+})
+
+test('the teacher\'s choice of optional lines replaces the course\'s own', async () => {
+  const web = await import('../web/src/courseOrder.ts')
+  const server = await import('./courses.js')
+  const course = [
+    { lessonId: 'A', practice: [{ lessonId: 'A1' }], optional: true },
+    { lessonId: 'E', practice: [] },
+  ]
+  for (const f of [web.optionalLineLessons, server.optionalLineLessons]) {
+    assert.deepEqual([...f(course)], ['A', 'A1'])
+    assert.deepEqual([...f(course, null)], ['A', 'A1'])
+    assert.deepEqual([...f(course, [])], [])
+    assert.deepEqual([...f(course, ['E'])], ['E'])
+  }
+})

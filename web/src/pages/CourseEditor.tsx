@@ -7,7 +7,7 @@ import { navigate } from '../router'
 import { LangChip, LevelChip, TypeChip } from '../components/TypeChip'
 import { useLessonLevels } from '../lessonLevels'
 import type { LessonType } from '../lesson/types'
-import { addBack, addLesson, canStandAlone, courseLessonIds, matchesSearch, moveLine, removedRelated, removeLine, removeUnder, sameLines, type EditLine, type EditorLesson } from '../courseEdit'
+import { addBack, addLesson, canStandAlone, courseLessonIds, matchesSearch, moveLine, removedRelated, removeLine, removeUnder, sameLines, setOptional, type EditLine, type EditorLesson } from '../courseEdit'
 
 // The course editor (REQ-4.38, D-123), for system admins only: the list of all courses with
 // "New course", and the editor of one course.
@@ -18,7 +18,7 @@ interface StoredCourse {
   public?: boolean
   revision?: number
   classIds?: string[]
-  items?: { lessonId: string; practice?: { lessonId: string }[] }[]
+  items?: { lessonId: string; practice?: { lessonId: string }[]; optional?: boolean }[]
 }
 
 interface Lesson extends EditorLesson {
@@ -158,7 +158,7 @@ export function CourseList() {
   )
 }
 
-const toLines = (c: StoredCourse): EditLine[] => (c.items || []).map((it) => ({ lessonId: it.lessonId, practice: (it.practice || []).map((p) => p.lessonId) }))
+const toLines = (c: StoredCourse): EditLine[] => (c.items || []).map((it) => ({ lessonId: it.lessonId, practice: (it.practice || []).map((p) => p.lessonId), ...(it.optional ? { optional: true } : {}) }))
 
 // The editor of one course (REQ-4.38): the course's lessons and all lessons side by side.
 export function CourseEditor({ courseId }: { courseId: string }) {
@@ -362,6 +362,11 @@ export function CourseEditor({ courseId }: { courseId: string }) {
                     <span className="course-line-title" dir="auto">
                       {titleOf(line.lessonId)}
                     </span>
+                    {/* An optional line (REQ-5.38, D-131). */}
+                    <label className="course-line-optional">
+                      <input type="checkbox" checked={!!line.optional} onChange={(e) => change(setOptional(lines, i, e.target.checked), t(e.target.checked ? 'courseEditor.madeOptional' : 'courseEditor.madeRequired', { title: titleOf(line.lessonId) }))} aria-label={t('courseEditor.optionalFor', { title: titleOf(line.lessonId) })} />
+                      <span>{t('courseEditor.optional')}</span>
+                    </label>
                     <span className="course-line-actions">
                       <button type="button" className="icon-button move-up" onClick={() => move(i, i - 1)} disabled={i === 0} aria-label={t('courseEditor.moveUp', { title: titleOf(line.lessonId) })} title={t('courseEditor.moveUpShort')}>
                         ↑

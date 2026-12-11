@@ -204,7 +204,9 @@
     "classLanguageLabel": "اللغة:",
     "classLanguageNone": "لا شيء (كل طالب بلغته)",
     "classLanguageMust": "على الطلاب استخدامها داخل الصف",
-    "classLanguageMay": "يمكن للطلاب اختيار اللغة"
+    "classLanguageMay": "يمكن للطلاب اختيار اللغة",
+    "optionalTitle": "دروس اختيارية",
+    "optionalExplain": "الدرس المعلَّم كاختياري مفتوح للطلاب من البداية، مع كل ما تحته، غير إلزامي، بلا موعد تسليم، وعلامته لا تُحسب في المعدل. التغيير لهذا الصف فقط."
   },
   "lessonType": {
     "teaching": "تعليم",
@@ -311,7 +313,8 @@
     "grade": "العلامة: {{percent}}%",
     "due": "التسليم حتى: {{date}}",
     "late": "متأخر",
-    "lockedByDue": "مقفل: انتهى موعد التسليم."
+    "lockedByDue": "مقفل: انتهى موعد التسليم.",
+    "optional": "اختياري"
   },
   "cls": {
     "activeCourses": "الدورات النشطة",
@@ -523,7 +526,8 @@
     "excused": "مُعفى",
     "excusedHidden": "مُعفى، مخفي",
     "takeBackExcuse": "إلغاء الإعفاء",
-    "takeBackExcuseFor": "إلغاء الإعفاء من {{title}}"
+    "takeBackExcuseFor": "إلغاء الإعفاء من {{title}}",
+    "notInAverage": "درس اختياري: العلامة لا تُحسب في المعدل"
   },
   "library": {
     "search": "البحث حسب العنوان",
@@ -860,6 +864,10 @@
       "descriptionTooLong": "الوصف طويل جدًا.",
       "noSuchLesson": "أحد دروس الدورة لم يعد موجودًا. افتحوا الدورة من جديد.",
       "other": "تعذّر حفظ الدورة. حاولوا مرة أخرى."
-    }
+    },
+    "optional": "اختياري",
+    "optionalFor": "اختياري: {{title}}",
+    "madeOptional": "{{title}} الآن درس اختياري.",
+    "madeRequired": "{{title}} الآن درس إلزامي."
   }
 }

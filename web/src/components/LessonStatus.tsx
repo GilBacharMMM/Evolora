@@ -59,6 +59,7 @@ export function WorkRow({ lesson, note }: { lesson: WorkLesson; note?: ReactNode
         <span className="lesson-row-title" dir="auto">
           {lesson.title}
         </span>
+        {lesson.optional && <span className="optional-chip">{t('status.optional')}</span>}
         {lesson.notes && <span className="notes-chip">{lesson.notes === 'review' ? t('status.notesReview') : t('status.notesCorrections')}</span>}
         {lesson.exam?.start && lesson.exam.end && lesson.status !== 'done' && (
           <span className="due-chip">

@@ -28,7 +28,8 @@ export function lessonCell(progress, lessonType = null) {
 // Average over the lessons given to the student: not done counts as 0; pending (and lessons
 // without questions) are left out.
 export function averageGrade(cells) {
-  const counted = cells.filter((c) => c.percent != null)
+  // An optional line's grade never counts (REQ-5.38, D-131).
+  const counted = cells.filter((c) => c.percent != null && !c.noAverage)
   if (!counted.length) return null
   return Math.round(counted.reduce((s, c) => s + c.percent, 0) / counted.length)
 }

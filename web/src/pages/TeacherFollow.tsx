@@ -26,7 +26,7 @@ const call = <T,>(name: string, data: unknown) => httpsCallable<unknown, T>(func
 
 // 'optionalNotDone' and 'excused': a level 3 lesson not finished (D-120), or one the student was
 // excused from (D-121; hidden: taken off the student's pages).
-export type Cell = { kind: 'notDone' | 'pending' | 'grade' | 'doneNoGrade' | 'notForLevel' | 'summaryDone' | 'summaryNotDone' | 'optionalNotDone' | 'excused'; hidden?: boolean; percent: number | null; started: boolean; waiting: number; tips: number; sentBack?: 'review' | 'corrections' | null; sentBackCount?: number; time?: LessonTime | null; due?: number | null; late?: boolean }
+export type Cell = { kind: 'notDone' | 'pending' | 'grade' | 'doneNoGrade' | 'notForLevel' | 'summaryDone' | 'summaryNotDone' | 'optionalNotDone' | 'excused'; hidden?: boolean; noAverage?: boolean; percent: number | null; started: boolean; waiting: number; tips: number; sentBack?: 'review' | 'corrections' | null; sentBackCount?: number; time?: LessonTime | null; due?: number | null; late?: boolean }
 
 // Time on a lesson (REQ-5.33).
 export type LessonTime = { totalMs: number; netMs: number; awayCount: number; awayMs: number }
@@ -351,7 +351,7 @@ function ProgressMap({ course, student, lessons }: { course: CourseInfo; student
     <div className="progress-map">
       <div className="map-marks" aria-hidden="true">
         {/* Summaries, teaching materials and level 3 lessons are not required, so they are not on the map (REQ-4.36, 4.37, D-120). */}
-        {course.order.filter((l) => student.cells[l]?.kind !== 'notForLevel' && lessons[l]?.type !== 'summary' && lessons[l]?.type !== 'materials' && lessons[l]?.level !== 3).map((l) => {
+        {course.order.filter((l) => student.cells[l]?.kind !== 'notForLevel' && lessons[l]?.type !== 'summary' && lessons[l]?.type !== 'materials' && lessons[l]?.level !== 3 && !student.cells[l]?.noAverage).map((l) => {
           const c = student.cells[l]
           const state = c && c.kind !== 'notDone' ? 'done' : l === pos.current && pos.working ? 'working' : 'ahead'
           return <span key={l} className={`map-mark map-${state}`} title={lessons[l]?.title} />
@@ -588,8 +588,10 @@ export function GradeCell({ cell }: { cell: Cell | undefined }) {
   if (cell.kind === 'optionalNotDone') return <span className="grade-chip summary-notdone">{t('follow.notDone')}</span>
   if (cell.kind === 'excused') return <span className="grade-chip summary-notdone">{t(cell.hidden ? 'follow.excusedHidden' : 'follow.excused')}</span>
   return (
-    <span className="grade-chip graded">
+    <span className="grade-chip graded" title={cell.noAverage ? t('follow.notInAverage') : undefined}>
       {cell.percent}%{cell.late ? ` (${t('status.late')})` : ''}
+      {/* An optional line's grade isn't in the average (REQ-5.38, D-131). */}
+      {cell.noAverage ? ` (${t('status.optional')})` : ''}
     </span>
   )
 }

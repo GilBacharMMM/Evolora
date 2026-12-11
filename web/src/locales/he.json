@@ -198,7 +198,9 @@
     "classLanguageLabel": "שפה:",
     "classLanguageNone": "אין (כל תלמיד בשפה שבחר)",
     "classLanguageMust": "התלמידים חייבים להשתמש בה בתוך הכיתה",
-    "classLanguageMay": "התלמידים יכולים לבחור שפה"
+    "classLanguageMay": "התלמידים יכולים לבחור שפה",
+    "optionalTitle": "שיעורי רשות",
+    "optionalExplain": "שיעור שמסומן כרשות פתוח לתלמידים מההתחלה, עם כל מה שתחתיו, לא חובה, בלי תאריך הגשה, והציון שלו לא נכלל בממוצע. השינוי הוא רק לכיתה הזאת."
   },
   "lessonType": {
     "teaching": "הקניה",
@@ -305,7 +307,8 @@
     "grade": "ציון: {{percent}}%",
     "due": "להגשה עד: {{date}}",
     "late": "באיחור",
-    "lockedByDue": "נעול: תאריך ההגשה עבר."
+    "lockedByDue": "נעול: תאריך ההגשה עבר.",
+    "optional": "רשות"
   },
   "cls": {
     "activeCourses": "קורסים פעילים",
@@ -503,7 +506,8 @@
     "excused": "פטור",
     "excusedHidden": "פטור, מוסתר",
     "takeBackExcuse": "ביטול הפטור",
-    "takeBackExcuseFor": "ביטול הפטור מ{{title}}"
+    "takeBackExcuseFor": "ביטול הפטור מ{{title}}",
+    "notInAverage": "שיעור רשות: הציון לא נכלל בממוצע"
   },
   "library": {
     "search": "חיפוש לפי כותרת",
@@ -828,6 +832,10 @@
       "descriptionTooLong": "התיאור ארוך מדי.",
       "noSuchLesson": "שיעור בקורס כבר לא קיים. פתחו את הקורס מחדש.",
       "other": "לא ניתן היה לשמור את הקורס. נסו שוב."
-    }
+    },
+    "optional": "רשות",
+    "optionalFor": "רשות: {{title}}",
+    "madeOptional": "{{title}} הוא עכשיו שיעור רשות.",
+    "madeRequired": "{{title}} הוא עכשיו שיעור חובה."
   }
 }

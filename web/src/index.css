@@ -3752,3 +3752,21 @@ details.image-source summary {
 .in-course {
   white-space: nowrap;
 }
+
+/* An optional lesson (REQ-5.38, D-131): a small label on the course page, and the switch in the course editor. */
+.optional-chip {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-2);
+  border: 1.5px dashed currentColor;
+  border-radius: 999px;
+  padding-inline: 8px;
+}
+
+.course-line-optional {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 15px;
+  white-space: nowrap;
+}

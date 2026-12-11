@@ -105,3 +105,16 @@ test('a practice lesson or exam on a line of its own opens in its turn (Gil, REQ
   assert.equal(st('paired', ['A']).B, 'locked')
   assert.equal(st('any', []).P, 'open')
 })
+
+test('a line can be switched to optional and back, and the course keeps it (REQ-5.38, D-131)', async () => {
+  const { setOptional } = await import('../web/src/courseEdit.ts')
+  const { buildCourse } = await import('./courses.js')
+  const lines = [{ lessonId: 'oxygen-teaching-he-1', practice: ['oxygen-practice-he-1'] }]
+  const on = setOptional(lines, 0, true)
+  assert.equal(on[0].optional, true)
+  assert.deepEqual(setOptional(on, 0, false), lines)
+  const lessons = { 'oxygen-teaching-he-1': { title: 'T', type: 'teaching' }, 'oxygen-practice-he-1': { title: 'P', type: 'practice' } }
+  const built = buildCourse({ title: 'x', items: on }, lessons)
+  assert.equal(built.course.items[0].optional, true)
+  assert.equal(buildCourse({ title: 'x', items: lines }, lessons).course.items[0].optional, undefined)
+})

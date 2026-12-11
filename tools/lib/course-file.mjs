@@ -34,7 +34,7 @@ export function courseFileText(course) {
     '',
   ]
   ;(course.items || []).forEach((it, i) => {
-    lines.push(`${i + 1}. [${TOP_TAGS[it.kind] || (it.type === 'exam' ? 'EXAM' : it.type === 'practice' ? 'PRACTICE' : 'TEACHING')}] ${it.lessonId}`)
+    lines.push(`${i + 1}. [${TOP_TAGS[it.kind] || (it.type === 'exam' ? 'EXAM' : it.type === 'practice' ? 'PRACTICE' : 'TEACHING')}]${it.optional ? ' [OPTIONAL]' : ''} ${it.lessonId}`)
     for (const p of it.practice || []) lines.push(`   - [${SUB_TAGS[p.type] || 'PRACTICE'}] ${p.lessonId}`)
   })
   return lines.join('\n') + '\n'

@@ -5,7 +5,7 @@ import { db, functions } from './site'
 import { useSession } from './session'
 import type { Course, LessonType } from './lesson/types'
 import { asElement, type Element } from './elements'
-import { dueFor, groupLessons, isLate, lateGrade, lockedByDue, orderStatuses, requiredLessons, withoutSkipped, type DueRule, type Order } from './courseOrder'
+import { dueFor, groupLessons, isLate, lateGrade, lockedByDue, optionalLineLessons, orderStatuses, requiredLessons, withoutSkipped, type DueRule, type Order } from './courseOrder'
 
 // A student's work in their classes (REQ-5.6, 5.7, 6.1, 6.4, 6.11, 6.12, system-design 2.6):
 // what each class gave them, and the status of every lesson.
@@ -17,6 +17,8 @@ export interface WorkLesson {
   title: string
   type: LessonType
   status: Status
+  // In an optional line of the course (REQ-5.38, D-131): open from the start, not required.
+  optional?: boolean
   started?: boolean
   // The lesson grade, only when the student may see it (REQ-5.22, D-59) and the lesson is finished.
   grade?: { percent: number | null; pending: boolean } | null
@@ -91,6 +93,8 @@ interface Assignment {
   archived?: boolean
   grades?: 'usual' | 'show' | 'hide'
   order?: Order
+  // The course lines the teacher made optional (REQ-5.38, D-131); null: as the course marks them.
+  optional?: string[] | null
   due?: number | null
   afterDue?: 'reduce' | 'lock'
   reduceBy?: number
@@ -204,6 +208,8 @@ export async function loadClasswork(uid: string, classIds: string[]): Promise<Cl
         }
         for (const a of assignments) {
           const givenAt = a.createdAt?.toMillis() ?? 0
+          // The lessons in this course's optional lines (REQ-5.38, D-131), once the course is read.
+          let free = new Set<string>()
           // One lesson's details for the student: status by the course order (REQ-5.8), the due
           // date and lateness (REQ-5.9), and its grade when they may see it (REQ-5.22).
           const describe = (e: { lessonId: string; title: string; type: LessonType }, p: P, status: Status): WorkLesson => {
@@ -211,7 +217,7 @@ export async function loadClasswork(uid: string, classIds: string[]): Promise<Cl
             // due date (REQ-4.36, D-113, REQ-4.37, D-118); an optional (level 3) lesson has a grade
             // but is never late or locked either (D-120).
             const summary = e.type === 'summary' || e.type === 'materials'
-            const noDue = summary || optional.has(e.lessonId)
+            const noDue = summary || optional.has(e.lessonId) || free.has(e.lessonId)
             const show = !summary && gradesShown(a.grades, e.type)
             const rule = ruleFor(e.lessonId, a)
             const due = noDue ? null : dueFor(rule, uid)
@@ -220,12 +226,14 @@ export async function loadClasswork(uid: string, classIds: string[]): Promise<Cl
             // whatever the course order; done once submitted.
             if (e.type === 'exam') {
               const inWindow = !!a.examStart && !!a.examEnd && now >= a.examStart && now < a.examEnd
-              const examStatus: Status = p.finished ? 'done' : openedEarly.has(e.lessonId) || inWindow ? 'open' : 'locked'
+              // An exam in an optional line is open from the start (REQ-5.38).
+              const examStatus: Status = p.finished ? 'done' : openedEarly.has(e.lessonId) || inWindow || free.has(e.lessonId) ? 'open' : 'locked'
               return {
                 lessonId: e.lessonId,
                 title: e.title,
                 type: e.type,
                 status: examStatus,
+                ...(free.has(e.lessonId) ? { optional: true } : {}),
                 started: p.started,
                 showGrades: false,
                 grade: null,
@@ -239,6 +247,7 @@ export async function loadClasswork(uid: string, classIds: string[]): Promise<Cl
               title: e.title,
               type: e.type,
               status: byDue ? 'locked' : status,
+              ...(free.has(e.lessonId) ? { optional: true } : {}),
               lockedByDue: byDue,
               started: p.started,
               showGrades: show,
@@ -255,6 +264,7 @@ export async function loadClasswork(uid: string, classIds: string[]): Promise<Cl
             const s = await getDoc(doc(db, 'courses', a.courseId))
             if (!s.exists()) continue
             const full = { id: s.id, ...(s.data() as Omit<Course, 'id'>) }
+            free = optionalLineLessons(full.items, a.optional)
             const course = { ...full, items: withoutSkipped(full.items, skipped) }
             const order = course.items.flatMap((it) => [it.lessonId, ...it.practice.map((p) => p.lessonId)])
             const progress = await Promise.all(order.map(progressOf))
@@ -262,12 +272,13 @@ export async function loadClasswork(uid: string, classIds: string[]): Promise<Cl
             const finished = new Set(order.filter((_, i) => progress[i].finished))
             const started = new Set(order.filter((_, i) => progress[i].started))
             // Assignments from before course orders open one after another (D-55).
-            const statuses = orderStatuses(course.items, a.order || 'oneByOne', finished, started, openedEarly, optional)
+            const statuses = orderStatuses(course.items, a.order || 'oneByOne', finished, started, openedEarly, optional, free)
             const info = (e: { lessonId: string; title: string; type: LessonType }) => describe(e, pOf(e.lessonId), statuses.get(e.lessonId)!)
             const items = course.items.map((it) => ({ ...info(it), practice: it.practice.map(info) }))
             // Summaries, teaching materials and optional (level 3) lessons are not required, so they
             // don't count in the course's progress (REQ-4.36, 4.37, 4.32).
-            const required = requiredLessons(course.items, optional)
+            // Nor do lessons in optional lines (REQ-5.38).
+            const required = requiredLessons(course.items, new Set([...optional, ...free]))
             const done = required.filter((id) => finished.has(id)).length
             courses.push({
               courseId: course.id,

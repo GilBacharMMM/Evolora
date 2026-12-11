@@ -1389,3 +1389,17 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Decision:** a video in a lesson can ask for subtitles in a language (`- subtitles: he` in the lesson file). The video then starts with subtitles in that language: the video's own subtitles in that language if it has them, otherwise YouTube's automatic translation. The student can turn them off. If it fails, the video plays without subtitles. Written into REQ-4.23.
 **Reason:** many good science videos are in English; grade 7 students understand them better with Hebrew subtitles, and only the lesson's writer knows which videos need them.
 **Affects:** REQ-4.23; lessons/README.md; the teacher kit
+
+### D-131: Optional lessons in a course
+**Date:** 2026-12-11 · **Status:** Decided · **Decided by:** Gil (Claude's questions)
+**Context:** Gil asked that a teacher can mark a lesson in a course as "extra practice": not required, open to students whenever they wish; for a teaching lesson, its summary and teaching materials open at once; answers and grades are recorded.
+**Options considered and Gil's choices:**
+1. Name: **"optional lesson"** ("שיעור רשות"), because "extra practice" already names extra practice questions (REQ-4.21) (not: "extra practice" for both).
+2. Who marks it: **both**: the course editor sets the default for each line, and each teacher can change it for their class when giving the course (not: only the teacher; not: only the course).
+3. Grade: **never counts in the average**; shown to the teacher (not: counted only if done, like level 3 lessons; not: counted as 0 when not done).
+4. Under an optional teaching lesson: **everything is optional and open at once**: summary, teaching materials, practice lessons and exam; no due date, never late, no red flag (not: practice lessons open after the teaching lesson; not: only the teaching lesson optional).
+5. Which lines: **top lines only**: a teaching lesson with everything under it, or a practice lesson or exam on its own line (not: any lesson).
+6. For students: **a label "Optional"** next to the lesson, in its place in the course (not: a separate list at the end).
+**Decision:** written as REQ-5.38, with REQ-5.8 and REQ-4.38. Claude's details: the course file marks a line `[OPTIONAL]`; the teacher's choice is kept with the class's assignment; if the same lesson is optional in one course a class has and required in another, it is optional for that class.
+**Reason:** students who want more practice can have it, without it holding anyone back or lowering anyone's average.
+**Affects:** REQ-5.38, REQ-5.8, REQ-4.38, REQ-5.10, REQ-4.21

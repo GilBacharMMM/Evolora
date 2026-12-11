@@ -228,3 +228,9 @@ test('teaching materials are only done or not done, and never count in the avera
   assert.deepEqual(lessonCell({ finished: true }, 'materials'), { kind: 'summaryDone', percent: null })
   assert.equal(averageGrade([lessonCell(null, 'materials'), { kind: 'grade', percent: 70 }]), 70)
 })
+
+test('an optional line\'s grade is not in the average (REQ-5.38, D-131)', async () => {
+  const { averageGrade } = await import('./dashboard.js')
+  assert.equal(averageGrade([{ percent: 80 }, { percent: 100, noAverage: true }]), 80)
+  assert.equal(averageGrade([{ percent: 100, noAverage: true }]), null)
+})

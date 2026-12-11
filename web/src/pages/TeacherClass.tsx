@@ -371,6 +371,13 @@ function GiveForm({ classId, students, lessons, courses, onGiven }: { classId: s
   const levels = useLessonLevels()
   const [what, setWhat] = useState<'course' | 'lessons'>('course')
   const [courseId, setCourseId] = useState('')
+  // The course's optional lines for this class (REQ-5.38, D-131): ticked as the course marks them.
+  const [optionalLines, setOptionalLines] = useState<string[]>([])
+  const chooseCourse = (id: string) => {
+    setCourseId(id)
+    setOptionalLines(courses.find((c) => c.id === id)?.items.filter((it) => it.optional).map((it) => it.lessonId) || [])
+  }
+  const chosenCourse = courses.find((c) => c.id === courseId)
   const [lessonIds, setLessonIds] = useState<string[]>([])
   const [to, setTo] = useState<'everyone' | 'some'>('everyone')
   const [studentIds, setStudentIds] = useState<string[]>([])
@@ -405,7 +412,7 @@ function GiveForm({ classId, students, lessons, courses, onGiven }: { classId: s
     try {
       await call('assign', {
         classId,
-        ...(what === 'course' ? { courseId } : { lessonIds }),
+        ...(what === 'course' ? { courseId, optional: optionalLines } : { lessonIds }),
         studentIds: to === 'everyone' ? null : studentIds,
         grades,
         redoCounts,
@@ -422,6 +429,7 @@ function GiveForm({ classId, students, lessons, courses, onGiven }: { classId: s
       setMessage({ good: true, text: t('teacher.givenDone') })
       setDue('')
       setCourseId('')
+      setOptionalLines([])
       setLessonIds([])
       setStudentIds([])
       await onGiven()
@@ -456,7 +464,7 @@ function GiveForm({ classId, students, lessons, courses, onGiven }: { classId: s
           {what === 'course' ? (
             <label className="select-line">
               <span className="visually-hidden">{t('teacher.chooseCourse')}</span>
-              <select value={courseId} onChange={(e) => setCourseId(e.target.value)}>
+              <select value={courseId} onChange={(e) => chooseCourse(e.target.value)}>
                 <option value="">{t('teacher.chooseCourse')}</option>
                 {courses.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -479,6 +487,21 @@ function GiveForm({ classId, students, lessons, courses, onGiven }: { classId: s
             </div>
           )}
         </fieldset>
+        {what === 'course' && chosenCourse && chosenCourse.items.length > 0 && (
+          <fieldset>
+            <legend>{t('teacher.optionalTitle')}</legend>
+            <p className="muted small-note">{t('teacher.optionalExplain')}</p>
+            <div className="check-list">
+              {chosenCourse.items.map((it) => (
+                <label key={it.lessonId} className="check-line">
+                  <input type="checkbox" checked={optionalLines.includes(it.lessonId)} onChange={() => setOptionalLines((v) => toggle(v, it.lessonId))} />
+                  <TypeChip type={it.type} />
+                  <span dir="auto">{it.title}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         <fieldset>
           <legend>{t('teacher.giveTo')}</legend>
           <label className="radio-line">

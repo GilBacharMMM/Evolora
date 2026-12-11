@@ -97,5 +97,6 @@ export interface Course {
   language: 'he' | 'ar' | 'en'
   description?: string
   // A practice lesson or exam may stand on a line of its own (REQ-4.38).
-  items: (CourseEntry & { kind: 'teaching' | 'exam' | 'practice'; practice: CourseEntry[] })[]
+  // An optional line (REQ-5.38, D-131): open from the start, not required.
+  items: (CourseEntry & { kind: 'teaching' | 'exam' | 'practice'; practice: CourseEntry[]; optional?: boolean })[]
 }

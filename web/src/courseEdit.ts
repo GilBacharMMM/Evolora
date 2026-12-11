@@ -14,6 +14,18 @@ export interface EditorLesson {
 export interface EditLine {
   lessonId: string
   practice: string[]
+  // An optional line (REQ-5.38, D-131): open to students from the start, not required.
+  optional?: boolean
+}
+
+// Switches a line between optional and required (REQ-5.38).
+export function setOptional(lines: EditLine[], index: number, optional: boolean): EditLine[] {
+  return lines.map((it, i) => {
+    if (i !== index) return it
+    const { optional: _old, ...rest } = it
+    void _old
+    return optional ? { ...rest, optional: true } : rest
+  })
 }
 
 // Under a teaching lesson, in this order: summary, practice lessons, teaching materials last (REQ-4.37).

@@ -662,6 +662,7 @@ The first screen for creating in Evolora (REQ-2.3 starts here). A system admin c
 - **The editor has two lists side by side:** the **course's lessons**, on the left in English, and **all the lessons in Evolora**, next to it, on the right. In Hebrew and Arabic the screen is mirrored: the course's lessons are on the right (REQ-9.1). Above the list of all lessons is a **search box** that narrows the list by the words typed, looking in each lesson's title, tags and short description (REQ-4.39). Each lesson in the list shows its title, type, level and short description, with an **"Add"** button; a lesson already in the course shows "In the course" instead.
 - **Adding a teaching lesson brings its related lessons** (Gil): its summary, practice lessons and teaching materials come under it, and its exam comes right after it, on a line of its own. Related lessons are known by their names (Gil): a teaching lesson `oxygen-teaching-he-1` brings `oxygen-summary-he-1`, `oxygen-practice-he-1` (and `-2`, `-3`...), `oxygen-materials-he-1` and `oxygen-exam-he-1`, if they exist. Under the teaching lesson they come in the usual order: summary, practice lessons, teaching materials last (REQ-4.37). Each related lesson has a **remove** button (×); a removed one shows as "Add back" under its teaching lesson, so it can be returned.
 - **A practice lesson or an exam can be added on its own** (Gil), on a line of its own. In the course order it takes its turn like a teaching lesson: it opens when the lesson before it is finished (Gil, REQ-5.8). Summaries and teaching materials are added only with their teaching lesson.
+- **Optional lines** (Gil, REQ-5.38): each line has an **"Optional"** switch. An optional line is open to students from the start and isn't required; teachers can change it for their class when giving the course.
 - **Changing the order:** each line of the course (a teaching lesson with the lessons under it, or a practice lesson or exam on its own) moves up and down by **dragging it with the mouse**, or with its **up and down arrow buttons** (also from the keyboard). The lessons under a teaching lesson move with it. Each line also has a **remove** button.
 - **Course details:** the title and short description can be changed at any time. A new course is **private** (Gil): only classes it is given to see it. A switch makes it **public**, so it will appear in the course library (REQ-4.10). The course's language, subject and grade are taken from its first lesson.
 - **Saving:** changes are kept only when the admin presses **"Save"**. Leaving the page with unsaved changes asks first. If someone else saved the same course in the meantime, Save says so and nothing is overwritten; the admin opens the course again.
@@ -771,7 +772,7 @@ When assigning a course, the teacher chooses how its lessons open for each stude
 - **Paired** (recommended): teaching lessons open in order, each one when the previous teaching lesson is finished. The practice lessons of every finished teaching lesson are open, and the student does them in any order, whenever they like.
 - **Any order**: everything is open from the start. The teacher sees it marked "optional, not recommended".
 
-A practice lesson or an exam on a line of its own (REQ-4.38) takes its turn like a teaching lesson: it opens when the lesson before it is finished. In every order, the student must finish all the lessons for the course to count as done (except summaries, teaching materials and level 3 lessons, which are optional: REQ-4.36, REQ-4.37, REQ-4.32), and the teacher can open any lesson early (REQ-5.20). For a selection of single lessons, the same three choices apply.
+A practice lesson or an exam on a line of its own (REQ-4.38) takes its turn like a teaching lesson: it opens when the lesson before it is finished. In every order, the student must finish all the lessons for the course to count as done (except summaries, teaching materials, level 3 lessons and optional lines, which are optional: REQ-4.36, REQ-4.37, REQ-4.32, REQ-5.38), and the teacher can open any lesson early (REQ-5.20). For a selection of single lessons, the same three choices apply.
 
 *Acceptance criteria:*
 - [ ] In "one after another", practice A is locked until learning A is finished, and learning B until practice A is finished.
@@ -1197,6 +1198,22 @@ Import class lists from Google Classroom, and possibly post assignments and grad
 *Acceptance criteria:* to be written when this requirement is planned in detail.
 
 ---
+
+**REQ-5.38: Optional lessons in a course** (Priority 1: must have; Gil, 2026-12-11, D-131)
+A line of a course can be marked **optional** ("רשות"): a teaching lesson with everything under it, or a practice lesson or exam on a line of its own (Gil). A practice lesson under a required teaching lesson can't be optional on its own. The name is "optional lesson", not "extra practice", which is the name for extra practice questions (REQ-4.21).
+- **Who marks it (Gil):** the course editor (REQ-4.38) marks lines as optional by default, with an "Optional" switch on each line; in a course file it is written `[OPTIONAL]` after the line's kind, for example `2. [TEACHING] [OPTIONAL] nitrogen-teaching-he-1`. When giving the course to a class, the teacher sees the course's lines with the optional ones ticked, and can tick or untick any line for their class. Another class taking the same course is unaffected.
+- **For students:** an optional line is **open from the start**, whatever the course order, with everything under it: its summary, teaching materials, practice lessons and exam (Gil). It never holds back the next lesson; the course counts as done without it. On the course page it stays in its place, with a small label **"Optional"** next to its title.
+- **No due date** (Gil): an optional lesson is never late and never locked by a due date, and no red flag is raised for not doing it.
+- **Answers and grades are recorded** as in any lesson (Gil). The teacher sees the grade on the dashboard and in the lesson's results, but an optional lesson's grade **never counts in the student's average** (Gil). Not finished, it shows "not done" with no number.
+- A level 3 lesson (REQ-4.32) inside an optional line is optional like the rest of the line, and opens from the start with it.
+
+*Acceptance criteria:*
+- [ ] In the course editor, a line switched to "Optional" stays optional after Save and opening the course again.
+- [ ] When giving that course, the line is ticked as optional; unticking it makes it required for this class only.
+- [ ] In "one after another", a student sees the optional teaching lesson, its summary, teaching materials and practice lessons open from the start, with the label "Optional", and the lesson after it opens when the lesson before the optional line is finished.
+- [ ] The course counts as done for a student who skipped the optional line.
+- [ ] A student finishes an optional lesson: the teacher sees its grade, and the student's average is the same as before.
+- [ ] An assignment with a due date: the optional lesson is never shown as late, and no red flag is raised.
 
 ## 6. Student learning
 

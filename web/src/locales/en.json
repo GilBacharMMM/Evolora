@@ -192,7 +192,9 @@
     "classLanguageLabel": "Language:",
     "classLanguageNone": "None (each student in their own language)",
     "classLanguageMust": "Students must use it inside the class",
-    "classLanguageMay": "Students may choose their language"
+    "classLanguageMay": "Students may choose their language",
+    "optionalTitle": "Optional lessons",
+    "optionalExplain": "A lesson marked optional is open to students from the start, with everything under it. It is not required, has no due date, and its grade is not in the average. This changes it for this class only."
   },
   "lessonType": {
     "teaching": "Teaching",
@@ -299,7 +301,8 @@
     "grade": "Grade: {{percent}}%",
     "due": "Due: {{date}}",
     "late": "late",
-    "lockedByDue": "Locked: the due date has passed."
+    "lockedByDue": "Locked: the due date has passed.",
+    "optional": "Optional"
   },
   "cls": {
     "activeCourses": "Active courses",
@@ -483,7 +486,8 @@
     "excused": "Excused",
     "excusedHidden": "Excused, hidden",
     "takeBackExcuse": "Take back the excuse",
-    "takeBackExcuseFor": "Take back the excuse from {{title}}"
+    "takeBackExcuseFor": "Take back the excuse from {{title}}",
+    "notInAverage": "Optional lesson: the grade is not in the average"
   },
   "library": {
     "search": "Search by title",
@@ -796,6 +800,10 @@
       "descriptionTooLong": "The description is too long.",
       "noSuchLesson": "A lesson in the course no longer exists. Open the course again.",
       "other": "The course couldn't be saved. Try again."
-    }
+    },
+    "optional": "Optional",
+    "optionalFor": "Optional: {{title}}",
+    "madeOptional": "{{title}} is now an optional lesson.",
+    "madeRequired": "{{title}} is now a required lesson."
   }
 }

@@ -423,11 +423,12 @@ export function parseCourse(file) {
   for (let i = next; i < lines.length; i++) {
     const text = lines[i]
     if (!text.trim() || isNote(text)) continue
-    const top = text.match(/^\d+\.\s*\[(TEACHING|EXAM|PRACTICE)\]\s*(\S+)\s*$/)
+    // An optional line (REQ-5.38, D-131) has [OPTIONAL] after its kind.
+    const top = text.match(/^\d+\.\s*\[(TEACHING|EXAM|PRACTICE)\]\s*(\[OPTIONAL\]\s*)?(\S+)\s*$/)
     // Practice and summary lessons and teaching materials go under their teaching lesson (REQ-4.36, 4.37).
     const sub = text.match(/^\s+-\s*\[(?:PRACTICE|SUMMARY|MATERIALS)\]\s*(\S+)\s*$/)
     // A practice lesson or exam may stand on a line of its own (REQ-4.38, D-123).
-    if (top) items.push({ kind: top[1].toLowerCase(), lessonId: top[2], practice: [] })
+    if (top) items.push({ kind: top[1].toLowerCase(), lessonId: top[3], practice: [], ...(top[2] ? { optional: true } : {}) })
     else if (sub && items.length && items[items.length - 1].kind === 'teaching') items[items.length - 1].practice.push(sub[1])
   }
   return {

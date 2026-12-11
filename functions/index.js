@@ -24,7 +24,7 @@ import { CLASS_COLORS, ELEMENT_COLORS, validElement, WAIT_MS, afterWrong, makeCo
 import { addDays, alertEmail, groupAlerts, israelDay, weekKey, weekRange, weeklyCheck } from './codealerts.js'
 import { digestEmail, isDue, isLastEmailDay, readPrefs, stopPage, validPrefs } from './digest.js'
 import { fullPlace } from './lessonplace.js'
-import { assignmentLessons, buildCourse, namedLessons, newCourseId, validCourseId } from './courses.js'
+import { assignmentLessons, buildCourse, namedLessons, newCourseId, optionalLineLessons, validCourseId } from './courses.js'
 import { givenByName, isOptionalLevel, lessonLevelOf, level3DueFlags, notForLevel, optionalCell, orderWithout, questionLevel } from './levels.js'
 
 // "public" lets the website reach the service; every call still checks who is signed in.
@@ -536,7 +536,7 @@ export const removeStudent = onCallAgreed(async (request) => {
 // Gives a course, or one or more lessons, to the whole class or to chosen students (REQ-5.7).
 // studentIds: null for the whole class (including students who join later), or a list.
 export const assign = onCallAgreed(async (request) => {
-  const { classId, courseId, lessonIds, studentIds, grades = 'usual', order = 'paired', due = null, afterDue = 'reduce', reduceBy = 10, redoCounts = false, minimumPerTopic = null, examStart = null, examEnd = null, examTimer = true, examLock = 'none' } = request.data || {}
+  const { classId, courseId, lessonIds, studentIds, grades = 'usual', order = 'paired', due = null, afterDue = 'reduce', reduceBy = 10, redoCounts = false, minimumPerTopic = null, examStart = null, examEnd = null, examTimer = true, examLock = 'none', optional = null } = request.data || {}
   const { ref } = await requireClassTeacher(request.auth, classId)
   if (!['usual', 'show', 'hide'].includes(grades)) throw new HttpsError('invalid-argument', 'Grades: usual, show or hide.')
   if (!['oneByOne', 'paired', 'any'].includes(order)) throw new HttpsError('invalid-argument', 'Order: oneByOne, paired or any.')
@@ -553,6 +553,12 @@ export const assign = onCallAgreed(async (request) => {
     if (!c.exists) throw new HttpsError('not-found', 'No such course.')
     course = c
     ids = c.data().lessonIds || []
+    // The course's lines the teacher made optional for this class (REQ-5.38, D-131): lesson IDs of
+    // its top lines. Not given: the course's own optional lines.
+    if (optional !== null) {
+      const tops = (c.data().items || []).map((it) => it.lessonId)
+      if (!Array.isArray(optional) || !optional.every((l) => tops.includes(l))) throw new HttpsError('invalid-argument', 'Optional lines: lines of the course.')
+    }
   } else {
     if (!Array.isArray(lessonIds) || lessonIds.length === 0 || lessonIds.length > 50 || !lessonIds.every(validId)) {
       throw new HttpsError('invalid-argument', 'Choose a course or lessons.')
@@ -596,6 +602,8 @@ export const assign = onCallAgreed(async (request) => {
     examEnd,
     examTimer: examTimer !== false,
     examLock,
+    // Optional lines of the course (REQ-5.38, D-131); null: as the course marks them.
+    optional: course && Array.isArray(optional) ? [...new Set(optional)] : null,
     createdBy: request.auth.uid,
     createdAt: FieldValue.serverTimestamp(),
   })
@@ -630,10 +638,20 @@ async function classWork(classRef) {
   // Each lesson's level is for the teachers only (REQ-4.32).
   const levels = await lessonLevels(lessonIds)
   const lessons = Object.fromEntries(lessonSnaps.filter((s) => s.exists).map((s) => [s.id, { title: s.data().title, type: s.data().type, language: s.data().language, level: levels[s.id] }]))
-  // Level 3 lessons are optional (REQ-4.32, D-120).
-  const optional = (l) => isOptionalLevel(levels[l])
   const courseIds = [...new Set(assignments.filter((a) => a.kind === 'course' && a.courseId).map((a) => a.courseId))]
   const courseSnaps = courseIds.length ? await db.getAll(...courseIds.map((c) => db.doc(`courses/${c}`))) : []
+  // Lessons in a course's optional lines for this class (REQ-5.38, D-131): open from the start, not
+  // required, never late, never in the average. A lesson optional in one course the class has is
+  // optional for the class.
+  const free = new Set()
+  for (const a of assignments.filter((x) => x.kind === 'course')) {
+    const snap = courseSnaps.find((s) => s.id === a.courseId && s.exists)
+    if (snap) for (const l of optionalLineLessons(snap.data().items, a.optional)) free.add(l)
+  }
+  // Level 3 lessons are optional (REQ-4.32, D-120), with a red flag at the due date, unless in an
+  // optional line; so are the lessons of optional lines.
+  const level3 = (l) => isOptionalLevel(levels[l]) && !free.has(l)
+  const optional = (l) => isOptionalLevel(levels[l]) || free.has(l)
   const courses = courseSnaps
     .filter((s) => s.exists)
     .map((s) => {
@@ -674,7 +692,7 @@ async function classWork(classRef) {
     // An extension counts only for the student it was given to (D-60, D-101).
     return mine.find((a) => a.due || a.extensions?.[uid] != null) || mine[0]
   }
-  return { assignments, courses, lessons, openings, givenTo, skippedFor, optional, excuseOf, ruleFor }
+  return { assignments, courses, lessons, openings, givenTo, skippedFor, optional, level3, free, excuseOf, ruleFor }
 }
 
 async function classStudents(classRef) {
@@ -788,7 +806,9 @@ export const classOverview = onCallAgreed(async (request) => {
         const finishedAt = toMillis(pr?.finishedAt)
         // A level 3 lesson not finished: "not done" with no number, or "excused" (D-120, D-121).
         const plain = lessonCell(pr, work.lessons[l]?.type)
-        const base = optional ? optionalCell(plain, work.excuseOf(s.id, l)) : plain
+        const optCell = optional ? optionalCell(plain, work.excuseOf(s.id, l)) : plain
+        // An optional line's grade never counts in the average (REQ-5.38, D-131).
+        const base = work.free.has(l) ? { ...optCell, noAverage: true } : optCell
         if (due && !pr?.finished && now > due) pastDue = true
         const late = !!due && (finishedAt ? finishedAt > due : now > due)
         const cell = base.kind === 'grade' ? { ...base, percent: lateGrade(base.percent, rule, due, finishedAt) } : base
@@ -833,7 +853,7 @@ export const classOverview = onCallAgreed(async (request) => {
     rows.map((r) => ({
       id: r.id,
       level: r.level,
-      graded: Object.values(r.cells).filter((c) => c.kind === 'grade').map((c) => ({ percent: c.percent, finishedAt: c.finishedAt })),
+      graded: Object.values(r.cells).filter((c) => c.kind === 'grade' && !c.noAverage).map((c) => ({ percent: c.percent, finishedAt: c.finishedAt })),
       done: Object.fromEntries(activeCourses.filter((c) => r.courseIds.includes(c.courseId)).map((c) => [c.courseId, r.positions[c.courseId].done])),
       flags: flags.filter((f) => f.uid === r.id && f.kind !== 'levelMixed' && (f.createdAt ?? now) >= flagsSince).length,
     })),
@@ -1079,7 +1099,7 @@ async function raiseLevel3Flags(classId, work, students, given, skipped, progres
   const now = Date.now()
   const candidates = students.flatMap((s) =>
     given[s.id].lessonIds
-      .filter((l) => work.optional(l) && work.lessons[l]?.type !== 'exam')
+      .filter((l) => work.level3(l) && work.lessons[l]?.type !== 'exam')
       .map((l) => ({ uid: s.id, name: s.name, lessonId: l, due: dueFor(work.ruleFor(s.id, l) || {}, s.id), finished: !!progressOf(s.id, l)?.finished, skipped: skipped[s.id].has(l), excused: !!work.excuseOf(s.id, l) })),
   )
   const toRaise = level3DueFlags(candidates, (uid, l) => flags.some((f) => f.uid === uid && f.lessonId === l && f.kind === 'level3Skipped'), now)
@@ -1098,10 +1118,10 @@ async function raiseLevel3Flags(classId, work, students, given, skipped, progres
 export const level3FlagsHourly = onSchedule({ schedule: '10 * * * *', timeZone: 'Asia/Jerusalem' }, async () => {
   for (const c of (await db.collection('classes').get()).docs) {
     const [work, students] = await Promise.all([classWork(c.ref), classStudents(c.ref)])
-    if (!Object.keys(work.lessons).some((l) => work.optional(l))) continue
+    if (!Object.keys(work.lessons).some((l) => work.level3(l))) continue
     const current = students.filter((s) => !s.removed)
     const given = Object.fromEntries(current.map((s) => [s.id, work.givenTo(s.id)]))
-    const pairs = current.flatMap((s) => given[s.id].lessonIds.filter((l) => work.optional(l)).map((l) => progressId(s.id, l)))
+    const pairs = current.flatMap((s) => given[s.id].lessonIds.filter((l) => work.level3(l)).map((l) => progressId(s.id, l)))
     const snaps = pairs.length ? await db.getAll(...pairs.map((id) => db.doc(`progress/${id}`))) : []
     const progress = Object.fromEntries(snaps.filter((x) => x.exists).map((x) => [x.id, x.data()]))
     const p = (uid, l) => progress[progressId(uid, l)]
@@ -1631,7 +1651,8 @@ export const startRedo = onCallAgreed(async (request) => {
 //   allowRetake({ classId, lessonId, studentId })   the teacher lets a student take the exam again
 
 // Is the exam open for this student now? From the assignments that give it to them: opened early
-// by the teacher (REQ-5.20), or inside its time window (REQ-5.23). Returns { open, end }.
+// by the teacher (REQ-5.20), inside its time window (REQ-5.23), or in an optional line of a course
+// (REQ-5.38). Returns { open, end }.
 // With `openings: false`, only the time windows count.
 async function examWindow(uid, classIds, lessonId, now = Date.now(), { openings: withOpenings = true } = {}) {
   let open = false
@@ -1645,6 +1666,11 @@ async function examWindow(uid, classIds, lessonId, now = Date.now(), { openings:
     if (withOpenings && openings.docs.some(mine)) open = true
     for (const a of given.docs.filter(mine)) {
       const { examStart, examEnd } = a.data()
+      // An exam in an optional line of a course is open from the start (REQ-5.38, D-131).
+      if (withOpenings && a.data().kind === 'course' && a.data().courseId) {
+        const course = await db.doc(`courses/${a.data().courseId}`).get()
+        if (course.exists && optionalLineLessons(course.data().items, a.data().optional).has(lessonId)) open = true
+      }
       if (examStart && examEnd && now >= examStart && now < examEnd) {
         open = true
         end = Math.max(end || 0, examEnd)
