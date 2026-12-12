@@ -15,7 +15,7 @@
 //   English as the required class language (REQ-9.5), and the English course and the Test course
 //   (REQ-12.6, Gil 2026-11-26 and 2026-12-01)
 // - כיתה ג' לבדיקה (Test Class 3), taught by Test Teacher 1, with Test Student 8 ("תלמיד צעיר", level 1)
-//   and the test-only course "מדעים לכיתה ג'" (Gil, 2026-12-12, D-132)
+//   and the test-only course "מדעים לילדים" (Gil, 2026-12-12, D-132)
 // - the demo exam (not given to anyone; the teacher gives it to try exams, REQ-4.26)
 // - no answers, red flags or other work left over
 //
