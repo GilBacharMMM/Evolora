@@ -68,6 +68,14 @@
       "name": "Test Student 7",
       "role": "student",
       "noClass": true
+    },
+    {
+      "uid": "test-student-8",
+      "email": "student8@evolora.test",
+      "name": "תלמיד צעיר",
+      "role": "student",
+      "level": 1,
+      "classId": "test-class-3"
     }
   ]
 }

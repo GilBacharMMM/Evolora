@@ -1761,6 +1761,7 @@ The test site can be filled with a standard set of test data with one command, b
 - Test Teacher 1 is shown as **"Math and Science teacher"** and teaches the test class "Test Class 7A" (test students 1 to 6), in Hebrew, with the density and circles courses.
 - Test Teacher 2 is shown as **"English teacher"** and teaches a second test class, "Test English 7A" (test students 1 to 3), whose class language is English (REQ-9.5), with the English course (`courses/english-present-tenses.md`) and a **Test course** (`courses/test-course.md`): one test lesson with an easy multiple-choice question and one open question, "What is your name?", for quickly trying out grading, marking up and sending back (Gil, 2026-12-01).
 - So test students 1 to 3 are in both classes, and see Math and Science in Hebrew and English in English.
+- Test Teacher 1 also teaches **"כיתה ג' לבדיקה"** (Test Class 3), with one student, **"תלמיד צעיר"** (Test Student 8, level 1, in no other class), and the test-only course "מדעים לכיתה ג'" (Gil, 2026-12-12, D-132).
 
 **A test system admin (2026-11-28, D-93):** "Test Admin" (admin@evolora.test) is a system admin (REQ-2.2) in no class, so Gil can try the comments inbox (REQ-4.27). Like the test teachers, it has its own password and is not on the students-only address. **Comment emails on the test site (2026-12-01, D-94):** Gil's own account is also a system admin on the test site, so the comment emails reach Gil; made-up `.test` addresses like Test Admin's are never emailed. A reset keeps both.
 

@@ -14,6 +14,8 @@
 // - Test English 7A, taught by Test Teacher 2 (the "English teacher"), with test students 1 to 3,
 //   English as the required class language (REQ-9.5), and the English course and the Test course
 //   (REQ-12.6, Gil 2026-11-26 and 2026-12-01)
+// - כיתה ג' לבדיקה (Test Class 3), taught by Test Teacher 1, with Test Student 8 ("תלמיד צעיר", level 1)
+//   and the test-only course "מדעים לכיתה ג'" (Gil, 2026-12-12, D-132)
 // - the demo exam (not given to anyone; the teacher gives it to try exams, REQ-4.26)
 // - no answers, red flags or other work left over
 //
@@ -38,6 +40,10 @@ const LESSONS_AND_COURSES = ['courses/density-demo.md', 'courses/circles-demo.md
 const ENGLISH_CLASS_ID = 'test-english'
 const ENGLISH_STUDENTS = ['test-student-1', 'test-student-2', 'test-student-3']
 const ENGLISH_COURSES = ['courses/english-present-tenses.md', 'courses/test-course.md']
+// A grade 3 test class for the test-only grade 3 course (Gil, 2026-12-12, D-132). Students with
+// "classId" in test-users.json are only in that class.
+const GRADE3_CLASS_ID = 'test-class-3'
+const GRADE3_COURSES = ['courses/science-grade-3.md']
 
 async function deleteAll(db, ...pathSegments) {
   const snap = await getDocs(collection(db, ...pathSegments))
@@ -127,11 +133,24 @@ async function main() {
     createdAt: serverTimestamp(),
   })
   batch.set(doc(db, 'classCodes', englishCode), { classId: ENGLISH_CLASS_ID, createdAt: serverTimestamp() })
+  const grade3Code = makeCode()
+  batch.set(doc(db, 'classes', GRADE3_CLASS_ID), {
+    name: "כיתה ג' לבדיקה",
+    teacherIds: [classTeacher.uid],
+    teacherNames: [classTeacher.name],
+    color: '#8A5A00',
+    courseIds: [],
+    code: grade3Code,
+    joiningOpen: true,
+    createdAt: serverTimestamp(),
+  })
+  batch.set(doc(db, 'classCodes', grade3Code), { classId: GRADE3_CLASS_ID, createdAt: serverTimestamp() })
   for (const s of students) {
     if (s.noClass) continue
     const inEnglish = ENGLISH_STUDENTS.includes(s.uid)
-    batch.set(doc(db, 'memberships', s.uid), { classIds: inEnglish ? [CLASS_ID, ENGLISH_CLASS_ID] : [CLASS_ID] })
-    for (const classId of inEnglish ? [CLASS_ID, ENGLISH_CLASS_ID] : [CLASS_ID]) {
+    const classIds = s.classId ? [s.classId] : inEnglish ? [CLASS_ID, ENGLISH_CLASS_ID] : [CLASS_ID]
+    batch.set(doc(db, 'memberships', s.uid), { classIds })
+    for (const classId of classIds) {
       batch.set(doc(db, 'classes', classId, 'students', s.uid), { name: s.name, email: s.email, joinedAt: serverTimestamp() })
       batch.set(doc(db, 'classes', classId, 'levels', s.uid), { level: s.level, setBy: 'test data' })
     }
@@ -145,6 +164,8 @@ async function main() {
   console.log('5. Giving the demo courses to Test Class 7A, and the English and Test courses to Test English 7A...')
   for (const file of LESSONS_AND_COURSES.filter((f) => f.startsWith('courses/'))) await openCourseToClass(db, path.basename(file, '.md'), CLASS_ID)
   for (const file of ENGLISH_COURSES) await openCourseToClass(db, path.basename(file, '.md'), ENGLISH_CLASS_ID)
+  for (const line of await loadAll(conn, GRADE3_COURSES, { skipImages })) console.log(`   ${line}`)
+  for (const file of GRADE3_COURSES) await openCourseToClass(db, path.basename(file, '.md'), GRADE3_CLASS_ID)
 
   console.log('6. Terms of use: loading them; every test user agrees except Test Student 7 (D-75)...')
   const terms = readTermsFiles()
@@ -155,7 +176,7 @@ async function main() {
   console.log('7. Test Student 5 finishes two lessons with random answers, ready for grading (REQ-12.6)...')
   for (const line of await fillStudent5(db)) console.log(`   ${line}`)
 
-  console.log(`\nThe test site is reset to the standard test data. Test Class 7A code: ${classCode}; Test English 7A code: ${englishCode}`)
+  console.log(`\nThe test site is reset to the standard test data. Test Class 7A code: ${classCode}; Test English 7A code: ${englishCode}; כיתה ג' לבדיקה code: ${grade3Code}`)
 }
 
 main().then(() => finish(0)).catch((e) => {
