@@ -315,7 +315,9 @@
     "lessonsDone": "Lessons done: {{done}} of {{total}}",
     "course": "Course",
     "notInClass": "This class or course doesn't exist, or you're not in it.",
-    "archived": "Archived courses"
+    "archived": "Archived courses",
+    "requiredDone": "Required lessons done: {{done}} of {{total}}",
+    "optionalDone": "Optional lessons: {{done}} of {{total}}"
   },
   "follow": {
     "dashboard": "Dashboard",

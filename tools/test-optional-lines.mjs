@@ -138,6 +138,9 @@ try {
     const line = page.locator('.work-row', { hasText: lesson.title }).first()
     await line.waitFor({ timeout: 30000 })
     check('the student sees the lesson open, with the label "Optional"', (await line.isEnabled()) && (await line.locator('.optional-chip').count()) === 1 && (await line.locator('.due-chip').count()) === 0)
+    // The count line shows required and optional lessons apart (Gil, 2026-12-12).
+    const counts = await page.locator('.progress-text').first().innerText()
+    check('the count line shows required and optional lessons apart', /(Required lessons done: 0 of 0|שיעורי חובה שהושלמו: 0 מתוך 0)/.test(counts) && /(Optional lessons: 0 of 1|שיעורי רשות: 0 מתוך 1)/.test(counts), counts)
     await page.screenshot({ path: path.join(ROOT, 'tests/screens/out/optional-line.png') })
 
     // The teacher changes it on "Courses in the class" (Gil, 2026-12-11): unticking makes it required.

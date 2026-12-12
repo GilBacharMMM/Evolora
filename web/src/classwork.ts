@@ -47,6 +47,9 @@ export interface CourseWork {
   items: (WorkLesson & { practice: WorkLesson[] })[]
   done: number
   total: number
+  // Lessons in optional lines, finished and in all (REQ-5.38): summaries and teaching materials left out.
+  optionalDone: number
+  optionalTotal: number
   percent: number
   finished: boolean
   givenAt: number
@@ -280,6 +283,7 @@ export async function loadClasswork(uid: string, classIds: string[]): Promise<Cl
             // Nor do lessons in optional lines (REQ-5.38).
             const required = requiredLessons(course.items, new Set([...optional, ...free]))
             const done = required.filter((id) => finished.has(id)).length
+            const optionalIds = course.items.flatMap((it) => [it, ...it.practice]).filter((e) => free.has(e.lessonId) && e.type !== 'summary' && e.type !== 'materials').map((e) => e.lessonId)
             courses.push({
               courseId: course.id,
               title: course.title,
@@ -287,6 +291,8 @@ export async function loadClasswork(uid: string, classIds: string[]): Promise<Cl
               items,
               done,
               total: required.length,
+              optionalDone: optionalIds.filter((id) => finished.has(id)).length,
+              optionalTotal: optionalIds.length,
               percent: percent(done, required.length),
               finished: required.length > 0 && done === required.length,
               givenAt,

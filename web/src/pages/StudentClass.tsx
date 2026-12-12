@@ -73,7 +73,7 @@ export function StudentClass({ classId }: { classId: string }) {
             <span className="course-button-title" dir="auto" lang={k.language}>
               {k.title}
             </span>
-            <ProgressBar percent={k.percent} done={k.done} total={k.total} />
+            <ProgressBar percent={k.percent} done={k.done} total={k.total} optionalDone={k.optionalDone} optionalTotal={k.optionalTotal} />
           </button>
         ))}
       </section>
@@ -126,7 +126,7 @@ export function StudentClass({ classId }: { classId: string }) {
               <span className="course-button-title" dir="auto" lang={k.language}>
                 {k.title}
               </span>
-              <ProgressBar percent={k.percent} done={k.done} total={k.total} />
+              <ProgressBar percent={k.percent} done={k.done} total={k.total} optionalDone={k.optionalDone} optionalTotal={k.optionalTotal} />
             </button>
           ))}
         </section>
@@ -159,7 +159,7 @@ export function StudentCourse({ classId, courseId }: { classId: string; courseId
         <h1 className="page-title" dir="auto" lang={k.language}>
           {k.title}
         </h1>
-        <ProgressBar percent={k.percent} done={k.done} total={k.total} />
+        <ProgressBar percent={k.percent} done={k.done} total={k.total} optionalDone={k.optionalDone} optionalTotal={k.optionalTotal} />
         <ol className="lesson-rows course-lessons" lang={k.language}>
           {k.items.map((it) => (
             <li key={it.lessonId}>
