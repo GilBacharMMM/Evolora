@@ -74,6 +74,10 @@ status: draft 1 (organised by Claude on 2026-12-13 from Gil's lesson plan, for G
 - הריח יתפשט רק אם נפתח חלון.
 - הריח יישאר בכוס, כי חלקיקי הריח לא יכולים לנוע באוויר.
 
+## [TEXT]
+
+צפו בסרטון הבא בנושא פעפוע. בהמשך השיעור נחזור על המתואר בו ונעמיק.
+
 ## [VIDEO]
 
 - link: https://www.youtube.com/watch?v=c1y1Wc3joQM
