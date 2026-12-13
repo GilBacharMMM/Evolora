@@ -17,7 +17,7 @@ Written by Claude on 2026-12-13. It compares the summary (`diffusion-summary-he-
 | The 20°C / 50°C photo | Left out, to keep it short; the solved example covers it |
 | States of matter (topic 6): gas, liquid, solid and why; metals heated in industry | Yes: topic 5, as a table and the picture |
 | Everyday life and living things (now practice lesson 2): breathing, photosynthesis and stomata, tea, pickles | Yes: topic 6, with the alveolus picture. It is in the summary because it was part of the teaching lesson's material, and it is likely to be in an exam |
-| The lesson's own summary paragraph: the rate also depends on the **type of substance**; diffusion is **spontaneous** and needs no outside energy | Left out: the lesson never teaches these two points. **Question for Gil:** add them to the teaching lesson (and then here), or drop them from the lesson's summary paragraph? |
+| The lesson's own summary paragraph | Yes. It used to also say that the rate depends on the type of substance and that diffusion is spontaneous; the lesson never taught these, so Gil had them dropped from the paragraph (2026-12-14) |
 | The BrainPop appendix | Left out: a link, not material |
 
 The experiment-design practice (`diffusion-practice-he-1`: variables, keeping conditions constant, a hypothesis, why not to stir) is not in the summary. It is a skill rather than diffusion material. If an exam asks about it, a short section can be added.
