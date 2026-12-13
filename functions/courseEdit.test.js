@@ -89,7 +89,7 @@ test('the search finds words in the title, tags and short description', () => {
 })
 
 test('a practice lesson or exam on a line of its own opens in its turn (Gil, REQ-5.8)', async () => {
-  const { orderStatuses } = await import('../web/src/courseOrder.ts')
+  const { orderStatuses } = await import('./shared/courseOrder.ts')
   // teaching A with practice A1, then practice P on its own, then teaching B
   const items = [
     { lessonId: 'A', practice: [{ lessonId: 'A1', type: 'practice' }] },

@@ -90,9 +90,5 @@ export function assignmentLessons(lessonIds, had) {
 
 // The lessons in a course's optional lines for a class (REQ-5.38, D-131): the lines the teacher chose
 // when giving the course (the assignment's `optional`, the lines' lesson IDs), or else the course's
-// own, each with everything under it. The same rule as optionalLineLessons in web/src/courseOrder.ts.
-export function optionalLineLessons(items, chosen) {
-  const list = Array.isArray(items) ? items : []
-  const tops = Array.isArray(chosen) ? chosen : list.filter((it) => it.optional).map((it) => it.lessonId)
-  return new Set(list.filter((it) => tops.includes(it.lessonId)).flatMap((it) => [it.lessonId, ...(it.practice || []).map((p) => p.lessonId)]))
-}
+// own, each with everything under it. The shared rule the student's pages use too (D-133).
+export { optionalLineLessons } from './shared/courseOrder.ts'

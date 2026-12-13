@@ -1,9 +1,9 @@
 // Course order and due date tests (REQ-5.8, 5.9, D-55, D-60). The rules live in the website
-// (web/src/courseOrder.ts); Node reads TypeScript directly. Run: npm test (in this folder)
+// (functions/shared/courseOrder.ts); Node reads TypeScript directly. Run: npm test (in this folder)
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { dueFor, groupLessons, isLate, lateGrade, lockedByDue, orderStatuses, requiredLessons, withoutSkipped } from '../web/src/courseOrder.ts'
+import { dueFor, groupLessons, isLate, lateGrade, lockedByDue, orderStatuses, requiredLessons, withoutSkipped } from './shared/courseOrder.ts'
 import { moveSentence } from '../web/src/sortRules.ts'
 
 // learning A + practice A1, A2; learning B + practice B1; learning C
@@ -143,7 +143,7 @@ test('level 3 lessons are optional: the next lesson opens at the same time (REQ-
 
 // Optional lines of a course (REQ-5.38, D-131).
 test('an optional line is open from the start, with everything under it, and holds nothing back', async () => {
-  const { optionalLineLessons } = await import('../web/src/courseOrder.ts')
+  const { optionalLineLessons } = await import('./shared/courseOrder.ts')
   const course = [
     { lessonId: 'A', practice: [{ lessonId: 'A1' }] },
     { lessonId: 'B', practice: [{ lessonId: 'Bs', type: 'summary' }, { lessonId: 'B1' }, { lessonId: 'Bm', type: 'materials' }], optional: true },
@@ -170,7 +170,7 @@ test('an optional line is open from the start, with everything under it, and hol
 })
 
 test('the teacher\'s choice of optional lines replaces the course\'s own', async () => {
-  const web = await import('../web/src/courseOrder.ts')
+  const web = await import('./shared/courseOrder.ts')
   const server = await import('./courses.js')
   const course = [
     { lessonId: 'A', practice: [{ lessonId: 'A1' }], optional: true },

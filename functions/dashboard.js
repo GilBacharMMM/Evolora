@@ -73,11 +73,8 @@ export function toCsv(rows) {
 
 // Whether students see the grade of a lesson in an assignment (REQ-5.22, D-59).
 // grades: 'usual' (teaching hidden; practice and exams shown), 'show' or 'hide'.
-export function gradesShown(grades, lessonType) {
-  if (grades === 'show') return true
-  if (grades === 'hide') return false
-  return lessonType !== 'teaching'
-}
+// The same rule the student's pages use, from the shared rules (D-133).
+export { gradesShown } from './shared/classwork.ts'
 
 // The student's own work without marks and grades, for a lesson whose grades are hidden (D-106).
 // Right and wrong, hints, solutions and the teacher's comments stay.
@@ -114,15 +111,8 @@ export function notMastered(questions, states, flags) {
   })
 }
 
-// Due dates (REQ-5.9, D-60). The same rules as web/src/courseOrder.ts, which is tested in order.test.js.
-export function dueFor(rule, uid) {
-  return rule.extensions?.[uid] ?? rule.due ?? null
-}
-
-export function lateGrade(percent, rule, due, finishedAt) {
-  if (percent == null || rule.afterDue !== 'reduce' || !due || !finishedAt || finishedAt <= due) return percent
-  return Math.max(0, percent - (rule.reduceBy || 0))
-}
+// Due dates (REQ-5.9, D-60): the shared rules the student's pages use too (D-133), tested in order.test.js.
+export { dueFor, lateGrade } from './shared/courseOrder.ts'
 
 // Level suggestions (REQ-5.18, D-98). Always one level up or down, never by itself, with the reasons.
 //  - grades: the average of the last 4 graded lessons is in the top or bottom 10% of the students

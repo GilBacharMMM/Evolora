@@ -169,7 +169,14 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
         setAskClasses(r.data.askClasses || [])
         setViewReady(true)
       })
-      .catch(() => live && setViewReady(true))
+      .catch((e: { message?: string }) => {
+        if (!live) return
+        // The checking service refuses a lesson the student's pages show as locked (D-133); if this
+        // page had an older picture, it shows the lock now.
+        const m = e?.message
+        if (m === 'locked' || m === 'lockedByNotes' || m === 'lockedByDue' || m === 'lockedByExam') setGate(m)
+        setViewReady(true)
+      })
     return () => {
       live = false
     }

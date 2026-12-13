@@ -26,6 +26,7 @@ import { digestEmail, isDue, isLastEmailDay, readPrefs, stopPage, validPrefs } f
 import { fullPlace } from './lessonplace.js'
 import { assignmentLessons, buildCourse, namedLessons, newCourseId, optionalLineLessons, validCourseId } from './courses.js'
 import { givenByName, isOptionalLevel, lessonLevelOf, level3DueFlags, notForLevel, optionalCell, orderWithout, questionLevel } from './levels.js'
+import { applyLocks, classLessons, lessonAccess, neededIds, NO_PROGRESS, progressFromSummary } from './shared/classwork.ts'
 
 // "public" lets the website reach the service; every call still checks who is signed in.
 setGlobalOptions({ region: 'me-west1', maxInstances: 10, invoker: 'public' })
@@ -101,12 +102,6 @@ async function lessonLevels(lessonIds) {
   if (!ids.length) return {}
   const snaps = await db.getAll(...ids.map((l) => db.doc(`lessonLevels/${l}`)))
   return Object.fromEntries(snaps.map((s, i) => [ids[i], lessonLevelOf(s.exists ? s.data() : null)]))
-}
-
-// A student's level in one class (REQ-5.18): level 2 when the teacher hasn't set one.
-async function classLevel(classId, uid) {
-  const s = await db.doc(`classes/${classId}/levels/${uid}`).get()
-  return s.exists && [1, 2, 3].includes(s.data().level) ? s.data().level : 2
 }
 
 // May this person take this lesson? Teachers may take any lesson; students only lessons open to
@@ -226,10 +221,15 @@ export const answer = onCallAgreed({ enforceAppCheck: false }, async (request) =
   const lessonSnap = await lessonRef.get()
   if (!lessonSnap.exists) throw new HttpsError('not-found', 'No such lesson.')
   const lesson = lessonSnap.data()
+  // What the student's pages show as open is read side by side with the rest (D-133).
+  const pending = request.auth && lesson.type !== 'exam' ? studentClasses(request.auth.uid) : null
+  pending?.catch(() => {})
   const { classIds, maxLevel, minimum: baseMinimum, removals, progressRef } = await studentLesson(request.auth, lesson, lessonId)
   const uid = request.auth.uid
   // Exams are answered with examSave and examSubmit (REQ-4.26).
   if (lesson.type === 'exam') throw new HttpsError('failed-precondition', 'exam')
+  // A lesson the student's pages show as locked can't be answered (D-133).
+  await requireOpen(uid, lessonId, lesson, classIds, pending)
 
   // A sent recording gets its private link (REQ-6.6, D-67).
   const { value: sentValue } = request.data
@@ -351,7 +351,7 @@ export const openTip = onCallAgreed(async (request) => {
   if (!lessonSnap.exists) throw new HttpsError('not-found', 'No such lesson.')
   // Exams have no help tips, and only the exam services may start an exam's work (D-99).
   if (lessonSnap.data().type === 'exam') throw new HttpsError('failed-precondition', 'exam')
-  await access(request.auth, lessonSnap.data(), lessonId)
+  await requireOpen(request.auth.uid, lessonId, lessonSnap.data(), await access(request.auth, lessonSnap.data(), lessonId))
   const ref = db.doc(`progress/${progressId(request.auth.uid, lessonId)}`)
   await ref.set(
     { uid: request.auth.uid, lessonId, tipsOpened: { [questionId]: FieldValue.increment(1) }, updatedAt: FieldValue.serverTimestamp() },
@@ -370,6 +370,7 @@ export const finishLesson = onCallAgreed(async (request) => {
   if (!lessonSnap.exists) throw new HttpsError('not-found', 'No such lesson.')
   const lesson = lessonSnap.data()
   const { classIds, maxLevel, minimum, removals, progress: snap, progressRef: ref } = await studentLesson(request.auth, lesson, lessonId)
+  await requireOpen(request.auth.uid, lessonId, lesson, classIds)
   const progress = snap.exists ? snap.data() : null
   if (progress?.finished) return { finished: true }
   const version = progress?.version || lesson.currentVersion
@@ -1356,7 +1357,11 @@ async function lessonForStudent(auth, lessonId) {
   const lessonSnap = await lessonRef.get()
   if (!lessonSnap.exists) throw new HttpsError('not-found', 'No such lesson.')
   const lesson = lessonSnap.data()
+  const pending = auth && lesson.type !== 'exam' ? studentClasses(auth.uid) : null
+  pending?.catch(() => {})
   const { classIds, maxLevel, minimum, removals, progress: p } = await studentLesson(auth, lesson, lessonId)
+  // A lesson the student's pages show as locked isn't sent (D-133).
+  await requireOpen(auth.uid, lessonId, lesson, classIds, pending)
   const version = (p.exists && p.data().version) || lesson.currentVersion
   const { v } = await lessonVersion(lessonId, lesson, version)
   if (!v) throw new HttpsError('not-found', 'No such lesson version.')
@@ -1458,31 +1463,99 @@ export const myWork = onCallAgreed(async (request) => {
 // with the next lesson and are never late. Only lesson IDs, never a lesson's level or their own.
 export const myLevelSkips = onCallAgreed(async (request) => {
   if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in first.')
-  const uid = request.auth.uid
-  const m = await db.doc(`memberships/${uid}`).get()
-  const skips = {}
-  const optional = {}
-  for (const c of m.exists ? m.data().classIds || [] : []) {
-    const assignments = (await db.collection(`classes/${c}/assignments`).get()).docs.map((d) => d.data()).filter((a) => a.everyone || (a.studentIds || []).includes(uid))
-    const levels = await lessonLevels(assignments.flatMap((a) => a.lessonIds || []))
-    const higher = Object.keys(levels).filter((l) => levels[l] > 1)
-    if (!higher.length) continue
-    const studentLevel = await classLevel(c, uid)
-    const candidates = higher.filter((l) => (levels[l] > studentLevel && !givenByName(assignments, uid, l)) || isOptionalLevel(levels[l]))
-    if (!candidates.length) continue
-    const started = Object.fromEntries((await db.getAll(...candidates.map((l) => db.doc(`progress/${progressId(uid, l)}`)))).map((s, i) => [candidates[i], s.exists]))
-    const list = higher.filter((l) => levels[l] > studentLevel && !givenByName(assignments, uid, l) && notForLevel({ lessonLevel: levels[l], studentLevel, byName: false, started: started[l] }))
-    const mine = higher.filter((l) => isOptionalLevel(levels[l]) && !list.includes(l))
-    if (mine.length) {
-      const excuses = await db.getAll(...mine.map((l) => db.doc(`classes/${c}/excuses/${progressId(uid, l)}`)))
-      excuses.forEach((e, i) => e.exists && e.data().hide && !started[mine[i]] && list.push(mine[i]))
-      const shown = mine.filter((l) => !list.includes(l))
-      if (shown.length) optional[c] = shown
-    }
-    if (list.length) skips[c] = list
-  }
+  const { skips, optional } = await studentClasses(request.auth.uid, { lessons: false })
   return { skips, optional }
 })
+
+// A student's classes as their pages show them (D-133): what each class gives them and the status
+// of every lesson, worked out by the same shared rules the website uses (functions/shared/classwork.ts),
+// so the checking service can refuse a lesson the student's pages show as locked. Also the lessons
+// skipped for their level and the optional lessons they get, per class (as myLevelSkips).
+// With { lessons: false }, stops after the skipped and optional lessons.
+async function studentClasses(uid, { lessons: withLessons = true } = {}) {
+  const m = await db.doc(`memberships/${uid}`).get()
+  const classIds = m.exists ? m.data().classIds || [] : []
+  const forMe = (a) => a.everyone || (a.studentIds || []).includes(uid)
+  const read = await Promise.all(
+    classIds.map(async (c) => {
+      const [as, os, lv] = await Promise.all([db.collection(`classes/${c}/assignments`).get(), withLessons ? db.collection(`classes/${c}/openings`).get() : null, db.doc(`classes/${c}/levels/${uid}`).get()])
+      const assignments = as.docs
+        .map((d) => d.data())
+        .filter(forMe)
+        .map((a) => ({ ...a, createdAt: toMillis(a.createdAt) || 0 }))
+        .sort((a, b) => a.createdAt - b.createdAt)
+      const openings = os ? os.docs.map((d) => d.data()).filter(forMe) : []
+      return { classId: c, assignments, openedEarly: new Set(openings.map((o) => o.lessonId)), studentLevel: lv.exists && [1, 2, 3].includes(lv.data().level) ? lv.data().level : 2 }
+    }),
+  )
+  // The lessons skipped for the student, per class (REQ-4.32, D-109): above their level there, not
+  // given to them by name, not started; and those the teacher excused them from and took off their
+  // pages, unless started (D-121). Also the optional lessons they get (level 3, D-120).
+  const levels = await lessonLevels(read.flatMap((r) => r.assignments.flatMap((a) => a.lessonIds || [])))
+  const higherOf = (r) => [...new Set(r.assignments.flatMap((a) => a.lessonIds || []))].filter((l) => levels[l] > 1)
+  const candidates = [...new Set(read.flatMap((r) => higherOf(r).filter((l) => (levels[l] > r.studentLevel && !givenByName(r.assignments, uid, l)) || isOptionalLevel(levels[l]))))]
+  const startedSnaps = candidates.length ? await db.getAll(...candidates.map((l) => db.doc(`progress/${progressId(uid, l)}`))) : []
+  const started = Object.fromEntries(startedSnaps.map((s, i) => [candidates[i], s.exists]))
+  const skips = {}
+  const optional = {}
+  await Promise.all(
+    read.map(async (r) => {
+      const higher = higherOf(r)
+      const list = higher.filter((l) => levels[l] > r.studentLevel && !givenByName(r.assignments, uid, l) && notForLevel({ lessonLevel: levels[l], studentLevel: r.studentLevel, byName: false, started: !!started[l] }))
+      const mine = higher.filter((l) => isOptionalLevel(levels[l]) && !list.includes(l))
+      if (mine.length) {
+        const excuses = await db.getAll(...mine.map((l) => db.doc(`classes/${r.classId}/excuses/${progressId(uid, l)}`)))
+        excuses.forEach((e, i) => e.exists && e.data().hide && !started[mine[i]] && list.push(mine[i]))
+        const shown = mine.filter((l) => !list.includes(l))
+        if (shown.length) optional[r.classId] = shown
+      }
+      if (list.length) skips[r.classId] = list
+    }),
+  )
+  if (!withLessons) return { skips, optional }
+
+  // Every course and single lesson the classes give, and the student's work on all of them.
+  const courseIds = [...new Set(read.flatMap((r) => neededIds(r.assignments).courseIds))]
+  const singleIds = [...new Set(read.flatMap((r) => neededIds(r.assignments).lessonIds))]
+  const [courseSnaps, lessonSnaps] = await Promise.all([courseIds.length ? db.getAll(...courseIds.map((c) => db.doc(`courses/${c}`))) : [], singleIds.length ? db.getAll(...singleIds.map((l) => db.doc(`lessons/${l}`))) : []])
+  const courses = Object.fromEntries(courseSnaps.filter((s) => s.exists).map((s) => [s.id, { id: s.id, ...s.data() }]))
+  const lessons = Object.fromEntries(lessonSnaps.filter((s) => s.exists).map((s) => [s.id, { title: s.data().title, type: s.data().type, language: s.data().language }]))
+  const all = [...new Set([...Object.values(courses).flatMap((c) => (c.items || []).flatMap((it) => [it.lessonId, ...(it.practice || []).map((p) => p.lessonId)])), ...Object.keys(lessons)])]
+  const progressSnaps = all.length ? await db.getAll(...all.map((l) => db.doc(`progress/${progressId(uid, l)}`))) : []
+  const progress = Object.fromEntries(
+    progressSnaps.map((s, i) => {
+      const d = s.exists ? s.data() : null
+      // As the student's pages get it from myWork; the grade isn't needed to decide what is open.
+      return [all[i], d ? progressFromSummary({ started: true, finished: d.finished === true, finishedAt: toMillis(d.finishedAt), grade: null, sentBack: d.sentBack ? { mode: d.sentBack.mode, done: !!d.sentBack.done, mustReturn: d.sentBack.mustReturn !== false } : null }) : NO_PROGRESS]
+    }),
+  )
+  const now = Date.now()
+  const classes = read.map((r) => ({
+    id: r.classId,
+    ...classLessons({ uid, now, assignments: r.assignments, openedEarly: r.openedEarly, courses, lessons, progressOf: (l) => progress[l] || NO_PROGRESS, skipped: new Set(skips[r.classId] || []), optional: new Set(optional[r.classId] || []) }),
+  }))
+  applyLocks(classes)
+  return { skips, optional, classes, now }
+}
+
+// Refuses a lesson the student's pages show as locked (D-133): by the course order (REQ-5.8), a due
+// date that locks (REQ-5.9), a lesson the teacher sent back to go over first (REQ-5.14, D-68), or an
+// exam going on with a lock (REQ-5.23). Exams themselves are checked by the exam services. Teachers
+// (no classes) are never refused.
+// `pending`: studentClasses(uid) already started, so its reads go side by side with others.
+async function requireOpen(uid, lessonId, lesson, classIds, pending = null) {
+  if (!classIds.length || lesson.type === 'exam') return
+  const { classes, now } = await (pending || studentClasses(uid))
+  const a = lessonAccess(classes, lessonId, now)
+  if (a.access !== 'locked') return
+  throw new HttpsError('failed-precondition', a.lockedByExam ? 'lockedByExam' : a.lockedByDue ? 'lockedByDue' : a.lockedByNotes ? 'lockedByNotes' : 'locked')
+}
+
+// While an exam locks all of Evolora (REQ-5.23), the student's messages are closed too.
+async function requireNotLockedAll(uid) {
+  const { classes } = await studentClasses(uid)
+  if (classes.some((c) => c.lockedAll)) throw new HttpsError('failed-precondition', 'lockedByExam')
+}
 
 // Trying a lesson as a teacher (REQ-5.32): answers are checked as for a student, but nothing is
 // saved; the website keeps the state. With show: true, the correct answer and full solution.
@@ -1618,6 +1691,7 @@ export const sendMessage = onCallAgreed(async (request) => {
   const body = typeof text === 'string' ? text.trim().slice(0, 5000) : ''
   if (!body) throw new HttpsError('invalid-argument', 'Write a message.')
   const side = await conversationSide(request.auth, classId, studentId)
+  if (side.from === 'student') await requireNotLockedAll(request.auth.uid)
   await postMessage(request.auth, classId, side, body, null)
   return { ok: true }
 })
@@ -1684,6 +1758,7 @@ export const startRedo = onCallAgreed(async (request) => {
   if (!lessonSnap.exists) throw new HttpsError('not-found', 'No such lesson.')
   const classIds = await access(request.auth, lessonSnap.data(), lessonId)
   const uid = request.auth.uid
+  await requireOpen(uid, lessonId, lessonSnap.data(), classIds)
   let counts = false
   for (const c of classIds) {
     const given = await db.collection(`classes/${c}/assignments`).where('lessonIds', 'array-contains', lessonId).get()
