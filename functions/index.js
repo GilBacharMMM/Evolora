@@ -16,6 +16,7 @@ import { onDocumentCreated } from 'firebase-functions/v2/firestore'
 import { defineSecret } from 'firebase-functions/params'
 import nodemailer from 'nodemailer'
 import { getStorage } from 'firebase-admin/storage'
+import { getAuth } from 'firebase-admin/auth'
 import { randomUUID } from 'node:crypto'
 import { AUTO_KINDS, answerCheckAgain, answerMain, checkAgainLeft, commonRemovals, isFinished, judge, lessonFinished, lessonGrade, NO_REMOVALS, readRemovals, receives, sendBackForCorrections, teacherScore, topicMinimum, examBlanks, validBlanks, examSort, validSort, withSortStarts } from './check.js'
 import { averageGrade, coursePosition, dueFor, gradesShown, withoutGrades,lateGrade, lessonCell, levelSuggestions, median, SUGGEST_FLAGS_WINDOW_MS, notMastered, sentBackLimit, sentBackTotals, studentStatus, toCsv, waitingAnswers } from './dashboard.js'
@@ -1529,14 +1530,17 @@ export const addTeacher = onCallAgreed(async (request) => {
   // Only teachers of the same school can be added (Gil, D-69). The system admin assigns schools.
   const me = await requireTeacher(request.auth)
   if (!me.schoolId || me.schoolId !== staff.data().schoolId) return { result: 'otherSchool' }
-  const users = await db.collection('users').where('email', '==', key).limit(1).get()
-  if (users.empty) {
-    const any = await db.collection('users').get()
-    const match = any.docs.find((d) => String(d.data().email || '').toLowerCase() === key)
-    if (!match) return { result: 'notSignedIn' }
-    users.docs.push(match)
+  // Found by the sign-in account, not by the email saved in a profile: people can change that one
+  // themselves, so a student could otherwise be added in a teacher's place (REQ-5.5, QA 2026-12-14).
+  let account
+  try {
+    account = await getAuth().getUserByEmail(key)
+  } catch (e) {
+    if (e && e.code === 'auth/user-not-found') return { result: 'notSignedIn' }
+    throw e
   }
-  const user = users.docs[0]
+  const user = await db.doc(`users/${account.uid}`).get()
+  if (!user.exists) return { result: 'notSignedIn' }
   if ((data.teacherIds || []).includes(user.id)) return { result: 'already' }
   await ref.update({
     teacherIds: FieldValue.arrayUnion(user.id),
