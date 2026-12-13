@@ -69,8 +69,19 @@ try {
     const other = await call('addTeacher', { classId: CLASS, email: 'teacher2@evolora.test' })
     await updateDoc(doc(ldb, 'staff', 'teacher2@evolora.test'), { schoolId: 'test-school' })
     check('a teacher from another school cannot be added (D-69)', other.result === 'otherSchool', JSON.stringify(other))
-    const r = await call('addTeacher', { classId: CLASS, email: 'Teacher2@evolora.test' })
+    // A student saves Test Teacher 2's email in their own profile (QA review, 2026-12-14): the
+    // teacher is still found by their sign-in account, so the student is never added instead.
+    const student3Email = (await getDoc(doc(ldb, 'users', 'test-student-3'))).data()?.email
+    await as('test-student-3', ({ db }) => setDoc(doc(db, 'users', 'test-student-3'), { email: 'teacher2@evolora.test' }, { merge: true }))
+    let r
+    try {
+      r = await call('addTeacher', { classId: CLASS, email: 'Teacher2@evolora.test' })
+    } finally {
+      await setDoc(doc(ldb, 'users', 'test-student-3'), { email: student3Email ?? deleteField() }, { merge: true })
+    }
     check('Test Teacher 1 adds Test Teacher 2 to the class', r.result === 'added' && r.name === teacher2Name, JSON.stringify(r))
+    const ids = (await getDoc(doc(ldb, 'classes', CLASS))).data().teacherIds || []
+    check('a student who saved Test Teacher 2\'s email in their profile is not added instead (REQ-5.5)', ids.includes('test-teacher-2') && !ids.includes('test-student-3'), JSON.stringify(ids))
   })
   await as('test-teacher-2', async ({ db, call }) => {
     check('Test Teacher 2 sees the class and its students', (await call('classOverview', { classId: CLASS })).students.length === classSize)

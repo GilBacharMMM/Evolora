@@ -743,11 +743,12 @@ A teacher sees the list of students in a class and can remove a student.
 - [ ] A removed student no longer sees the class, but their past work is kept for the teacher.
 
 **REQ-5.5: Co-teachers** (Priority 1: must have; raised by Gil on 2026-11-23, D-66)
-A teacher can add other teachers **of the same school** (REQ-2.5) to a class. All teachers of a class have the same permissions. When two teachers change the same thing (for example, a grade or a due date), the last change counts.
+A teacher can add other teachers **of the same school** (REQ-2.5) to a class. All teachers of a class have the same permissions. The added teacher is found by the account they sign in with, never by an email address saved in someone's profile, so nobody (a student, for example) can be added in a teacher's place (QA review, 2026-12-14). When two teachers change the same thing (for example, a grade or a due date), the last change counts.
 
 *Acceptance criteria:*
 - [ ] Teacher A adds Teacher B to a class; Teacher B sees the class and can do everything Teacher A can.
 - [ ] Teacher A sets a grade to 80, Teacher B then sets it to 90; the grade is 90.
+- [ ] A student who saves Teacher B's email address in their own profile is not added when Teacher A adds Teacher B; Teacher B is.
 
 **REQ-5.6: Many classes per student** (Priority 1: must have)
 A student can belong to any number of classes, with different teachers.

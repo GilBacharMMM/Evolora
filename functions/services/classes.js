@@ -1,6 +1,7 @@
 // Classes, class codes and assignments (REQ-5.1 to 5.9, 5.18, 5.20, 5.21, 5.38, 9.5, 9.6, system-design 2.6).
 // Nobody's browser writes these records; only these functions do, after checking who asks.
 
+import { getAuth } from 'firebase-admin/auth'
 import { FieldValue } from 'firebase-admin/firestore'
 import { HttpsError } from 'firebase-functions/v2/https'
 import { CLASS_COLORS, ELEMENT_COLORS, validElement, WAIT_MS, afterWrong, makeCode, normalizeCode, validateCode, waitLeft } from '../classcode.js'
@@ -365,14 +366,17 @@ export const addTeacher = onCallAgreed(async (request) => {
   // Only teachers of the same school can be added (Gil, D-69). The system admin assigns schools.
   const me = await requireTeacher(request.auth)
   if (!me.schoolId || me.schoolId !== staff.data().schoolId) return { result: 'otherSchool' }
-  const users = await db.collection('users').where('email', '==', key).limit(1).get()
-  if (users.empty) {
-    const any = await db.collection('users').get()
-    const match = any.docs.find((d) => String(d.data().email || '').toLowerCase() === key)
-    if (!match) return { result: 'notSignedIn' }
-    users.docs.push(match)
+  // Found by the sign-in account, not by the email saved in a profile: people can change that one
+  // themselves, so a student could otherwise be added in a teacher's place (REQ-5.5, QA 2026-12-14).
+  let account
+  try {
+    account = await getAuth().getUserByEmail(key)
+  } catch (e) {
+    if (e && e.code === 'auth/user-not-found') return { result: 'notSignedIn' }
+    throw e
   }
-  const user = users.docs[0]
+  const user = await db.doc(`users/${account.uid}`).get()
+  if (!user.exists) return { result: 'notSignedIn' }
   if ((data.teacherIds || []).includes(user.id)) return { result: 'already' }
   await ref.update({
     teacherIds: FieldValue.arrayUnion(user.id),
