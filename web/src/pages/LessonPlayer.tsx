@@ -173,7 +173,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
         if (!live) return
         // The checking service refuses a lesson the student's pages show as locked (D-133); if this
         // page had an older picture, it shows the lock now.
-        const m = e?.message
+        const m = (e?.message || '').split(' ')[0]
         if (m === 'locked' || m === 'lockedByNotes' || m === 'lockedByDue' || m === 'lockedByExam') setGate(m)
         setViewReady(true)
       })

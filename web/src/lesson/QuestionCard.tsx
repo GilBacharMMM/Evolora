@@ -15,11 +15,13 @@ export type { QuestionState }
 // 2 attempts, a hint after the 1st wrong answer, the full solution after the 2nd, then a
 // check-again question (REQ-4.16, 4.17, 4.22, 6.3). Open questions are saved for the teacher.
 
-type Problem = 'notNumber' | 'chooseOne' | 'offline' | 'failed' | 'emptyAnswer' | null
+type Problem = 'notNumber' | 'chooseOne' | 'offline' | 'failed' | 'emptyAnswer' | 'locked' | null
 
 function problemOf(e: unknown): Problem {
   const code = (e as { code?: string }).code || ''
   if (code === 'functions/invalid-argument') return 'notNumber'
+  // The lesson was locked after this page opened, for example by an exam (D-133).
+  if (code === 'functions/failed-precondition' && /^locked/.test((e as { message?: string }).message || '')) return 'locked'
   if (code === 'functions/unavailable' || code === 'functions/deadline-exceeded' || code === 'functions/internal' || !navigator.onLine) return 'offline'
   return 'failed'
 }

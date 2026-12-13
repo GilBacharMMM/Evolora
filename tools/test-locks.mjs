@@ -45,13 +45,19 @@ async function as(uid, fn) {
   }
 }
 
+async function expect(label, action, want) {
+  const got = await outcome(action)
+  check(label, got === want, got)
+}
+
 // The reason the service gives, or 'ok' when it doesn't refuse.
 async function outcome(action) {
   try {
     await action()
     return 'ok'
   } catch (e) {
-    return e.code === 'functions/failed-precondition' ? e.message : e.code
+    // The reason is the first word of the message.
+    return e.code === 'functions/failed-precondition' ? String(e.message).split(' ')[0] : e.code
   }
 }
 
@@ -80,31 +86,31 @@ try {
   await as('test-teacher-1', ({ call }) => call('assign', { classId, lessonIds: [TEACHING, PRACTICE], studentIds: null, order: 'oneByOne' }))
   const q = await firstQuestion(PRACTICE)
   await as(STUDENT, async ({ call }) => {
-    check('the first lesson opens', (await outcome(() => call('lessonView', { lessonId: TEACHING }))) === 'ok')
-    check('the second lesson, locked by the order, is refused', (await outcome(() => call('lessonView', { lessonId: PRACTICE }))) === 'locked')
-    if (q) check('answering a question in it is refused too', (await outcome(() => call('answer', { lessonId: PRACTICE, questionId: q.id, value: 0 }))) === 'locked')
+    await expect('the first lesson opens', () => call('lessonView', { lessonId: TEACHING }), 'ok')
+    await expect('the second lesson, locked by the order, is refused', () => call('lessonView', { lessonId: PRACTICE }), 'locked')
+    if (q) await expect('answering a question in it is refused too', () => call('answer', { lessonId: PRACTICE, questionId: q.id, value: 0 }), 'locked')
   })
   await as('test-teacher-1', ({ call }) => call('openEarly', { classId, lessonId: PRACTICE, studentIds: [STUDENT] }))
   await as(STUDENT, async ({ call }) => {
-    check('once the teacher opens it early, it opens', (await outcome(() => call('lessonView', { lessonId: PRACTICE }))) === 'ok')
+    await expect('once the teacher opens it early, it opens', () => call('lessonView', { lessonId: PRACTICE }), 'ok')
   })
 
   // A due date that locks.
   await as('test-teacher-1', ({ call }) => call('assign', { classId, lessonIds: [DUE_LESSON], studentIds: null, order: 'any', due: Date.now() - 3600_000, afterDue: 'lock' }))
   await as(STUDENT, async ({ call }) => {
-    check('a lesson past a due date that locks is refused', (await outcome(() => call('lessonView', { lessonId: DUE_LESSON }))) === 'lockedByDue')
+    await expect('a lesson past a due date that locks is refused', () => call('lessonView', { lessonId: DUE_LESSON }), 'lockedByDue')
   })
 
   // An exam that locks all of Evolora.
   const now = Date.now()
   await as('test-teacher-1', ({ call }) => call('assign', { classId, lessonIds: [EXAM], studentIds: null, examStart: now - 60_000, examEnd: now + 120_000, examLock: 'all' }))
   await as(STUDENT, async ({ call }) => {
-    check('during the exam, another lesson is refused', (await outcome(() => call('lessonView', { lessonId: TEACHING }))) === 'lockedByExam')
-    check('during the exam, a message to the teacher is refused', (await outcome(() => call('sendMessage', { classId, text: 'Hello' }))) === 'lockedByExam')
-    check('the exam itself opens', (await outcome(() => call('examVersion', { lessonId: EXAM }))) === 'ok')
+    await expect('during the exam, another lesson is refused', () => call('lessonView', { lessonId: TEACHING }), 'lockedByExam')
+    await expect('during the exam, a message to the teacher is refused', () => call('sendMessage', { classId, text: 'Hello' }), 'lockedByExam')
+    await expect('the exam itself opens', () => call('examVersion', { lessonId: EXAM }), 'ok')
   })
   await as('test-teacher-1', async ({ call }) => {
-    check('the teacher can still try any lesson', (await outcome(() => call('lessonView', { lessonId: TEACHING }))) === 'ok')
+    await expect('the teacher can still try any lesson', () => call('lessonView', { lessonId: TEACHING }), 'ok')
   })
 } catch (e) {
   check('the test ran to the end', false, e.message)

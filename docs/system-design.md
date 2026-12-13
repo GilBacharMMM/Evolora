@@ -1,7 +1,7 @@
 # Evolora: System Design
 
 **Status:** Approved by Gil on 2026-11-20 (D-16 to D-18), updated with the answers to D-Q1 to D-Q4
-**Last updated:** 2026-11-23 (parts 1 and 2 built: sections 2.2, 2.4, 4.2, 5.1, 7.3)
+**Last updated:** 2026-12-14 (locked lessons checked by the checking service, D-133; how the code is organised, section 9.1; tests, section 8)
 
 This document explains, in plain language, how Evolora is built. It always follows [requirements.md](requirements.md). Significant choices link to their entry in [decisions.md](decisions.md), which explains why they were made.
 
@@ -124,7 +124,7 @@ The teacher's screens read a class's work through the checking service, which fi
 
 ### 2.9 Course orders and due dates (priority 2, D-60)
 - **Minimum questions per topic (REQ-4.21, 5.9):** when giving lessons, the teacher may change the lesson's default; the extra practice questions and red flags follow the teacher's number.
-- **Course order (REQ-5.8):** when giving a course or a selection of lessons, the teacher chooses **Paired** (recommended, the default), **One after another** or **Any order** (marked "optional, not recommended"). Paired: teaching lessons open in order, each when the previous teaching lesson is finished; the practice lessons of a finished teaching lesson are open in any order. One after another: each lesson opens when the one before it is finished. In every order, a lesson the teacher opened early (REQ-5.20) or the student already started is open. The rules are in one place (`web/src/courseOrder.ts`) and tested automatically.
+- **Course order (REQ-5.8):** when giving a course or a selection of lessons, the teacher chooses **Paired** (recommended, the default), **One after another** or **Any order** (marked "optional, not recommended"). Paired: teaching lessons open in order, each when the previous teaching lesson is finished; the practice lessons of a finished teaching lesson are open in any order. One after another: each lesson opens when the one before it is finished. In every order, a lesson the teacher opened early (REQ-5.20) or the student already started is open. The rules are in one place (`functions/shared/courseOrder.ts` and `functions/shared/classwork.ts`), used by both the website and the checking service, and tested automatically (D-133).
 - **Due date (REQ-5.9):** optional, with what happens after it: take off a number of points from a lesson finished late, or lock lessons that aren't finished. On Class settings the teacher changes the date for the whole class or extends it for one student, which opens a locked lesson again. Students see "Due: ..." and "late" on their lessons, and the To do list puts the nearest due date first (REQ-6.1). The dashboard shows yellow "late" (REQ-5.10), and the grade table shows grades after the late rule.
 
 
@@ -233,6 +233,7 @@ Rules inside the database decide what each person can read and change. They appl
 - A teacher's markings on an answer (highlights and coloured edits, REQ-5.12) are saved next to the answer, without changing the student's original text, and the student can read them once the work is returned.
 - Classes, class codes, the class list and assignments are changed only by the checking service (creating a class, joining, new code, joining on or off, removing a student, giving lessons), after it has checked that the person is the class's teacher, or a student with a right code. Nobody's browser writes them directly. The list of class codes and the count of wrong codes can't be read by anyone's browser.
 - A student reads the assignments of their classes that are for the whole class or for them, not those for other students. A lesson given to some students can be opened and answered only by them: the checking service sends its content and accepts answers only for students an assignment gives the lesson to (D-96, D-106). The others may see its title, but not its questions.
+- A lesson the student's pages show as **locked** (course order, a due date that locks, a lesson sent back to go over first, an exam with a lock) is refused by the checking service too, with the same shared rules (D-133).
 - **Exam questions** can't be read by students directly. A student gets them from the checking service, only once the exam is open for them (opened early or inside its time window) or after they submitted it (REQ-4.26, D-96).
 - When a piece of work belongs to several classes (a student in two classes that were given the same lesson), the teachers of each of those classes can read it (up to three classes). Work done for one class is linked to another class that gives the same lesson when that class's teacher opens its dashboard, results or the student's page (D-100).
 - Lessons in the lesson library can be read by all teachers. In stage 1, only Claude's loading program can add or change lessons. In stage 2, only the lesson's own creator can change it (others make a copy).
@@ -262,7 +263,11 @@ The correct answer, the hint and the solution are kept in the protected area. Th
 
 **Hidden grades (REQ-5.22):** when an assignment's grades are hidden from students, the grades are stored where only teachers can read them. The student's Chromebook receives only "right" or "wrong" for each answer, so a hidden grade can't be found even by looking inside the web page.
 
-**Exam window and lock (REQ-5.23):** the time window is checked by the checking service, using the server's clock, not the Chromebook's. While a lock is on, the database rules refuse to open anything other than the exam for the class's students: in the class, or in all of Evolora.
+**Exam window and lock (REQ-5.23):** the time window is checked by the checking service, using the server's clock, not the Chromebook's. While a lock is on, the checking service refuses to send or check anything other than the exam for the class's students, in the class or in all of Evolora; with a lock on all of Evolora, students' messages are refused too (D-133).
+
+**Locked lessons (D-133).** Which lessons a student may open now (course order, due dates that lock, lessons sent back to go over first, exam locks) is decided by shared rules (`functions/shared/`) that both the student's pages and the checking service use. The checking service refuses to send, check, finish, open a tip in or redo a lesson that the student's pages show as locked, so going around the website doesn't open it.
+
+**Speed (architecture review, 2026-12-14).** For each answer, the checking service reads what it needs about the student and the lesson once, side by side, and keeps lesson versions it has read in memory for 10 minutes (versions never change once loaded, section 3.2).
 
 **Where the work is kept (part 2).** Each student's work on a lesson (answers, attempts, scores, the hints and solutions they have earned, and how many correct answers they have in each topic) is saved by the checking service in one record per student and lesson. The student can read their own record, and the teachers of their class can read it; nobody can write it except the checking service. That record is also how the student returns to the same place (REQ-6.2). Red flags (REQ-4.17, 4.21) are saved the same way, one per class, readable only by that class's teachers. Extra practice questions are skipped once the student has reached the topic's minimum; if the last checked question of a topic is finished below the minimum, the teacher gets a red flag.
 

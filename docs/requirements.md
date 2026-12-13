@@ -111,6 +111,7 @@ Each person sees only what their role and classes allow.
 - [ ] A student cannot open any teacher screen, even by typing its web address.
 - [ ] A teacher cannot see a class they do not teach.
 - [ ] A student cannot see another student's answers, grades or messages.
+- [ ] A lesson that the student's pages show as locked (by the course order, a due date that locks, a lesson sent back to go over first, or an exam with a lock) can't be opened or answered even by going around the website (D-133). To try it: a student has a lesson open; the teacher gives an exam that locks all of Evolora, open now; the student's next answer in that lesson is not accepted, with the message "This lesson is locked now, so your answer wasn't sent", and the student can't send their teacher a message until the exam ends.
 
 ---
 

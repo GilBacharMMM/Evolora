@@ -1412,3 +1412,13 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Decision:** option 2. A lesson or course with `test only: yes` in its details may be for grades 1 to 12; the loading program refuses to load it into any site other than the test site; a course that lists a test-only lesson must be test only too.
 **Reason:** Gil can try lessons for younger grades without changing what schools get.
 **Affects:** REQ-8.1, lessons/README.md, the lesson check, the loading program
+
+### D-133: The checking service decides which lessons are locked, with the same rules as the student's pages
+**Date:** 2026-12-14 · **Status:** Decided · **Decided by:** Gil ("do 4, then 1-3", on Claude's architecture review)
+**Context:** Until now only the website decided when a lesson is locked: by the course order (REQ-5.8), a due date that locks (REQ-5.9), a lesson sent back to go over first (REQ-5.14, D-68), and an exam that locks its class or all of Evolora (REQ-5.23). A student who went around the website (with the browser's developer tools) could open or answer a locked lesson, also during an exam. D-96 left the course order "not done yet", and D-107 point 1 put it off "for later"; the exam and due date locks were never listed. This reopens D-107 point 1.
+**Options considered:** 1. Copy the rules into the checking service (two copies that can drift apart). 2. **Move the rules to one shared place used by both the website and the checking service.** 3. Leave it for later.
+**Decision:** option 2. The rules live in `functions/shared/` (the only folder sent to Google Cloud); the website uses the same files. Opening a lesson, answering, finishing it, opening a help tip and starting a redo are refused when the student's pages would show the lesson as locked; during an exam that locks all of Evolora, students can't send messages either (their pages already hide them). Exams themselves keep their own checks (D-96, D-99). Teachers trying lessons are never refused. A student whose lesson was locked while it was open sees "This lesson is locked now, so your answer wasn't sent" (new message, in the three languages).
+**Also:** the server's own copies of the due date, optional line and grades-shown rules are replaced by the shared ones, so these can't differ either.
+**Cost:** each answer reads the student's lessons once more (about 20 to 60 small reads, side by side with the rest). At the alpha site's size this is well under a dollar a month.
+**Reason:** exams and locks should hold even for a student who knows how to look under the hood, before real exams on the alpha site; one copy of the rules is easier to keep right.
+**Affects:** REQ-3.4 (new acceptance criterion), REQ-5.8, 5.9, 5.14, 5.23, D-96, D-107; system-design 2.9, 4.3, 5.1
