@@ -112,37 +112,92 @@ async function classLevel(classId, uid) {
 // May this person take this lesson? Teachers may take any lesson; students only lessons open to
 // one of their classes (REQ-3.4). Returns the class IDs the lesson is open to for this student.
 async function access(auth, lesson, lessonId) {
+  return (await studentLesson(auth, lesson, lessonId)).classIds
+}
+
+// Everything the checks need about one person and one lesson, read once and side by side, so an
+// answer is checked quickly (architecture review, item 4). The rules are the same as before:
+// - classIds: the classes that give the lesson to this student: the whole class, or chosen students
+//   including them (REQ-5.7, D-96), leaving out a class where the lesson is above the student's
+//   level, unless given by name or already started (REQ-4.32, D-109). Teachers: [].
+// - maxLevel: the questions the student gets (REQ-5.18, 6.10): their highest level in those
+//   classes (2 when not set), never below the lesson's own level; teachers 3.
+// - minimum: the teacher's minimum per topic in the latest assignment that gives them the lesson
+//   and sets one, otherwise the lesson's default (REQ-4.21, 5.9).
+// - removals: the questions removed in all of those classes (REQ-5.36, D-92).
+// - progress: the student's work on the lesson (a snapshot), read with the rest.
+async function studentLesson(auth, lesson, lessonId) {
   if (!auth) throw new HttpsError('unauthenticated', 'Sign in first.')
-  const membership = await db.doc(`memberships/${auth.uid}`).get()
+  const uid = auth.uid
+  const membership = await db.doc(`memberships/${uid}`).get()
   const mine = membership.exists ? membership.data().classIds || [] : []
   const shared = (lesson.classIds || []).filter((c) => mine.includes(c))
-  // Only the classes whose assignments give the lesson to this student: the whole class, or chosen
-  // students including them (REQ-5.7, D-96).
-  const given = []
-  const assignmentsOf = {}
-  for (const c of shared) {
-    const snap = await db.collection(`classes/${c}/assignments`).where('lessonIds', 'array-contains', lessonId).get()
-    assignmentsOf[c] = snap.docs.map((d) => d.data())
-    if (assignmentsOf[c].some((a) => a.everyone || (a.studentIds || []).includes(auth.uid))) given.push(c)
-  }
-  // A lesson above the student's level in a class is not given there, unless given by name or
-  // already started (REQ-4.32, D-109).
-  if (given.length) {
-    const lessonLevel = (await lessonLevels([lessonId]))[lessonId]
-    if (lessonLevel === 1) return given
-    const started = (await db.doc(`progress/${progressId(auth.uid, lessonId)}`).get()).exists
-    const kept = []
-    for (const c of given) {
-      if (!notForLevel({ lessonLevel, studentLevel: await classLevel(c, auth.uid), byName: givenByName(assignmentsOf[c], auth.uid, lessonId), started })) kept.push(c)
+  const progressRef = db.doc(`progress/${progressId(uid, lessonId)}`)
+  const [assignmentSnaps, levelSnap, progress, classLevelSnaps, removalSnaps] = await Promise.all([
+    Promise.all(shared.map((c) => db.collection(`classes/${c}/assignments`).where('lessonIds', 'array-contains', lessonId).get())),
+    shared.length ? db.doc(`lessonLevels/${lessonId}`).get() : null,
+    progressRef.get(),
+    shared.length ? db.getAll(...shared.map((c) => db.doc(`classes/${c}/levels/${uid}`))) : [],
+    shared.length ? db.getAll(...shared.map((c) => db.doc(`classes/${c}/removals/${lessonId}`))) : [],
+  ])
+  const assignmentsOf = Object.fromEntries(shared.map((c, i) => [c, assignmentSnaps[i].docs.map((d) => ({ id: d.id, ...d.data() }))]))
+  const levelOf = Object.fromEntries(
+    shared.map((c, i) => {
+      const s = classLevelSnaps[i]
+      return [c, s.exists && [1, 2, 3].includes(s.data().level) ? s.data().level : 2]
+    }),
+  )
+  const removalOf = Object.fromEntries(shared.map((c, i) => [c, removalSnaps[i].exists ? removalSnaps[i].data() : {}]))
+  const lessonLevel = lessonLevelOf(levelSnap?.exists ? levelSnap.data() : null)
+  const started = progress.exists
+  const given = shared.filter((c) => assignmentsOf[c].some((a) => a.everyone || (a.studentIds || []).includes(uid)))
+  const kept = lessonLevel === 1 ? given : given.filter((c) => !notForLevel({ lessonLevel, studentLevel: levelOf[c], byName: givenByName(assignmentsOf[c], uid, lessonId), started }))
+  if (kept.length) {
+    let best = null
+    for (const c of kept) {
+      for (const a of assignmentsOf[c]) {
+        if (!(a.everyone || (a.studentIds || []).includes(uid)) || !Number.isInteger(a.minimumPerTopic)) continue
+        const at = a.createdAt?.toMillis?.() ?? 0
+        if (!best || at > best.at) best = { at, value: a.minimumPerTopic }
+      }
     }
-    if (kept.length) return kept
+    return {
+      classIds: kept,
+      assignmentsOf,
+      maxLevel: questionLevel(Math.max(...kept.map((c) => levelOf[c])), lessonLevel),
+      minimum: best ? best.value : lesson.minimumPerTopic || 0,
+      removals: commonRemovals(kept.map((c) => removalOf[c])),
+      progress,
+      progressRef,
+    }
   }
   const email = auth.token.email
   if (email && auth.token.email_verified) {
     const staff = await db.doc(`staff/${email.toLowerCase()}`).get()
-    if (staff.exists && ['teacher', 'admin'].includes(staff.data().role)) return []
+    if (staff.exists && ['teacher', 'admin'].includes(staff.data().role)) {
+      return { classIds: [], assignmentsOf: {}, maxLevel: 3, minimum: lesson.minimumPerTopic || 0, removals: NO_REMOVALS, progress, progressRef }
+    }
   }
   throw new HttpsError('permission-denied', 'This lesson is not open to you.')
+}
+
+// Lesson versions never change once loaded (REQ-4.7, D-6), so each copy of the service keeps the
+// ones it has read for a while instead of reading them for every answer. The key includes the
+// lesson's last loading time, so a lesson pulled out and loaded again is never mixed up.
+const VERSION_CACHE_MS = 10 * 60 * 1000
+const versionCache = new Map()
+async function lessonVersion(lessonId, lesson, version) {
+  const key = `${lessonId}|${version}|${lesson.updatedAt?.toMillis?.() ?? ''}`
+  const hit = versionCache.get(key)
+  if (hit && Date.now() - hit.at < VERSION_CACHE_MS) return hit.value
+  const vRef = db.doc(`lessons/${lessonId}/versions/${version}`)
+  const [v, s] = await Promise.all([vRef.get(), vRef.collection('secret').doc('answers').get()])
+  const value = { v: v.exists ? v.data() : null, secret: s.exists ? s.data() : null }
+  if (value.v && value.secret) {
+    if (versionCache.size >= 200) versionCache.delete(versionCache.keys().next().value)
+    versionCache.set(key, { at: Date.now(), value })
+  }
+  return value
 }
 
 function findQuestion(version, questionId) {
@@ -171,14 +226,10 @@ export const answer = onCallAgreed({ enforceAppCheck: false }, async (request) =
   const lessonSnap = await lessonRef.get()
   if (!lessonSnap.exists) throw new HttpsError('not-found', 'No such lesson.')
   const lesson = lessonSnap.data()
-  const classIds = await access(request.auth, lesson, lessonId)
+  const { classIds, maxLevel, minimum: baseMinimum, removals, progressRef } = await studentLesson(request.auth, lesson, lessonId)
   const uid = request.auth.uid
-  const maxLevel = await levelFor(uid, classIds, lessonId)
-  const baseMinimum = await minimumFor(uid, classIds, lessonId, lesson)
-  const removals = await removalsFor(classIds, lessonId)
   // Exams are answered with examSave and examSubmit (REQ-4.26).
   if (lesson.type === 'exam') throw new HttpsError('failed-precondition', 'exam')
-  const progressRef = db.doc(`progress/${progressId(uid, lessonId)}`)
 
   // A sent recording gets its private link (REQ-6.6, D-67).
   const { value: sentValue } = request.data
@@ -191,9 +242,9 @@ export const answer = onCallAgreed({ enforceAppCheck: false }, async (request) =
     const progress = pSnap.exists ? pSnap.data() : null
     // A student keeps the version they started (REQ-4.7, system-design 3.2).
     const version = progress?.version || lesson.currentVersion
-    const vRef = lessonRef.collection('versions').doc(String(version))
-    const [vSnap, sSnap] = await Promise.all([tx.get(vRef), tx.get(vRef.collection('secret').doc('answers'))])
-    const found = findQuestion(vSnap.data(), questionId)
+    const { v: versionData, secret: secretData } = await lessonVersion(lessonId, lesson, version)
+    if (!versionData || !secretData) throw new HttpsError('not-found', 'No such lesson version.')
+    const found = findQuestion(versionData, questionId)
     if (!found) throw new HttpsError('not-found', 'No such question.')
     const { q, topic } = found
     // A recorded answer is a file the student uploaded to their own place in file storage (REQ-6.6).
@@ -201,7 +252,7 @@ export const answer = onCallAgreed({ enforceAppCheck: false }, async (request) =
     if (!receives(q, maxLevel)) throw new HttpsError('failed-precondition', 'Not one of your questions.')
     // A question the teacher removed for the class is not asked (REQ-5.36).
     if (removals.questions.has(questionId)) throw new HttpsError('failed-precondition', 'removed')
-    const secret = sSnap.data().questions[questionId] || {}
+    const secret = secretData.questions[questionId] || {}
     const questions = progress?.questions || {}
     const before = questions[questionId]
     if (requestId && before?.lastRequest?.id === requestId) {
@@ -249,7 +300,7 @@ export const answer = onCallAgreed({ enforceAppCheck: false }, async (request) =
     // Finished when every question the student received is answered (D-55).
     const nextTopics = update.topics
     const redoing = progress?.redo?.active === true
-    if ((!progress?.finished || redoing) && lessonFinished(vSnap.data(), nextQuestions, nextTopics, minimum, maxLevel, removals)) {
+    if ((!progress?.finished || redoing) && lessonFinished(versionData, nextQuestions, nextTopics, minimum, maxLevel, removals)) {
       update.finished = true
       // A redo is finished (REQ-6.5). The lesson keeps its first finishing time, which the due date
       // and lateness go by; the redo's own time is kept with the redo (D-99).
@@ -318,14 +369,12 @@ export const finishLesson = onCallAgreed(async (request) => {
   const lessonSnap = await lessonRef.get()
   if (!lessonSnap.exists) throw new HttpsError('not-found', 'No such lesson.')
   const lesson = lessonSnap.data()
-  const classIds = await access(request.auth, lesson, lessonId)
-  const ref = db.doc(`progress/${progressId(request.auth.uid, lessonId)}`)
-  const snap = await ref.get()
+  const { classIds, maxLevel, minimum, removals, progress: snap, progressRef: ref } = await studentLesson(request.auth, lesson, lessonId)
   const progress = snap.exists ? snap.data() : null
   if (progress?.finished) return { finished: true }
   const version = progress?.version || lesson.currentVersion
-  const v = await lessonRef.collection('versions').doc(String(version)).get()
-  if (!lessonFinished(v.data(), progress?.questions || {}, progress?.topics || {}, await minimumFor(request.auth.uid, classIds, lessonId, lesson), await levelFor(request.auth.uid, classIds, lessonId), await removalsFor(classIds, lessonId))) return { finished: false }
+  const { v } = await lessonVersion(lessonId, lesson, version)
+  if (!v || !lessonFinished(v, progress?.questions || {}, progress?.topics || {}, minimum, maxLevel, removals)) return { finished: false }
   const update = { uid: request.auth.uid, lessonId, version, classIds, finished: true, finishedAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() }
   if (!progress) update.startedAt = FieldValue.serverTimestamp()
   await ref.set(update, { merge: true })
@@ -1307,15 +1356,10 @@ async function lessonForStudent(auth, lessonId) {
   const lessonSnap = await lessonRef.get()
   if (!lessonSnap.exists) throw new HttpsError('not-found', 'No such lesson.')
   const lesson = lessonSnap.data()
-  const classIds = await access(auth, lesson, lessonId)
-  const request = { auth }
-  const maxLevel = await levelFor(request.auth.uid, classIds, lessonId)
-  // Levels don't apply in exams: everyone gets the same questions (REQ-4.26).
-  const minimum = await minimumFor(request.auth.uid, classIds, lessonId, lesson)
-  const removals = await removalsFor(classIds, lessonId)
-  const p = await db.doc(`progress/${progressId(request.auth.uid, lessonId)}`).get()
+  const { classIds, maxLevel, minimum, removals, progress: p } = await studentLesson(auth, lesson, lessonId)
   const version = (p.exists && p.data().version) || lesson.currentVersion
-  const v = (await lessonRef.collection('versions').doc(String(version)).get()).data()
+  const { v } = await lessonVersion(lessonId, lesson, version)
+  if (!v) throw new HttpsError('not-found', 'No such lesson version.')
   const answered = p.exists ? p.data().questions || {} : {}
   // Each topic's minimum for the class, lowered when the teacher removed questions (REQ-5.36).
   const minimumByTopic = Object.fromEntries(v.topics.map((t) => [t.number, topicMinimum(t, minimum, removals)]))
@@ -2042,11 +2086,10 @@ export const lessonTime = onCallAgreed(async (request) => {
   const lessonSnap = await db.doc(`lessons/${lessonId}`).get()
   if (!lessonSnap.exists) throw new HttpsError('not-found', 'No such lesson.')
   const lesson = lessonSnap.data()
-  const classIds = await access(request.auth, lesson, lessonId)
+  const { classIds, progress } = await studentLesson(request.auth, lesson, lessonId)
   if (!classIds.length) return { counted: false }
   const uid = request.auth.uid
   const id = progressId(uid, lessonId)
-  const progress = await db.doc(`progress/${id}`).get()
   if (progress.exists && progress.data().finished) return { counted: false }
   const classSnaps = await db.getAll(...classIds.map((c) => db.doc(`classes/${c}`)))
   const ref = db.doc(`lessonTime/${id}`)
