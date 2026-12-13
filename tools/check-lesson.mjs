@@ -508,7 +508,8 @@ function checkCourse(file) {
     const text = lines[i]
     const n = i + 1
     if (!text.trim() || text.trim().startsWith('>')) continue
-    const top = text.match(/^\d+\.\s*\[(TEACHING|EXAM|PRACTICE)\]\s*(\S+)\s*$/)
+    // An optional line (REQ-5.38, D-131) has [OPTIONAL] after its kind.
+    const top = text.match(/^\d+\.\s*\[(TEACHING|EXAM|PRACTICE)\]\s*(?:\[OPTIONAL\]\s*)?(\S+)\s*$/)
     const sub = text.match(/^\s+-\s*\[(PRACTICE|SUMMARY|MATERIALS)\]\s*(\S+)\s*$/)
     let kind, name
     if (top) { kind = top[1]; name = top[2]; lastTeaching = kind === 'TEACHING'; materialsLine = 0 }
