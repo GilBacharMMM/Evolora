@@ -12,6 +12,7 @@ public: no
    - [SUMMARY] particle-model-summary-he-1
    - [MATERIALS] particle-model-materials-he-1
 2. [TEACHING] [OPTIONAL] diffusion-teaching-he-1
+   - [SUMMARY] diffusion-summary-he-1
    - [PRACTICE] diffusion-practice-he-2
    - [PRACTICE] diffusion-practice-he-1
    - [MATERIALS] diffusion-materials-he-1
