@@ -2,14 +2,14 @@ import { ELEMENTS, ElementIcon, asElement, type Element } from '../elements'
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { collection, doc, getDoc, getDocs } from 'firebase/firestore'
-import { httpsCallable } from 'firebase/functions'
-import { db, functions } from '../site'
+import { db } from '../site'
 import { BackButton } from '../components/BackButton'
 import { navigate } from '../router'
 import { ClassTabs } from '../components/ClassTabs'
 import { LangChip, LevelChip, TypeChip } from '../components/TypeChip'
 import { useLessonLevels } from '../lessonLevels'
 import type { Course, LessonSummary } from '../lesson/types'
+import { call } from '../api'
 
 interface StudentRow {
   id: string
@@ -51,7 +51,6 @@ interface ClassData {
   openings: { id: string; lessonId: string; everyone: boolean; studentIds: string[] }[]
 }
 
-const call = <T,>(name: string, data: unknown) => httpsCallable<unknown, T>(functions, name)(data).then((r) => r.data)
 
 // The teacher's class page (REQ-5.2, 5.4, 5.7): the class code, joining on or off, the class
 // list with removing students, what the class was given, and giving lessons or a course.

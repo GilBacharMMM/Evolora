@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { httpsCallable } from 'firebase/functions'
-import { functions } from '../site'
 import { BackButton } from '../components/BackButton'
 import { navigate } from '../router'
+import { call } from '../api'
 
 export interface CommentRow {
   id: string
@@ -19,7 +18,6 @@ export interface CommentRow {
   at: number | null
 }
 
-const call = <T,>(name: string, data: unknown = {}) => httpsCallable<unknown, T>(functions, name)(data).then((r) => r.data)
 
 // The inbox folders (D-116): New first, Handled (marked "done" or "not taken"), All last.
 type Folder = 'new' | 'handled' | 'all'

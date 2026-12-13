@@ -1,10 +1,9 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { httpsCallable } from 'firebase/functions'
-import { functions } from '../site'
 import { Markdown } from '../lesson/Rich'
 import { Ui } from '../lesson/Blocks'
 import type { LessonVersion, Question } from '../lesson/types'
+import { call } from '../api'
 
 // What is removed for a class in one lesson (REQ-5.36, D-92), as the checking service tells the teacher.
 export interface RemovalInfo {
@@ -17,7 +16,6 @@ export interface RemovalInfo {
   locked: boolean
 }
 
-const call = <T,>(name: string, data: unknown) => httpsCallable<unknown, T>(functions, name)(data).then((r) => r.data)
 
 // Loads what is removed for the class, and changes it. Nothing happens without a class.
 export function useRemovals(classId: string | null, lessonId: string) {
