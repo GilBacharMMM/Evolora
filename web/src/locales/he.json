@@ -321,7 +321,9 @@
     "lessonsDone": "שיעורים שהושלמו: {{done}} מתוך {{total}}",
     "course": "קורס",
     "notInClass": "הכיתה או הקורס לא קיימים, או שאינך בכיתה הזו.",
-    "archived": "קורסים בארכיון"
+    "archived": "קורסים בארכיון",
+    "requiredDone": "שיעורי חובה שהושלמו: {{done}} מתוך {{total}}",
+    "optionalDone": "שיעורי רשות: {{done}} מתוך {{total}}"
   },
   "follow": {
     "dashboard": "לוח הכיתה",

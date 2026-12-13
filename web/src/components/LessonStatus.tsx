@@ -90,13 +90,15 @@ export function WorkRow({ lesson, note }: { lesson: WorkLesson; note?: ReactNode
 }
 
 // Percentage done with a progress bar (REQ-6.4).
-export function ProgressBar({ percent, done, total }: { percent: number; done: number; total: number }) {
+// With optional lessons (REQ-5.38), required and optional lessons are counted apart; the bar is for
+// required lessons only.
+export function ProgressBar({ percent, done, total, optionalDone = 0, optionalTotal = 0 }: { percent: number; done: number; total: number; optionalDone?: number; optionalTotal?: number }) {
   const { t } = useTranslation()
   return (
     <div className="progress">
       <div className="progress-text">
         <strong>{t('cls.percentDone', { percent })}</strong>
-        <span className="muted">{t('cls.lessonsDone', { done, total })}</span>
+        <span className="muted">{optionalTotal > 0 ? `${t('cls.requiredDone', { done, total })} · ${t('cls.optionalDone', { done: optionalDone, total: optionalTotal })}` : t('cls.lessonsDone', { done, total })}</span>
       </div>
       <div className="progress-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={percent} aria-label={t('cls.percentDone', { percent })}>
         <span style={{ width: `${percent}%` }} />
