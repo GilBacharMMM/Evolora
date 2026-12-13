@@ -1,0 +1,29 @@
+# Evolora's quick checks (system-design 8.1): after every push and on every pull request, GitHub runs
+# the rules tests of the checking service and the website, the website's type check, and the lesson
+# check on every lesson. Nothing here reaches any Evolora site, and no secrets are used.
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the checking service's packages
+        run: npm ci
+        working-directory: functions
+      - name: Install the website's packages
+        run: npm ci
+        working-directory: web
+      - name: Run the quick checks
+        run: node tools/run-tests.mjs

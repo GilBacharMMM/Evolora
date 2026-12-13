@@ -81,7 +81,13 @@ function loaderAccount(projectId) {
   return account
 }
 
+// Programs that make up or wipe data (end-to-end tests, the test site reset, filling a test student)
+// only ever work on the test site, so they can never touch a site with real students (alpha or real).
+const TEST_ONLY = /^(test-|reset-|fill-|set-teacher-passwords)/
+
 export async function connect(site) {
+  const program = path.basename(process.argv[1] || '')
+  if (site !== 'test' && TEST_ONLY.test(program)) throw new Error(`${program} works only on the test site, never on "${site}".`)
   const config = siteConfig(site)
   const account = loaderAccount(config.projectId)
   const app = initializeApp(config)

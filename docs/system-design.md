@@ -359,6 +359,10 @@ For the pilot, Firebase's free allowance should cover almost everything. Storage
 There are two levels of testing.
 
 ### 8.1 Automatic tests (Claude)
+**One command runs them** (`node tools/run-tests.mjs`):
+- **Quick checks**, needing no site, about a minute: the rules of the checking service (`npm test` in `functions`, including the shared lesson rules of D-133), the website's rules and type check, and the lesson check on every lesson. **GitHub runs the quick checks by itself after every push** (`.github/workflows/checks.yml`), so a mistake shows up even when nobody ran them.
+- **End-to-end tests** (`--e2e`): every `tools/test-*.mjs`, on the test site, after deploying there. They sign in as test users and the loading program, change test data and clean up after themselves. Tests that send real email run only with `--with-email`. Programs that make up or wipe data (tests, the reset, filling a test student) refuse to run on any site but the test site, so they can never touch the alpha site or the real site.
+
 Before anything goes to the test site, Claude runs automatic tests:
 - **Permission tests**: try to break the rules in section 4.3, for example a student trying to read another student's grades. These must all be blocked.
 - **Grading tests**: check every scoring case in REQ-6.3, due-date penalties and redo rules.
@@ -396,10 +400,16 @@ Gil checks each requirement's acceptance criteria on the test site. For each fea
 | File storage | Cloud Storage for Firebase, region me-west1 |
 | Checking service | Cloud Functions for Firebase |
 | Website hosting | Firebase Hosting |
-| Automatic tests | Vitest, Firebase Emulator Suite, Playwright |
+| Automatic tests | Node's own test runner, Playwright, axe-core; GitHub Actions for the quick checks |
 | Code licence | AGPL-3.0 (D-5) |
 
 Reasons are in decision D-16.
+
+### 9.1 How the code is organised (architecture review, 2026-12-14)
+- **`functions/`**, the checking service. `index.js` only lists the functions. `services/` has one file per job: `lessons.js` (opening lessons, answers, finishing, tips, redo, time, trying, removed questions), `classes.js` (classes, codes, giving lessons, levels, due dates, co-teachers), `following.js` (dashboard, teacher home, results, grading, red flags, sending back, notes), `exams.js`, `messages.js`, `recordings.js`, `terms.js`, `email.js`, `comments.js`, `courseEditor.js`, and `common.js` for what several of them use. Rules that read nothing from the database are in their own small, tested files (`check.js`, `dashboard.js`, `levels.js`, `time.js`, `classcode.js`, `courses.js`, ...).
+- **`functions/shared/`**: rules used by both the checking service and the website, so the two always decide the same way (D-133): the course order and due dates (`courseOrder.ts`) and which of a student's lessons are open, locked or done (`classwork.ts`). They are kept in `functions/` because only that folder is sent to Google Cloud; the website reads them from there.
+- **`web/src/`**, the website. `pages/` has the screens; the teacher's following screens are in `pages/follow/`, one file each. Every screen calls the checking service through `api.ts`.
+- **`tools/`**: the loading program, admin tasks, the lesson check, `run-tests.mjs` and the end-to-end tests.
 
 ---
 

@@ -1422,3 +1422,14 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Cost:** each answer reads the student's lessons once more (about 20 to 60 small reads, side by side with the rest). At the alpha site's size this is well under a dollar a month.
 **Reason:** exams and locks should hold even for a student who knows how to look under the hood, before real exams on the alpha site; one copy of the rules is easier to keep right.
 **Affects:** REQ-3.4 (new acceptance criterion), REQ-5.8, 5.9, 5.14, 5.23, D-96, D-107; system-design 2.9, 4.3, 5.1
+
+### D-134: Faster answer checking, one file per job, and automatic checks on GitHub
+**Date:** 2026-12-14 · **Status:** Decided · **Decided by:** Gil ("do 4, then 1-3", on Claude's architecture review, items 2 to 4)
+**Context:** Claude's architecture review found that checking an answer read the same records several times, one after another; that the checking service was one file of 2,700 lines and the teacher's following screens one of 1,730, which nearly every change touches (several sessions work at once); and that the tests had no single command, ran only when someone remembered, and could in principle be pointed at another site.
+**Decision:**
+1. **Speed:** each answer reads what it needs about the student and the lesson once, side by side, and the service keeps lesson versions in memory for 10 minutes (they never change once loaded, D-6). Nothing changes for people except speed.
+2. **One file per job:** the checking service is split into `functions/services/` (lessons, classes, following, exams, messages, recordings, terms, email, comments, course editor, common), and the following screens into `web/src/pages/follow/`. A pure move: the code itself is unchanged. All screens call the checking service through one helper (`web/src/api.ts`).
+3. **Tests:** `node tools/run-tests.mjs` runs the quick checks (and with `--e2e` every end-to-end test on the test site). GitHub runs the quick checks after every push (`.github/workflows/checks.yml`; free for a public project, no secrets used). Programs that make up or wipe data refuse to run on any site but the test site.
+**Not done (from the same review, for later):** splitting `TeacherClass.tsx` and `LessonPlayer.tsx`; running the end-to-end tests on a local stand-in for Firebase instead of the test site; a per-class summary so teacher pages read less (review item 5).
+**Reason:** quicker replies for students, fewer clashes between changes, and mistakes caught before they reach the test site.
+**Affects:** system-design 5.1, 8.1, 9, 9.1; tools/README.md
