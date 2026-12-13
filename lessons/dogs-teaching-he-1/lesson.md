@@ -10,7 +10,7 @@ creator: גיל בכר
 licence: CC BY-SA 4.0
 type: teaching lesson
 minimum questions per topic: 2 (default; the teacher can change it when assigning)
-status: draft 1 (written by Claude on 2026-12-12, for Gil's review; on the test site only)
+status: ready (approved by Gil on 2026-12-14; on the test site only)
 ---
 
 # [TOPIC 1: מזאב לכלב]
