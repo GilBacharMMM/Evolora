@@ -12,6 +12,7 @@ import { getAuth, signInWithEmailAndPassword } from 'firebase/auth'
 import { deleteDoc, doc, getDoc, initializeFirestore, setDoc, updateDoc } from 'firebase/firestore'
 import { getFunctions, httpsCallable } from 'firebase/functions'
 import { ROOT, connect, finish, siteConfig, testPassword } from './lib/connect.mjs'
+import { openForTest } from './lib/openings.mjs'
 
 setLogLevel('silent')
 const TEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'web/src/test-site/test-users.json'), 'utf8'))
@@ -55,6 +56,8 @@ async function restore() {
 }
 
 for (const uid of STUDENTS) await deleteDoc(doc(ldb, 'progress', `${uid}__${LESSON}`))
+// The course runs in order: open the practice for both students, whatever they have done before (D-133).
+const closeOpenings = await openForTest(ldb, 'test-class', [LESSON], STUDENTS)
 try {
   // Student A starts the lesson (version oldV).
   await as('test-student-5', ({ call }) => call('answer', { lessonId: LESSON, questionId: q.id, value: oldSecret.questions[q.id].correct }))
@@ -89,6 +92,7 @@ try {
 } catch (e) {
   check('the test ran to the end', false, e.message)
 } finally {
+  await closeOpenings()
   await restore()
   check('the lesson is back as it was', (await getDoc(lessonRef)).data().currentVersion === oldV)
 }

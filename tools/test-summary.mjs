@@ -12,6 +12,7 @@ import { getAuth, signInWithEmailAndPassword } from 'firebase/auth'
 import { deleteDoc, doc, getDoc } from 'firebase/firestore'
 import { getFunctions, httpsCallable } from 'firebase/functions'
 import { ROOT, connect, finish, siteConfig, testPassword } from './lib/connect.mjs'
+import { openForTest } from './lib/openings.mjs'
 
 setLogLevel('silent')
 const TEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'web/src/test-site/test-users.json'), 'utf8'))
@@ -39,6 +40,8 @@ async function as(uid, fn) {
 }
 
 const { db: ldb } = await connect('test')
+// The course runs in order: the reader has not done the lesson before the summary (D-133).
+const closeOpenings = await openForTest(ldb, CLASS, [SUMMARY], [READER])
 for (const uid of [READER, OTHER]) {
   if ((await getDoc(doc(ldb, 'progress', `${uid}__${SUMMARY}`))).exists()) {
     console.log(`${uid} already has work on ${SUMMARY}; the test leaves it alone and stops.`)
@@ -89,6 +92,7 @@ try {
 } catch (e) {
   check('the test ran to the end', false, e.message)
 } finally {
+  await closeOpenings()
   await cleanUp()
 }
 

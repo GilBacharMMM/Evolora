@@ -11,6 +11,7 @@ import { getAuth, signInWithEmailAndPassword } from 'firebase/auth'
 import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, initializeFirestore, query, updateDoc, where } from 'firebase/firestore'
 import { getFunctions, httpsCallable } from 'firebase/functions'
 import { ROOT, connect, finish, siteConfig, testPassword } from './lib/connect.mjs'
+import { openForTest } from './lib/openings.mjs'
 import { soloTeacher } from './lib/test-helpers.mjs'
 
 setLogLevel('silent')
@@ -61,6 +62,8 @@ async function cleanUp() {
 
 const restoreTeachers = await soloTeacher(ldb, CLASS)
 await cleanUp()
+// The course runs in order (D-133): open both lessons, whatever the student has done before.
+const closeOpenings = await openForTest(ldb, CLASS, LESSONS, [STUDENT])
 try {
   const qa = await firstChoice(LESSONS[0])
   const qb = await firstChoice(LESSONS[1])
@@ -73,10 +76,12 @@ try {
   check('an answer attempt saves its time', Array.isArray(first.state.answeredAt) && first.state.answeredAt.length === 1 && Math.abs(first.state.answeredAt[0] - Date.now()) < 120000)
 
   console.log('Counting (REQ-5.34)')
+  // Both lessons are answered first: while a lesson is sent back for corrections, the student's
+  // other lessons are locked (D-133).
+  await answer(LESSONS[1], qb)
   await sendBack(LESSONS[0], qa)
   await answer(LESSONS[0], qa)
   await sendBack(LESSONS[0], qa)
-  await answer(LESSONS[1], qb)
   await sendBack(LESSONS[1], qb)
   await as('test-teacher-1', ({ call }) => call('sendBack', { classId: CLASS, lessonId: LESSONS[0], studentId: STUDENT, mode: 'review' }).catch(() => null))
   const r = await row()
@@ -106,6 +111,7 @@ try {
 } catch (e) {
   check('the test ran to the end', false, e.message)
 } finally {
+  await closeOpenings()
   await cleanUp()
   await updateDoc(classRef, { sentBackWarnAt: limitBefore ?? deleteField() })
   await restoreTeachers()

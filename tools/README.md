@@ -49,6 +49,7 @@ Small programs Claude runs while working on Evolora. Gil doesn't need to run the
 | `test-comments.mjs` | End-to-end test of teachers' comments on lessons: sending, the admin's inbox and marks, the teacher seeing the mark, and that students and other teachers can't read or change comments; no email while the email service is off. Removes its own comments. Needs Test Admin. | REQ-4.27, D-93 |
 | `test-drag.mjs` | End-to-end test of drag-and-drop questions: what students can read holds no answers, every place needs a card, attempts by the number of cards, right cards marked and locked, the hint, grades of full, half and a quarter, the red flag when every attempt fails, and a teacher trying it. | REQ-4.12, D-70 |
 | `lib/screen-test-data.mjs` | Used by the screen tests: puts only the test data they use into a known state, and puts the test users' languages and class settings back afterwards (D-80). | system-design 8.1 |
+| `lib/openings.mjs` | Used by end-to-end tests on the test class: opens a lesson early for the test's students, so a course that runs in order does not lock it, and removes the opening afterwards (D-133). | system-design 8.1 |
 | `test-permissions.mjs` | Automatic permission tests: signs in as test users and checks that what must be blocked is blocked (for example, a student reading the correct answers). | REQ-3.4, 10.1, 10.3 |
 
 `check-lesson.mjs` also checks course files (`courses/<name>.md`): every listed lesson must exist, have the matching type (teaching, practice or exam), and pass the lesson check.

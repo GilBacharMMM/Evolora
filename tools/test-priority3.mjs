@@ -12,6 +12,7 @@ import { getAuth, signInWithEmailAndPassword } from 'firebase/auth'
 import { arrayRemove, collection, deleteDoc, deleteField, doc, getDoc, getDocs, initializeFirestore, query, setDoc, updateDoc, where } from 'firebase/firestore'
 import { getFunctions, httpsCallable } from 'firebase/functions'
 import { ROOT, connect, finish, siteConfig, testPassword } from './lib/connect.mjs'
+import { openForTest } from './lib/openings.mjs'
 
 setLogLevel('silent')
 const TEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'web/src/test-site/test-users.json'), 'utf8'))
@@ -60,6 +61,8 @@ async function cleanUp() {
 // The class's teachers as Gil left them; the test changes them and puts them back at the end.
 const teachersBefore = (await getDoc(doc(ldb, 'classes', CLASS))).data()
 await cleanUp()
+// The course runs in order: Test Student 6 has not done the lesson before the practice (D-133).
+const closeOpenings = await openForTest(ldb, CLASS, ['circles-practice-he-1'], ['test-student-6'])
 try {
   console.log('Co-teachers (REQ-5.5)')
   await as('test-teacher-1', async ({ call }) => {
@@ -130,6 +133,7 @@ try {
 } catch (e) {
   check('the test ran to the end', false, e.message)
 } finally {
+  await closeOpenings()
   await cleanUp()
   await updateDoc(doc(ldb, 'classes', CLASS), { teacherIds: teachersBefore.teacherIds, teacherNames: teachersBefore.teacherNames })
 }
