@@ -8,6 +8,7 @@ grade: 7
 creator: גיל בכר
 licence: CC BY-SA 4.0
 type: teaching lesson
+level: 2
 minimum questions per topic: 2 (default; the teacher can change it when assigning)
 status: ready (approved by Gil on 2026-12-15)
 ---
@@ -34,7 +35,7 @@ status: ready (approved by Gil on 2026-12-15)
 
 **דוגמה: הדלקת נר חנוכה.** כשמדליקים נר, מספקים את שלושת התנאים: ה**פָּרָפִין** (השעווה) שממנו עשוי הנר הוא חומר הדלק, החמצן מגיע מהאוויר, והגפרור מספק את החום הראשוני שדרוש כדי להתחיל את הבערה.
 
-## [QUESTION: multiple choice] [LEVEL 1]
+## [QUESTION: multiple choice] [LEVEL 2]
 
 איזה מהבאים **אינו** מרכיב במשולש הבערה?
 
@@ -47,7 +48,7 @@ status: ready (approved by Gil on 2026-12-15)
 - Solution: שלושת המרכיבים של משולש הבערה הם חומר דלק, חמצן וחום. פחמן דו־חמצני אינו אחד מהם.
 - Why it's right: נכון. משולש הבערה הוא חומר דלק, חמצן וחום, ופחמן דו־חמצני אינו אחד מהם.
 
-### Check-again question [LEVEL 1]
+### Check-again question [LEVEL 2]
 
 אילו שלושה תנאים דרושים כדי שתהיה בערה?
 
@@ -58,7 +59,7 @@ status: ready (approved by Gil on 2026-12-15)
 
 - Hint: חזרו לשלוש הצלעות של משולש הבערה בתמונה.
 
-## [QUESTION: multiple choice] [LEVEL 1]
+## [QUESTION: multiple choice] [LEVEL 2]
 
 בחדר הכיתה יש חמצן, שולחנות מעץ ומחברות מנייר. מדוע הם אינם עולים באש מעצמם?
 
@@ -71,7 +72,7 @@ status: ready (approved by Gil on 2026-12-15)
 - Solution: בכיתה יש חומר דלק (עץ ונייר) ויש חמצן (באוויר). חסר התנאי השלישי: חום מספיק כדי להתחיל את הבערה. לכן השולחנות והמחברות לא בוערים.
 - Why it's right: נכון. יש חומר דלק ויש חמצן, אבל בלי חום שיתחיל את הבערה, אין אש.
 
-### Check-again question [LEVEL 1]
+### Check-again question [LEVEL 2]
 
 נר עומד על השולחן, אבל לא הדליקו אותו, ולכן הוא אינו בוער. איזה תנאי במשולש הבערה חסר?
 
@@ -113,7 +114,7 @@ status: ready (approved by Gil on 2026-12-15)
 - Grading instructions: התשובה הנכונה: לא. חמצן אינו חומר דלק: הוא אינו בוער בעצמו, אלא מגיב עם חומר הדלק בזמן הבערה. אפשר להביא דוגמה: האוויר מלא חמצן, ובכל זאת הוא לא בוער בלי חומר דלק. תשובה טובה אומרת "לא" ומסבירה את תפקיד החמצן במשולש.
 - Tip: מה ההבדל בין חומר דלק לחמצן? | חומר דלק הוא החומר שבוער, כמו עץ או שעווה. החמצן הוא החומר שמגיב איתו. חשבו: האם האוויר שסביבנו בוער?
 
-## [QUESTION: multiple choice] [LEVEL 1] [EXTRA]
+## [QUESTION: multiple choice] [LEVEL 2] [EXTRA]
 
 איזה מהחומרים הבאים הוא חומר דלק?
 
@@ -156,7 +157,7 @@ status: ready (approved by Gil on 2026-12-15)
 - caption: הפקת אש בחיכוך: מסובבים מקל עץ בין כפות הידיים, כשקצהו לוחץ על לוח עץ. החיכוך מחמם את העץ עד שנוצר גחל.
 - source: Filiberto Strazzari, https://commons.wikimedia.org/wiki/File:Fire_making_in_Samburu.jpg, CC BY 2.0
 
-## [QUESTION: multiple choice] [LEVEL 1]
+## [QUESTION: multiple choice] [LEVEL 2]
 
 כשמשפשפים את כפות הידיים זו בזו, הן מתחממות. מה משותף לפעולה הזאת ולהדלקת גפרור?
 
@@ -169,7 +170,7 @@ status: ready (approved by Gil on 2026-12-15)
 - Solution: בשני המקרים יש חיכוך: משפשפים משטח אחד על משטח אחר. חלק מאנרגיית התנועה של היד הופך לאנרגיה תרמית (חום). בגפרור, החום מתחיל גם תגובות כימיות שמציתות אותו.
 - Why it's right: נכון. חיכוך הופך אנרגיית תנועה לחום, גם בידיים וגם בגפרור.
 
-### Check-again question [LEVEL 1]
+### Check-again question [LEVEL 2]
 
 מהי המרת האנרגיה העיקרית כשמפיקים אש בחיכוך בין חלקי עץ?
 
@@ -212,7 +213,7 @@ status: ready (approved by Gil on 2026-12-15)
 - title: הצתת עץ בעזרת אור השמש ועדשה
 - source: Nate From the Internet (YouTube): "The Burning Power of SUNLIGHT"
 
-## [QUESTION: matching] [LEVEL 1]
+## [QUESTION: matching] [LEVEL 2]
 
 התאימו לכל דרך הצתה את סוג האנרגיה שבו היא מתחילה. בכל הדרכים האלה האנרגיה הופכת בסוף לאנרגיה תרמית (חום).
 
@@ -224,7 +225,7 @@ status: ready (approved by Gil on 2026-12-15)
 - Solution: בחיכוך, אנרגיית התנועה של היד הופכת לחום. בפלטת חימום, אנרגיה חשמלית הופכת לחום. בעדשה, אנרגיית הקרינה (האור) של השמש הופכת לחום.
 - Why it's right: נכון. כל דרך מתחילה בסוג אחר של אנרגיה, ובכולן נוצרת אנרגיה תרמית.
 
-## [QUESTION: multiple choice] [LEVEL 1]
+## [QUESTION: multiple choice] [LEVEL 2]
 
 איזה סוג אנרגיה **נוצר** בכל ארבע הדרכים להצתה: גפרור, חיכוך עצים, פלטת חימום ועדשה?
 
@@ -237,7 +238,7 @@ status: ready (approved by Gil on 2026-12-15)
 - Solution: כל הדרכים מתחילות בסוג אחר של אנרגיה (תנועה, חשמל או אור), אבל בכולן האנרגיה הופכת לאנרגיה תרמית: לחום שדרוש כדי להתחיל את הבערה.
 - Why it's right: נכון. בכל הדרכים נוצר חום, הצלע של משולש הבערה שמתחילה את האש.
 
-### Check-again question [LEVEL 1]
+### Check-again question [LEVEL 2]
 
 בפלטת חימום חשמלית, איזו אנרגיה הופכת לחום?
 
@@ -255,7 +256,7 @@ status: ready (approved by Gil on 2026-12-15)
 - Grading instructions: התשובה הנכונה: הוא לא צודק. החום שדרוש כדי להתחיל בערה יכול להגיע מהמרה של סוגי אנרגיה אחרים לחום. דוגמאות: חיכוך (שפשוף גפרור, חיכוך בין חלקי עץ), חימום חשמלי (פלטת חימום, חוט חשמל שהתחמם), אור השמש דרך עדשה מרכזת. תשובה טובה אומרת שהוא לא צודק ומביאה שתי דוגמאות נכונות.
 - Tip: מה צריך כדי להתחיל אש? | כדי להתחיל אש צריך חום. חשבו: מאילו דרכים בשיעור אפשר לקבל חום בלי להבה?
 
-## [QUESTION: multiple choice] [LEVEL 1] [EXTRA]
+## [QUESTION: multiple choice] [LEVEL 2] [EXTRA]
 
 מהי טמפרטורת הצתה?
 
@@ -286,7 +287,7 @@ status: ready (approved by Gil on 2026-12-15)
 - caption: מקור חום חיצוני מתחיל את הבערה. אחר כך החום שמשתחרר בתגובה ממשיך את הבערה.
 - source: AI-generated (ChatGPT, for Gil)
 
-## [QUESTION: multiple choice] [LEVEL 1]
+## [QUESTION: multiple choice] [LEVEL 2]
 
 מדוע נר ממשיך לבעור גם אחרי שמרחיקים ממנו את הגפרור?
 
@@ -299,7 +300,7 @@ status: ready (approved by Gil on 2026-12-15)
 - Solution: הגפרור רק מתחיל את הבערה. אחר כך, החום שמשתחרר בבערה ממיס ומאדה עוד שעווה, ואדי השעווה ממשיכים לבעור. כך הבערה מספקת לעצמה את החום.
 - Why it's right: נכון. החום שמשתחרר בבערה ממשיך אותה, ולכן לא צריך עוד את הגפרור.
 
-### Check-again question [LEVEL 1]
+### Check-again question [LEVEL 2]
 
 מדוע אין צורך להמשיך לחמם את הנר בגפרור במשך כל זמן הבערה?
 
@@ -310,7 +311,7 @@ status: ready (approved by Gil on 2026-12-15)
 
 - Hint: מאיפה מגיע החום אחרי שהגפרור כבר לא שם?
 
-## [QUESTION: multiple choice] [LEVEL 1]
+## [QUESTION: multiple choice] [LEVEL 2]
 
 מהו חומר הדלק העיקרי של הנר?
 
@@ -323,7 +324,7 @@ status: ready (approved by Gil on 2026-12-15)
 - Solution: חומר הדלק העיקרי הוא השעווה. השעווה הנוזלית עולה בפתיל, מתאדה, ואדי השעווה הם שבוערים. הפתיל רק מוביל את השעווה הנוזלית אל הלהבה.
 - Why it's right: נכון. אדי השעווה הם שבוערים, והפתיל רק מוביל את השעווה אל הלהבה.
 
-### Check-again question [LEVEL 1]
+### Check-again question [LEVEL 2]
 
 מה תפקידו העיקרי של הפתיל בנר?
 
@@ -349,7 +350,7 @@ status: ready (approved by Gil on 2026-12-15)
 - Tip: מה נשיפה מוסיפה? | נשיפה מביאה אוויר, ובאוויר יש חמצן. איזה מרכיב של המשולש היא מוסיפה לגחלים?
 - Tip: מה נשיפה חזקה עושה ללהבה? | נשיפה חזקה מזיזה את הלהבה ואת אדי השעווה הרחק מהפתיל, ומקררת אותם. איזה מרכיב של המשולש חסר אז?
 
-## [QUESTION: multiple choice] [LEVEL 1] [EXTRA]
+## [QUESTION: multiple choice] [LEVEL 2] [EXTRA]
 
 מה בוער בנר בפועל?
 
@@ -394,7 +395,7 @@ status: ready (approved by Gil on 2026-12-15)
 
 **חשוב:** אסור לשפוך מים על שמן בוער, או על מכשיר חשמלי שמחובר לחשמל.
 
-## [QUESTION: multiple choice] [LEVEL 1]
+## [QUESTION: multiple choice] [LEVEL 2]
 
 מכבים מדורת עצים בעזרת מים. איזה תנאי של משולש הבערה מסלקים?
 
@@ -407,7 +408,7 @@ status: ready (approved by Gil on 2026-12-15)
 - Solution: המים קולטים חום ומקררים את העצים הבוערים. כשהטמפרטורה יורדת מספיק, הבערה נפסקת. כך מסלקים את החום.
 - Why it's right: נכון. המים מקררים את העצים, וכך מסלקים את החום.
 
-### Check-again question [LEVEL 1]
+### Check-again question [LEVEL 2]
 
 סיר עם שמן עולה באש, ומכסים אותו במכסה מתאים. איזה תנאי של משולש הבערה מסלקים?
 
@@ -418,7 +419,7 @@ status: ready (approved by Gil on 2026-12-15)
 
 - Hint: מה המכסה מונע מלהגיע אל האש?
 
-## [QUESTION: multiple choice] [LEVEL 1]
+## [QUESTION: multiple choice] [LEVEL 2]
 
 סוגרים את ברז הגז בכיריים, והלהבה נכבית. איזה תנאי של משולש הבערה סילקו?
 
@@ -431,7 +432,7 @@ status: ready (approved by Gil on 2026-12-15)
 - Solution: גז הבישול הוא חומר הדלק. סגירת הברז מפסיקה את אספקת הגז, ולכן הלהבה נכבית: סילקו את חומר הדלק.
 - Why it's right: נכון. בלי גז, אין חומר דלק, והלהבה נכבית.
 
-### Check-again question [LEVEL 1]
+### Check-again question [LEVEL 2]
 
 מטף פחמן דו־חמצני מכבה אש. איזה תנאי של משולש הבערה הוא מסלק?
 
@@ -477,7 +478,7 @@ status: ready (approved by Gil on 2026-12-15)
 - Grading instructions: חומר הדלק: מעטפת הפלסטיק. החמצן: מהאוויר שסביב החוט. החום: מהחוט החשמלי שהתחמם (אנרגיה חשמלית הפכה לחום). תשובה טובה מזהה נכון את שלושתם.
 - Tip: איך מתחילים? | עברו על שלוש הצלעות של המשולש אחת אחת: מה בוער? מאיפה מגיע החמצן? מה סיפק את החום?
 
-## [QUESTION: multiple choice] [LEVEL 1] [EXTRA]
+## [QUESTION: multiple choice] [LEVEL 2] [EXTRA]
 
 כמה מהתנאים של משולש הבערה צריך לסלק כדי לכבות אש?
 
