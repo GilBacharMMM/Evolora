@@ -44,6 +44,8 @@ status: draft 1 (written by Claude on 2026-11-22, for Gil's review)
 - Answer: 56.52
 - Unit: ס"מ
 
+- Hint: P = π × D. כפלו את הקוטר ב-3.14.
+
 ## [QUESTION: number] [LEVEL 1] [NEW: suggested by Claude]
 
 מה ההיקף של מעגל שהרדיוס שלו 2.5 מטר? (π = 3.14)
@@ -64,6 +66,8 @@ status: draft 1 (written by Claude on 2026-11-22, for Gil's review)
 - Answer: 25.12
 - Unit: מטר
 
+- Hint: נתון הרדיוס. חשבו קודם את הקוטר (2 × R), ואז כפלו ב-3.14.
+
 ## [QUESTION: number] [LEVEL 1] [NEW: suggested by Claude]
 
 ההיקף של מעגל הוא 125.6 ס"מ. מה הקוטר שלו? (π = 3.14)
@@ -83,6 +87,8 @@ status: draft 1 (written by Claude on 2026-11-22, for Gil's review)
 
 - Answer: 6
 - Unit: ס"מ
+
+- Hint: D = P ÷ π. חלקו את ההיקף ב-3.14.
 
 ## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
 
@@ -106,6 +112,8 @@ status: draft 1 (written by Claude on 2026-11-22, for Gil's review)
 - ההיקף קטן פי 9
 - ההיקף לא משתנה
 - ההיקף קטן ב-3 ס"מ
+
+- Hint: בנוסחה P = π × D, מה קורה לתוצאה אם D קטן פי 3?
 
 ## [QUESTION: number] [LEVEL 1] [EXTRA] [NEW: suggested by Claude]
 
@@ -170,6 +178,8 @@ status: draft 1 (written by Claude on 2026-11-22, for Gil's review)
 - 500 סיבובים
 - 157 סיבובים
 
+- Hint: חשבו קודם את היקף הגלגל (המרחק בסיבוב אחד), והפכו אותו למטרים. אחר כך בדקו כמה פעמים הוא נכנס ב-31.4 מטר.
+
 ## [QUESTION: multiple choice] [LEVEL 3] [NEW: suggested by Claude]
 
 **שאלת אתגר:** גוזרים חצי עיגול שהקוטר שלו 10 ס"מ. מה ההיקף של חצי העיגול: הקשת והקו הישר יחד? (π = 3.14)
@@ -193,6 +203,8 @@ status: draft 1 (written by Claude on 2026-11-22, for Gil's review)
 - 31.4 ס"מ
 - 62.8 ס"מ
 - 82.8 ס"מ
+
+- Hint: ההיקף של חצי העיגול הוא חצי מההיקף של העיגול השלם, ועוד הקוטר.
 
 ---
 
@@ -218,6 +230,8 @@ status: draft 1 (written by Claude on 2026-11-22, for Gil's review)
 - Answer: 379.94
 - Unit: סמ"ר
 
+- Hint: S = π × R × R. כפלו קודם את הרדיוס בעצמו, ואז ב-3.14.
+
 ## [QUESTION: number] [LEVEL 1] [NEW: suggested by Claude]
 
 מה השטח של עיגול שהקוטר שלו 24 מטר? (π = 3.14)
@@ -238,6 +252,8 @@ status: draft 1 (written by Claude on 2026-11-22, for Gil's review)
 - Answer: 50.24
 - Unit: מ"ר
 
+- Hint: בנוסחת השטח צריך את הרדיוס: חצי מהקוטר.
+
 ## [QUESTION: number] [LEVEL 1] [NEW: suggested by Claude]
 
 ההיקף של עיגול הוא 31.4 ס"מ. מה השטח שלו? (π = 3.14)
@@ -257,6 +273,8 @@ status: draft 1 (written by Claude on 2026-11-22, for Gil's review)
 
 - Answer: 200.96
 - Unit: סמ"ר
+
+- Hint: מההיקף מצאו את הקוטר, ממנו את הרדיוס, ורק אז את השטח.
 
 ## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
 
@@ -280,6 +298,8 @@ status: draft 1 (written by Claude on 2026-11-22, for Gil's review)
 - את השטח של העיגול
 - את הקוטר של העיגול
 - את הרדיוס של העיגול
+
+- Hint: בנוסחת השטח מופיע הרדיוס פעמיים. ובחישוב של התלמיד? לאיזו נוסחה הוא דומה?
 
 ## [QUESTION: number] [LEVEL 1] [EXTRA] [NEW: suggested by Claude]
 
@@ -343,6 +363,8 @@ status: draft 1 (written by Claude on 2026-11-22, for Gil's review)
 - 157 סמ"ר
 - 31.4 סמ"ר
 
+- Hint: חשבו את השטח של העיגול השלם, ואז חלקו ב-4.
+
 ## [QUESTION: multiple choice] [LEVEL 3] [NEW: suggested by Claude]
 
 **שאלת אתגר:** סביב ערוגה עגולה ברדיוס 4 מטר יש שביל ברוחב 1 מטר. מה השטח של השביל? (π = 3.14)
@@ -366,6 +388,8 @@ status: draft 1 (written by Claude on 2026-11-22, for Gil's review)
 - 50.24 מ"ר
 - 28.26 מ"ר
 - 6.28 מ"ר
+
+- Hint: השביל הוא עיגול גדול (בריכה ושביל יחד, ברדיוס 4) שהוציאו ממנו את העיגול הקטן (הבריכה).
 
 ## [QUESTION: multiple choice] [LEVEL 3] [NEW: suggested by Claude]
 
@@ -391,6 +415,8 @@ status: draft 1 (written by Claude on 2026-11-22, for Gil's review)
 - 337.2 סמ"ר
 - 0 סמ"ר
 
+- Hint: הקוטר של העיגול הגדול ביותר שנכנס בריבוע שווה לצלע הריבוע. מחסרים את שטח העיגול משטח הריבוע.
+
 ---
 
 # [TOPIC 3: בעיות מילוליות]
@@ -415,6 +441,8 @@ status: draft 1 (written by Claude on 2026-11-22, for Gil's review)
 - Answer: 75.36
 - Unit: ס"מ
 
+- Hint: הפס הולך מסביב לצלחת: צריך לחשב את ההיקף. שימו לב שנתון הרדיוס.
+
 ## [QUESTION: number] [LEVEL 1] [NEW: suggested by Claude]
 
 לשולחן עגול יש קוטר של 1.2 מטר. מה השטח של פני השולחן? (π = 3.14)
@@ -436,6 +464,8 @@ status: draft 1 (written by Claude on 2026-11-22, for Gil's review)
 - Answer: 3.14
 - Unit: מ"ר
 
+- Hint: השטיח מכסה שטח. הרדיוס הוא חצי מהקוטר.
+
 ## [QUESTION: number] [LEVEL 1] [NEW: suggested by Claude]
 
 סביב גינה עגולה יש גדר באורך 62.8 מטר. מה הקוטר של הגינה? (π = 3.14)
@@ -455,6 +485,8 @@ status: draft 1 (written by Claude on 2026-11-22, for Gil's review)
 
 - Answer: 30
 - Unit: מטר
+
+- Hint: החבל הוא ההיקף. מההיקף מוצאים את הקוטר.
 
 ## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
 
@@ -478,6 +510,8 @@ status: draft 1 (written by Claude on 2026-11-22, for Gil's review)
 - את השטח של המגרש
 - את הקוטר של המגרש
 - את הרדיוס של המגרש
+
+- Hint: האם הגדר הולכת מסביב למגרש, או מכסה את כולו?
 
 ## [QUESTION: number] [LEVEL 1] [EXTRA] [NEW: suggested by Claude]
 
@@ -541,3 +575,5 @@ status: draft 1 (written by Claude on 2026-11-22, for Gil's review)
 - פי 3
 - פי 6
 - פי 27
+
+- Hint: חשבו R × R לכל אחד מהעיגולים, והשוו.

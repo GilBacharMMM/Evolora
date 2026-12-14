@@ -52,6 +52,8 @@ status: draft 1 (organised by Claude on 2026-12-13 from Gil's lesson plan, for G
 - חלקיקי הקפה נמשכו אל האנשים בחדר.
 - הריח הגיע רק בגלל רוח שנכנסה מהחלון.
 
+- Hint: מה אומר המודל החלקיקי על החלקיקים בגזים?
+
 ## [QUESTION: multiple choice] [LEVEL 2]
 
 תלמיד טוען שאם נסגור את כל החלונות ונכבה את המזגן, ריח הבושם לא יוכל להתפשט בחדר. האם הוא צודק?
@@ -73,6 +75,8 @@ status: draft 1 (organised by Claude on 2026-12-13 from Gil's lesson plan, for G
 - הריח לא יתפשט כלל, כי אין זרמי אוויר.
 - הריח יתפשט רק אם נפתח חלון.
 - הריח יישאר בכוס, כי חלקיקי הריח לא יכולים לנוע באוויר.
+
+- Hint: האם חלקיקי הריח צריכים רוח כדי לנוע?
 
 ## [TEXT]
 
@@ -141,6 +145,8 @@ status: draft 1 (organised by Claude on 2026-12-13 from Gil's lesson plan, for G
 - הריכוז זהה, כי יש אותה כמות מלח.
 - לא ניתן לדעת.
 
+- Hint: ריכוז הוא כמות החומר ביחידת נפח. באיזו כוס אותה כמות מלח מפוזרת בנפח גדול יותר?
+
 ## [QUESTION: multiple choice] [LEVEL 2]
 
 בכוס מים יש שתי כפיות מלח מומס. הוספנו לכוס מים נוספים, ללא תוספת מלח. מה השתנה?
@@ -162,6 +168,8 @@ status: draft 1 (organised by Claude on 2026-12-13 from Gil's lesson plan, for G
 - כמות הסירופ ירדה, וריכוזו לא השתנה.
 - כמות הסירופ וריכוזו עלו.
 - כמות הסירופ וריכוזו לא השתנו.
+
+- Hint: האם הוספנו סירופ? ומה קרה לנפח שבו הסירופ מפוזר?
 
 ## [QUESTION: multiple choice] [LEVEL 1] [EXTRA]
 
@@ -226,6 +234,8 @@ status: draft 1 (organised by Claude on 2026-12-13 from Gil's lesson plan, for G
 - כוס מים טהורים בלבד.
 - אוויר בחדר שבו הבושם כבר התפזר באופן אחיד.
 
+- Hint: מפל ריכוזים הוא הבדל בריכוז בין מקום למקום. באיזה מצב הריכוז עדיין לא אחיד?
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 באיזה כיוון נעים חלקיקי החומר בזמן דיפוזיה?
@@ -248,6 +258,8 @@ status: draft 1 (organised by Claude on 2026-12-13 from Gil's lesson plan, for G
 - החלקיקים נעים רק החוצה מהטיפה ואף פעם לא חוזרים.
 - החלקיקים לא נעים; המים הם שזזים.
 
+- Hint: האם החלקיקים "יודעים" לאן ללכת? ולמה בכל זאת הצבע מתפזר?
+
 ## [QUESTION: multiple choice] [LEVEL 2]
 
 בחדר אחד פתחנו בקבוק בושם קטן, ובחדר אחר, הזהה לו בגודלו, פתחנו עשרה בקבוקי בושם זהים באותו מקום. באיזה חדר צפוי להיווצר בתחילה מפל ריכוזים תלול יותר?
@@ -269,6 +281,8 @@ status: draft 1 (organised by Claude on 2026-12-13 from Gil's lesson plan, for G
 - בכוס א'.
 - מפל הריכוזים זהה בשתי הכוסות.
 - אין מפל ריכוזים באף כוס.
+
+- Hint: מפל ריכוזים תלול הוא הבדל גדול בריכוז לאורך מרחק קצר. באיזו כוס יש יותר צבע באותו מקום?
 
 ## [QUESTION: multiple choice] [LEVEL 1] [EXTRA]
 
@@ -329,6 +343,8 @@ status: draft 1 (organised by Claude on 2026-12-13 from Gil's lesson plan, for G
 - כל החלקיקים יעברו לצד אחד.
 - רק החמצן יתפזר.
 
+- Hint: חשבו על כל גז בנפרד: האם החמצן נשאר רק בצד שלו? והחנקן?
+
 ## [QUESTION: number] [LEVEL 1]
 
 בחלק א', כמה חלקיקים כחולים צפויים להימצא בערך בצד ימין של המיכל לאחר זמן רב?
@@ -348,6 +364,8 @@ status: draft 1 (organised by Claude on 2026-12-13 from Gil's lesson plan, for G
 
 - Answer: 30
 - Unit: חלקיקים
+
+- Hint: לאחר זמן רב הריכוז שווה בקירוב בשני הצדדים, והצדדים שווים בגודלם.
 
 ## [TEXT]
 
@@ -377,6 +395,8 @@ status: draft 1 (organised by Claude on 2026-12-13 from Gil's lesson plan, for G
 - Answer: 100
 - Unit: חלקיקים
 
+- Hint: בחלק ב' הוספתם 200 חלקיקים כחולים, ושני הצדדים שווים בגודלם.
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 בחלק ב', האם החלקיקים האדומים עוברים מיד את המקום שבו הייתה המחיצה?
@@ -398,6 +418,8 @@ status: draft 1 (organised by Claude on 2026-12-13 from Gil's lesson plan, for G
 - חלקיקי הצבע לא נעים עד שמערבבים.
 - חלקיקי המים מושכים את חלקיקי הצבע לתחתית.
 - חלקיקי הצבע גדלים ונעשים כבדים.
+
+- Hint: חלקיקי הצבע נעים כל הזמן, אבל במה הם נתקלים בדרך?
 
 ## [QUESTION: open] [LEVEL 2]
 
@@ -429,6 +451,8 @@ status: draft 1 (organised by Claude on 2026-12-13 from Gil's lesson plan, for G
 - כולם נאספו בפינה אחת של החדר.
 - הם הפכו לחלקיקי אוויר.
 
+- Hint: מה מתארת המילה "דינמי"? האם החלקיקים מפסיקים לנוע?
+
 ## [QUESTION: number] [LEVEL 2]
 
 בכלי סגור המחולק לשני אזורים שווים בנפחם נמצאים 1,000 חלקיקים של גז. בתחילה כל החלקיקים נמצאים באזור השמאלי. כמה חלקיקים צפויים להימצא בערך באזור הימני לאחר זמן רב?
@@ -448,6 +472,8 @@ status: draft 1 (organised by Claude on 2026-12-13 from Gil's lesson plan, for G
 
 - Answer: 300
 - Unit: חלקיקים
+
+- Hint: לאחר זמן רב הריכוז בשני האזורים שווה בקירוב. האזורים שווים בנפחם.
 
 ## [QUESTION: multiple choice] [LEVEL 2] [EXTRA]
 
@@ -510,6 +536,8 @@ status: draft 1 (organised by Claude on 2026-12-13 from Gil's lesson plan, for G
 - באותו קצב, כי השקיקים זהים.
 - במים החמים, כי יש בהם יותר חלקיקי תה.
 
+- Hint: מה הקשר בין טמפרטורה לתנועת החלקיקים?
+
 ## [QUESTION: multiple choice] [LEVEL 2]
 
 בשתי כוסות זהות יש אותה כמות מים ואותה כמות צבע מאכל. טמפרטורת המים בכוס א' היא 10 מעלות ובכוס ב' 50 מעלות. מה צפוי לקרות?
@@ -531,6 +559,8 @@ status: draft 1 (organised by Claude on 2026-12-13 from Gil's lesson plan, for G
 - רק בכוס החמה הצבע אחיד.
 - בכוס החמה הריכוז הסופי גבוה פי 2.
 - בכוס הקרה הצבע עדיין נשאר כטיפה בתחתית.
+
+- Hint: הטמפרטורה משנה את **הקצב**. האם היא משנה את כמות הצבע ואת כמות המים? ומה קורה אחרי יום שלם?
 
 ## [QUESTION: open] [LEVEL 2]
 
@@ -590,6 +620,8 @@ status: draft 1 (organised by Claude on 2026-12-13 from Gil's lesson plan, for G
 - גז.
 - הקצב זהה בכל מצבי הצבירה.
 
+- Hint: באיזה מצב צבירה החלקיקים צמודים זה לזה ורק רוטטים במקומם?
+
 ## [QUESTION: multiple choice] [LEVEL 2]
 
 מדוע דיפוזיה בנוזלים בדרך כלל מהירה יותר מאשר במוצקים?
@@ -611,6 +643,8 @@ status: draft 1 (organised by Claude on 2026-12-13 from Gil's lesson plan, for G
 - בגז יש יותר חלקיקים מאשר בנוזל.
 - חלקיקי הבושם גדולים יותר מחלקיקי הצבע.
 - במים החלקיקים לא נעים בכלל.
+
+- Hint: מה ההבדל בתנועת החלקיקים בין גז לנוזל לפי המודל החלקיקי?
 
 ## [QUESTION: open] [LEVEL 3] [EXTRA]
 

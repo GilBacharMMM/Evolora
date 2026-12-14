@@ -50,6 +50,8 @@ status: draft (approved by Gil on 2026-12-08; on 2026-12-08 the Great Oxidation 
 - רק בבעירה
 - בפוטוסינתזה ובנשימה
 
+- Hint: באיור, החצים הכחולים מראים מה נכנס לכל תהליך. באילו תהליכים החמצן נכנס?
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 מה משותף לנשימה ולבעירה של נר?
@@ -71,6 +73,8 @@ status: draft (approved by Gil on 2026-12-08; on 2026-12-08 the Great Oxidation 
 - חמצן
 - סוכר
 - אור שמש
+
+- Hint: השוו באיור את הפאנל של הנשימה לפאנל של הבעירה: מה יוצא מכל אחד מהם?
 
 ## [QUESTION: multiple choice] [LEVEL 1] [EXTRA]
 
@@ -134,6 +138,8 @@ status: draft (approved by Gil on 2026-12-08; on 2026-12-08 the Great Oxidation 
 - פחמן דו-חמצני
 - אוזון
 
+- Hint: חפשו בטקסט, בפסקה "באוויר", איזה גז הוא כ-78% מהאוויר.
+
 ## [QUESTION: fill in the blanks] [LEVEL 1]
 
 בחרו את המילה המתאימה בכל מקום:
@@ -165,6 +171,8 @@ status: draft (approved by Gil on 2026-12-08; on 2026-12-08 the Great Oxidation 
 - Answer: 267
 - Unit: גרם
 
+- Hint: 300 גרם הם פי 3 מ-100 גרם. אז גם החמצן יהיה פי 3.
+
 ## [QUESTION: number] [LEVEL 2]
 
 בכיתה יש 200 מ"ק אוויר. כ-21% מהאוויר הוא חמצן. כמה מ"ק חמצן יש באוויר של הכיתה?
@@ -185,6 +193,8 @@ status: draft (approved by Gil on 2026-12-08; on 2026-12-08 the Great Oxidation 
 
 - Answer: 63
 - Unit: מ"ק
+
+- Hint: 21% הם 21 מכל 100. כמה פעמים 100 נכנס ב-300?
 
 # [TOPIC 3: תכונות החמצן]
 
@@ -223,6 +233,8 @@ status: draft (approved by Gil on 2026-12-08; on 2026-12-08 the Great Oxidation 
 - במבחנה יש אוויר עם יותר חמצן מהרגיל
 - הקיסם היה רטוב, ולכן אי אפשר לדעת שום דבר
 
+- Hint: קראו שוב על ניסוי הקיסם העומם: מתי הקיסם נדלק שוב? ומה אומר שהוא כבה?
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 איזה משפט נכון על החמצן?
@@ -244,6 +256,8 @@ status: draft (approved by Gil on 2026-12-08; on 2026-12-08 the Great Oxidation 
 - יש לו ריח חריף
 - הוא גז בצבע כחול
 - הוא מכבה אש
+
+- Hint: קראו את רשימת התכונות: מה כתוב על הצבע, הריח והטעם של החמצן?
 
 ## [QUESTION: multiple choice] [LEVEL 1] [EXTRA]
 
@@ -307,6 +321,8 @@ status: draft (approved by Gil on 2026-12-08; on 2026-12-08 the Great Oxidation 
 - הוא נוצר בריאות עצמן
 - הוא עובר דרך העור
 
+- Hint: קראו שוב את הפסקה הראשונה בנושא "נשימה": מי מוביל את החמצן מהריאות לגוף? אותו דבר מחזיר את הפחמן הדו-חמצני.
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 לפי הטבלה, מאיזה גז יש **יותר** באוויר שאנחנו נושפים מאשר באוויר שאנחנו שואפים?
@@ -328,6 +344,8 @@ status: draft (approved by Gil on 2026-12-08; on 2026-12-08 the Great Oxidation 
 - פחמן דו-חמצני
 - חנקן
 - אין גז כזה: האוויר יוצא כמו שנכנס
+
+- Hint: השוו בטבלה, בכל שורה, את העמודה "שואפים" לעמודה "נושפים". באיזו שורה המספר קטן?
 
 # [TOPIC 5: פוטוסינתזה: איך נוצר החמצן?]
 
@@ -368,6 +386,8 @@ status: draft (approved by Gil on 2026-12-08; on 2026-12-08 the Great Oxidation 
 - חנקן
 - אור
 
+- Hint: קראו שוב את הפסקה הראשונה: מה הצמח לוקח, ומה יוצא ממנו?
+
 ## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
 
 שמו צמח בארון חשוך לכמה ימים. מה יקרה לפוטוסינתזה?
@@ -389,6 +409,8 @@ status: draft (approved by Gil on 2026-12-08; on 2026-12-08 the Great Oxidation 
 - רק בלילה
 - רק בחורף
 - כל הזמן, גם בחושך מלא
+
+- Hint: מה צריך הצמח כדי לעשות פוטוסינתזה? חשבו על הצמח שבארון.
 
 # [TOPIC 6: במה משתמשים בחמצן?]
 
@@ -426,6 +448,8 @@ status: draft (approved by Gil on 2026-12-08; on 2026-12-08 the Great Oxidation 
 - בזריקה לשריר
 - בטיפות לעיניים
 
+- Hint: החמצן הוא גז שנושמים. איך מכניסים לחולה גז לריאות?
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 למה אסור להדליק אש ליד בלון חמצן?
@@ -447,6 +471,8 @@ status: draft (approved by Gil on 2026-12-08; on 2026-12-08 the Great Oxidation 
 - לפתוח חלון
 - לשתות מים
 - לדבר בקול רם
+
+- Hint: החמצן עוזר לדברים לבעור. מה מסוכן לעשות ליד הרבה חמצן?
 
 # [TOPIC 7: איך מפיקים חמצן במעבדה?]
 
@@ -489,6 +515,8 @@ status: draft (approved by Gil on 2026-12-08; on 2026-12-08 the Great Oxidation 
 - פחמן דו-חמצני
 - חנקן
 
+- Hint: קראו שוב את "דרך 1": איזה גז משתחרר כשמי חמצן מתפרקים?
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 בניסוי פירוק מים בחשמל, מאיפה מגיע החמצן?
@@ -510,3 +538,5 @@ status: draft (approved by Gil on 2026-12-08; on 2026-12-08 the Great Oxidation 
 - מהעפרונות
 - מהסוללה
 - מהסודה לשתייה
+
+- Hint: ממה בנויים המים? חשבו על הסימן H₂O.

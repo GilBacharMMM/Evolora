@@ -132,6 +132,8 @@ status: draft 1 (converted from Gil's Word document on 2026-11-21)
 - את הקוטר
 - את הרדיוס
 
+- Hint: חשבו על ציור בעיפרון: יש את הקו שמציירים, ויש את מה שנמצא בתוכו. איך קוראים למה שבפנים?
+
 ## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
 
 כל הנקודות שעל המעגל נמצאות במרחק שווה מ...
@@ -156,6 +158,8 @@ status: draft 1 (converted from Gil's Word document on 2026-11-21)
 - 2.5 ס"מ
 - זה תלוי איפה A נמצאת על המעגל
 
+- Hint: כל הנקודות על המעגל רחוקות מהמרכז אותו מרחק. איך קוראים למרחק הזה?
+
 ## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
 
 הרדיוס של מעגל הוא 6 ס"מ. מה הקוטר שלו?
@@ -178,6 +182,8 @@ status: draft 1 (converted from Gil's Word document on 2026-11-21)
 - 40 מטר
 - 20 מטר
 - 5 מטר
+
+- Hint: הרדיוס הוא חצי הקוטר.
 
 ## [QUESTION: multiple choice] [LEVEL 1] [EXTRA] [NEW: suggested by Claude]
 
@@ -203,6 +209,8 @@ status: draft 1 (converted from Gil's Word document on 2026-11-21)
 - היקף
 - שטח
 
+- Hint: איזה קו עובר דרך מרכז המעגל ומגיע לשני הצדדים שלו?
+
 ## [QUESTION: multiple choice] [LEVEL 1] [EXTRA] [NEW: suggested by Claude]
 
 באיזו אות מסמנים בדרך כלל את **שטח** העיגול?
@@ -225,6 +233,8 @@ status: draft 1 (converted from Gil's Word document on 2026-11-21)
 - קוטר המעגל
 - רדיוס המעגל
 - שטח העיגול
+
+- Hint: האות באה מהמילה האנגלית perimeter, שפירושה "היקף".
 
 ## [QUESTION: number] [LEVEL 1] [EXTRA] [NEW: suggested by Claude]
 
@@ -282,6 +292,8 @@ status: draft 1 (converted from Gil's Word document on 2026-11-21)
 - רדיוס הגלגל
 - שטח הגלגל
 
+- Hint: כשהגלגל מתגלגל, כל נקודה על הקו העגול שלו נוגעת בכביש פעם אחת. איזה אורך "מונח" על הכביש?
+
 ## [TEXT]
 
 נסו לבצע את הניסוי הבא בעצמכם:
@@ -326,6 +338,8 @@ status: draft 1 (converted from Gil's Word document on 2026-11-21)
 - הילד קיבל מספר גדול יותר, כי הגלגל גדול יותר
 - הילדה קיבלה מספר גדול יותר, כי המכסה קטן יותר
 - שניהם קיבלו בערך 2
+
+- Hint: נזכרו במה שגיליתם בניסוי: כמה פעמים נכנס הקוטר בהיקף? האם זה השתנה בין חפץ קטן לחפץ גדול?
 
 ## [TEXT]
 
@@ -377,6 +391,8 @@ status: draft 1 (converted from Gil's Word document on 2026-11-21)
 - Answer: 36
 - Unit: מטר
 
+- Hint: בחישוב מהיר: ההיקף הוא בערך פי 3 מהקוטר.
+
 ## [QUESTION: number] [LEVEL 1]
 
 מה ההיקף, בערך, של מעגל שהרדיוס שלו 9 מטרים?
@@ -397,6 +413,8 @@ status: draft 1 (converted from Gil's Word document on 2026-11-21)
 - Answer: 42
 - Unit: ס"מ
 
+- Hint: שימו לב: נתון הרדיוס, לא הקוטר. הקוטר גדול פי 2 מהרדיוס.
+
 ## [QUESTION: number] [LEVEL 1]
 
 מה הקוטר, בערך, של מעגל שההיקף שלו 36 קילומטר?
@@ -416,6 +434,8 @@ status: draft 1 (converted from Gil's Word document on 2026-11-21)
 
 - Answer: 50
 - Unit: מטר
+
+- Hint: הפעם נתון ההיקף. אם ההיקף בערך פי 3 מהקוטר, מה עושים כדי למצוא את הקוטר?
 
 ## [QUESTION: number] [LEVEL 1] [EXTRA] [NEW: suggested by Claude]
 
@@ -477,6 +497,8 @@ status: draft 1 (converted from Gil's Word document on 2026-11-21)
 - בערך 10 ס"מ
 - בערך 20 ס"מ
 - בערך 3 מטר
+
+- Hint: בסיבוב אחד, העגלה מתקדמת מרחק ששווה להיקף הגלגל. ההיקף הוא בערך פי 3 מהקוטר.
 
 ---
 
@@ -544,6 +566,8 @@ P = \pi \cdot D = 2 \cdot \pi \cdot R
 - Answer: 62.8
 - Unit: ס"מ
 
+- Hint: P = π × D. כפלו את הקוטר ב-3.14.
+
 ## [QUESTION: number] [LEVEL 1]
 
 מה ההיקף של מעגל שהרדיוס שלו 9 מטרים? (π = 3.14)
@@ -565,6 +589,8 @@ P = \pi \cdot D = 2 \cdot \pi \cdot R
 - Answer: 31.4
 - Unit: ס"מ
 
+- Hint: נתון הרדיוס. השתמשו ב-P = 2 × π × R, או חשבו קודם את הקוטר (2 × R) ואז כפלו ב-3.14.
+
 ## [QUESTION: number] [LEVEL 1]
 
 מה הקוטר של מעגל שההיקף שלו 36 קילומטר? (π = 3.14)
@@ -584,6 +610,8 @@ P = \pi \cdot D = 2 \cdot \pi \cdot R
 
 - Answer: 20
 - Unit: מטר
+
+- Hint: D = P ÷ π. חלקו את ההיקף ב-3.14.
 
 ## [QUESTION: number] [LEVEL 1] [EXTRA] [NEW: suggested by Claude]
 
@@ -649,6 +677,8 @@ P = \pi \cdot D = 2 \cdot \pi \cdot R
 - 5 מטר
 - 197.19 מטר
 
+- Hint: אורך החבל הוא ההיקף. מצאו קודם את הקוטר (P ÷ π), ואז את הרדיוס.
+
 ## [QUESTION: multiple choice] [LEVEL 3] [NEW: suggested by Claude]
 
 **שאלת אתגר:** בספר מלכים א', הקוטר של הבריכה הוא 10 אמות וההיקף 30 אמות. מה היה ההיקף לפי π = 3.14, ובכמה ס"מ בערך הוא ארוך יותר מ-30 אמות? (אמה ≈ 45 ס"מ)
@@ -672,6 +702,8 @@ P = \pi \cdot D = 2 \cdot \pi \cdot R
 - 0.14 מטר
 - 62.8 מטר
 - 60 מטר
+
+- Hint: חשבו את ההיקף המדויק (π × D), חשבו את ההערכה (3 × D), ומצאו את ההפרש ביניהם.
 
 ---
 
@@ -730,6 +762,8 @@ P = \pi \cdot D = 2 \cdot \pi \cdot R
 - כי כך רואים את הקוטר טוב יותר
 - כי כך השטח של העיגול גדל
 
+- Hint: הסתכלו בשתי התמונות: לאיזו צורה דומות הפרוסות אחרי שמסדרים אותן? את השטח של איזו צורה כבר יודעים לחשב?
+
 ## [TEXT]
 
 מה אורך הצלעות של המלבן הזה?
@@ -761,6 +795,8 @@ P = \pi \cdot D = 2 \cdot \pi \cdot R
 - הקוטר D
 - חצי ההיקף π × R
 - ההיקף כולו
+
+- Hint: הצלע הקצרה עולה מנקודה במרכז העיגול אל השפה שלו. איך קוראים לקו כזה?
 
 ## [TEXT]
 
@@ -801,6 +837,8 @@ S = \pi \cdot R \cdot R = \pi R^2
 - מטר מעוקב (מ"ק)
 - קילוגרם
 
+- Hint: בנוסחה S = π × R × R, מכפילים מטר במטר. איך קוראים ליחידה שמתקבלת?
+
 ## [SOLVED EXAMPLE] [NEW: suggested by Claude]
 
 **שאלה:** הרדיוס של עיגול הוא 3 ס"מ. מה השטח שלו? (π = 3.14)
@@ -837,6 +875,8 @@ S = \pi \cdot R \cdot R = \pi R^2
 - Answer: 314
 - Unit: מ"ר
 
+- Hint: S = π × R × R. כפלו קודם את הרדיוס בעצמו, ואז ב-3.14.
+
 ## [QUESTION: number] [LEVEL 1]
 
 מה השטח של עיגול שהרדיוס שלו 15 מטר? (π = 3.14)
@@ -856,6 +896,8 @@ S = \pi \cdot R \cdot R = \pi R^2
 
 - Answer: 50.24
 - Unit: סמ"ר
+
+- Hint: S = π × R × R. כמה זה 4 × 4?
 
 ## [QUESTION: number] [LEVEL 1]
 
@@ -878,6 +920,8 @@ S = \pi \cdot R \cdot R = \pi R^2
 
 - Answer: 314
 - Unit: סמ"ר
+
+- Hint: חשבו קודם את הקוטר מתוך ההיקף (P ÷ π), ממנו את הרדיוס (חצי מהקוטר), ורק אז את השטח.
 
 ## [QUESTION: number] [LEVEL 1] [EXTRA] [NEW: suggested by Claude]
 
@@ -940,6 +984,8 @@ S = \pi \cdot R \cdot R = \pi R^2
 - 62.8 סמ"ר
 - 31.4 סמ"ר
 
+- Hint: נתון הקוטר, אבל בנוסחת השטח צריך את הרדיוס.
+
 ## [QUESTION: multiple choice] [LEVEL 3] [NEW: suggested by Claude]
 
 **שאלת אתגר:** מה עדיף להזמין: פיצה אחת בקוטר 30 ס"מ, או שתי פיצות בקוטר 20 ס"מ כל אחת? (מה שחשוב לנו הוא כמה פיצה יש)
@@ -963,6 +1009,8 @@ S = \pi \cdot R \cdot R = \pi R^2
 - פי 2
 - פי 3.14
 - השטח לא ישתנה
+
+- Hint: בנוסחת השטח הרדיוס מופיע פעמיים: R × R. נסו עם רדיוס 1 ועם רדיוס 2, והשוו.
 
 ## [QUESTION: audio] [LEVEL 1] [NEW: suggested by Claude]
 

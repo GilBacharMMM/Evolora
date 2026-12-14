@@ -42,6 +42,8 @@ status: draft 1 (organised by Claude on 2026-12-13 from section 8 of Gil's lesso
 - היא הייתה צריכה להשתמש ביותר צבע.
 - אסור להשתמש במים מינרליים בניסוי.
 
+- Hint: בניסוי טוב משנים רק גורם אחד. כמה גורמים שונים יש בין שתי הכוסות?
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 מהו המשתנה הבלתי תלוי (המשתנה המשפיע) בניסוי?
@@ -64,6 +66,8 @@ status: draft 1 (organised by Claude on 2026-12-13 from section 8 of Gil's lesso
 - סוג הכוס.
 - טמפרטורת המשקה.
 
+- Hint: המשתנה הבלתי תלוי הוא הגורם שהחוקרים משנים בכוונה.
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 מהו המשתנה התלוי (המשתנה המושפע) בניסוי?
@@ -85,6 +89,8 @@ status: draft 1 (organised by Claude on 2026-12-13 from section 8 of Gil's lesso
 - כמות האור.
 - סוג העציץ.
 - כמות המים שהצמח מקבל.
+
+- Hint: המשתנה התלוי הוא מה שמודדים, כדי לראות אם הוא השתנה.
 
 ## [QUESTION: open] [LEVEL 1]
 
@@ -128,3 +134,5 @@ status: draft 1 (organised by Claude on 2026-12-13 from section 8 of Gil's lesso
 - הניעור מקרר את המים.
 - הניעור מפסיק את תנועת חלקיקי הסוכר.
 - אין שום בעיה בהצעה.
+
+- Hint: האם זרמים במים הם דיפוזיה? מה הניעור עושה לסוכר?

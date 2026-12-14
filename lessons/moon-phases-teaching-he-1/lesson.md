@@ -50,6 +50,8 @@ status: ready (approved by Gil on 2026-12-14; on the test site only)
 - לא, תמיד רואים אותו מלא
 - לא, תמיד רואים חצי ממנו
 
+- Hint: הסתכלו שוב על הצילומים של הירח. האם יש צילום שבו הירח לא נראה?
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 איך נראה הירח בתמונה?
@@ -74,6 +76,8 @@ status: ready (approved by Gil on 2026-12-14; on the test site only)
 - (✔) לא, ירח מלא הוא עיגול שלם
 - כן, זה ירח מלא
 - כן, כי הירח תמיד מלא
+
+- Hint: האם כל העיגול של הירח מואר?
 
 ## [QUESTION: multiple choice] [LEVEL 1] [EXTRA]
 
@@ -135,6 +139,8 @@ status: ready (approved by Gil on 2026-12-14; on the test site only)
 - הכדור עצמו
 - חלון
 
+- Hint: מה בסרטון נתן אור, כמו השמש?
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 כמה זמן לוקח לירח להקיף את כדור הארץ סיבוב אחד?
@@ -157,6 +163,8 @@ status: ready (approved by Gil on 2026-12-14; on the test site only)
 - פעם בשנה
 - פעם בשבוע
 
+- Hint: קראו שוב את הנקודה השלישית בטקסט.
+
 ## [QUESTION: multiple choice] [LEVEL 2]
 
 הלילה הירח נראה כמו פס דק. מה קרה לשאר הירח?
@@ -178,6 +186,8 @@ status: ready (approved by Gil on 2026-12-14; on the test site only)
 - כי הירח גדל וקטן באמת
 - כי השמש כבה בלילה
 - כי יש כמה ירחים שונים
+
+- Hint: האם הירח עצמו משתנה? מה הוא עושה סביב כדור הארץ?
 
 ## [QUESTION: multiple choice] [LEVEL 1] [EXTRA]
 
@@ -266,6 +276,8 @@ status: ready (approved by Gil on 2026-12-14; on the test site only)
 - לא נראה את הירח חודש שלם
 - הירח יהיה מלא כבר מחר
 
+- Hint: מה קורה בלילות שאחרי שלא רואים את הירח בכלל?
+
 # [TOPIC 4: הירח והלוח העברי]
 
 ## [TEXT]
@@ -307,6 +319,8 @@ status: ready (approved by Gil on 2026-12-14; on the test site only)
 - לא רואים אותו בכלל
 - חצי ירח
 
+- Hint: הסתכלו בציור: מתחת לירח המלא כתוב התאריך.
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 איך נראה הירח בראש חודש?
@@ -328,6 +342,8 @@ status: ready (approved by Gil on 2026-12-14; on the test site only)
 - מהמילה "חושך"
 - מהמילה "חוש"
 - מהמילה "חדר"
+
+- Hint: מה קורה לירח בתחילת כל חודש עברי? איזו מילה דומה ל"חודש"?
 
 ## [QUESTION: open] [LEVEL 2]
 

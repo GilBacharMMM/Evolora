@@ -64,6 +64,8 @@ status: ready (approved by Gil on 2026-12-14; on the test site only)
 - סוסים
 - אריות
 
+- Hint: קראו שוב את הטקסט הראשון: מאיזו חיה באו הכלבים?
+
 ## [QUESTION: sorting] [LEVEL 1]
 
 סדרו לפי הסדר: איך זאבים הפכו לכלבים? גררו משפט למעלה או למטה, או הזיזו אותו בחצים.
@@ -98,6 +100,8 @@ status: ready (approved by Gil on 2026-12-14; on the test site only)
 - כי כל גזע בא מחיה אחרת
 - כי הכלבים בחרו לבד איך להיראות
 - כי זאבים עדיין הופכים כל יום לכלבים
+
+- Hint: מה המשפט האחרון בטקסט השני?
 
 ## [QUESTION: multiple choice] [LEVEL 1] [EXTRA]
 
@@ -168,6 +172,8 @@ status: ready (approved by Gil on 2026-12-14; on the test site only)
 - רעב
 - רצון לשחק
 
+- Hint: זנב בין הרגליים ואוזניים לאחור הם סימן שהכלב לא מרגיש בטוח.
+
 ## [TEXT]
 
 **איך ניגשים לכלב בבטחה?**
@@ -199,6 +205,8 @@ status: ready (approved by Gil on 2026-12-14; on the test site only)
 - לברוח מהר
 - לצעוק ולנופף בידיים
 - לרוץ אליו
+
+- Hint: קראו שוב את הכלל הראשון.
 
 ## [QUESTION: multiple choice] [LEVEL 2] [EXTRA]
 
@@ -282,6 +290,8 @@ status: ready (approved by Gil on 2026-12-14; on the test site only)
 - כי הם גבוהים מאוד
 - כי הם יודעים לקרוא
 
+- Hint: לאיזה חלק בגוף של הכלב קראנו "מדהים"?
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 ראיתם ברחוב כלב נחייה שעובד. מה נכון לעשות?
@@ -303,6 +313,8 @@ status: ready (approved by Gil on 2026-12-14; on the test site only)
 - ביער, עם זאבים
 - בתחנת משטרה
 - לבד ברחוב
+
+- Hint: מה כתוב בטקסט תחת המילה "חשוב"?
 
 ## [QUESTION: open] [LEVEL 2]
 

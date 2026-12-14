@@ -70,6 +70,8 @@ status: draft (Gil approved the iron part, Gil's comments and the topic 3 questi
 - בבעירה
 - בפירוק מים בחשמל
 
+- Hint: קראו שוב את הפסקה השנייה: באיזה תהליך יצורים חיים מייצרים חמצן?
+
 ## [QUESTION: multiple choice] [LEVEL 3] [EXTRA]
 
 האם היו חיים בכדור הארץ לפני שהיה חמצן באוויר?
@@ -127,6 +129,8 @@ status: draft (Gil approved the iron part, Gil's comments and the topic 3 questi
 - מים
 - פחמן דו-חמצני
 
+- Hint: קראו שוב את הפסקה השנייה: מה נוצר כשחמצן מתחבר לברזל?
+
 ## [QUESTION: multiple choice] [LEVEL 3]
 
 איך יודעים היום שאירוע החמצון הגדול קרה?
@@ -149,6 +153,8 @@ status: draft (Gil approved the iron part, Gil's comments and the topic 3 questi
 - הסלעים האלה מגינים עלינו מקרינת השמש
 - אין שום קשר
 
+- Hint: מה השאירה החלודה ששקעה לקרקעית הים? ומה כורים מהסלעים האלה היום?
+
 ## [QUESTION: multiple choice] [LEVEL 3]
 
 מה היה קורה, לדעתכם, אילו בים של אז לא היה ברזל בכלל?
@@ -170,6 +176,8 @@ status: draft (Gil approved the iron part, Gil's comments and the topic 3 questi
 - החיידקים לא שחררו חמצן באמת
 - החמצן הפך לפחמן דו-חמצני
 - החמצן יצא מכדור הארץ לחלל
+
+- Hint: מה עיכב את החמצן מלהגיע לאוויר? עם מה הוא התחבר קודם?
 
 ## [QUESTION: open] [LEVEL 3]
 
@@ -223,6 +231,8 @@ status: draft (Gil approved the iron part, Gil's comments and the topic 3 questi
 - הביולוגיה עזרה לביולוגיה: המאובנים לימדו אותנו על חיידקים
 - אף מדע לא עזר למדע אחר
 
+- Hint: נדידת היבשות היא רעיון של מדע אחד, ומאובנים של יצורים חיים שייכים למדע אחר. איזה מדע חוקר יצורים חיים?
+
 ## [QUESTION: multiple choice] [LEVEL 3]
 
 למה המאובנים של מזוזאורוס בשני צידי האוקיינוס האטלנטי הם ראיה טובה לכך שאפריקה ואמריקה הדרומית היו מחוברות?
@@ -244,6 +254,8 @@ status: draft (Gil approved the iron part, Gil's comments and the topic 3 questi
 - מאובנים של מזוזאורוס בשתי היבשות
 - מאובנים של הצמח גלוסופטריס בשתי היבשות
 - חיידקים כחוליים שחיים בים
+
+- Hint: גאולוגיה היא המדע שחוקר סלעים. איזו ראיה מדברת על סלעים?
 
 ## [QUESTION: open] [LEVEL 3]
 

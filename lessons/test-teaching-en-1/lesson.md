@@ -32,6 +32,8 @@ Is this lesson only for testing?
 - (✔) Yes
 - No
 
+- Hint: Look at the lesson's name.
+
 ## [QUESTION: open] [LEVEL 1]
 
 What is your name?

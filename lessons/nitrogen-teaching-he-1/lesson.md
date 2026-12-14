@@ -44,6 +44,8 @@ status: draft (approved by Gil on 2026-12-08; written by Claude from Gil's docum
 - כ-50%
 - כ-1%
 
+- Hint: חשבו על האחוזים: כמה חמצן יש באוויר, ומה תופס את רוב השאר?
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 למה כל יצור חי זקוק לחנקן?
@@ -65,6 +67,8 @@ status: draft (approved by Gil on 2026-12-08; written by Claude from Gil's docum
 - במים
 - בחמצן
 - במלח בישול
+
+- Hint: קראו שוב את הפסקה השנייה: מאילו חומרים בגוף החנקן הוא חלק?
 
 # [TOPIC 2: איפה נמצא החנקן?]
 
@@ -100,6 +104,8 @@ status: draft (approved by Gil on 2026-12-08; written by Claude from Gil's docum
 
 - Answer: 234
 - Unit: ליטר
+
+- Hint: 300 ליטר הם פי 3 מ-100 ליטר. אז גם החנקן יהיה פי 3.
 
 ## [QUESTION: matching] [LEVEL 1]
 
@@ -185,6 +191,8 @@ status: draft (approved by Gil on 2026-12-08; written by Claude from Gil's docum
 - הנר ימשיך לבעור כרגיל
 - החנקן יתחיל לבעור
 
+- Hint: האם החנקן עוזר לדברים לבעור? השוו לחמצן.
+
 ## [QUESTION: fill in the blanks] [LEVEL 1]
 
 בחרו את המילה המתאימה בכל מקום:
@@ -216,6 +224,8 @@ status: draft (approved by Gil on 2026-12-08; written by Claude from Gil's docum
 - כי הגוף משתמש בכל החנקן ומייצר חנקן חדש
 - כי החנקן נשאר בריאות לתמיד
 - כי באוויר אין חנקן
+
+- Hint: קראו שוב את התכונה "עצלן".
 
 # [TOPIC 4: איך התגלה החנקן? הניסוי של רתרפורד]
 
@@ -290,6 +300,8 @@ status: draft (approved by Gil on 2026-12-08; written by Claude from Gil's docum
 - כדי לקרר את הגז
 - כדי להוסיף לגז חמצן
 
+- Hint: קראו שוב את שלב 4: איזה גז נוצר בבעירה, ורתרפורד רצה להוציא אותו?
+
 ## [QUESTION: multiple choice] [LEVEL 1] [EXTRA]
 
 מאיפה בא השם העברי "חנקן"?
@@ -362,6 +374,8 @@ status: draft (approved by Gil on 2026-12-08; written by Claude from Gil's docum
 - מאור השמש
 - מבעלי חיים שהם אוכלים
 
+- Hint: צמחים לא יכולים להשתמש בחנקן שבאוויר. דרך איזה חלק הם קולטים חומרים מהאדמה?
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 מה מקבל כל צד בסימביוזה בין חיידקי הריזוביום לצמח ממשפחת הקטניות?
@@ -384,6 +398,8 @@ status: draft (approved by Gil on 2026-12-08; written by Claude from Gil's docum
 - חיטה
 - תפוח
 
+- Hint: קטניות הן צמחים שיש להם תרמילים עם זרעים, כמו אפונה ושעועית.
+
 ## [QUESTION: multiple choice] [LEVEL 2]
 
 לצמח בעציץ יש עלים צהובים, והוא גדל לאט מאוד. ממה הוא כנראה סובל?
@@ -405,6 +421,8 @@ status: draft (approved by Gil on 2026-12-08; written by Claude from Gil's docum
 - גז חנקן מבלון
 - עוד מים בלבד
 - חול
+
+- Hint: הצמח קולט חנקן מתרכובות חנקן שבאדמה, לא מהגז שבאוויר.
 
 # [TOPIC 6: החנקן בחקלאות]
 
@@ -492,6 +510,8 @@ status: draft (approved by Gil on 2026-12-08; written by Claude from Gil's docum
 - כי החנקן שבאוויר נגמר
 - כי הצמחים נושמים את כל החמצן שבאדמה
 
+- Hint: מה קורה לחנקן שבצמח כשקוטפים אותו ולוקחים אותו מהשדה?
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 למה זבל של פרות עוזר לצמחים לגדול?
@@ -513,6 +533,8 @@ status: draft (approved by Gil on 2026-12-08; written by Claude from Gil's docum
 - אור השמש
 - הגשם
 - החנקן שבאוויר
+
+- Hint: מה יש בפסולת של בעלי חיים, ומי מפרק אותה באדמה?
 
 ## [QUESTION: open] [LEVEL 2]
 
@@ -556,6 +578,8 @@ status: draft (approved by Gil on 2026-12-08; written by Claude from Gil's docum
 - יש לו ריח טוב
 - הוא מתמוסס הרבה במים
 
+- Hint: מה עושה החמצן למזון, ומה מיוחד בחנקן?
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 למה עובדים עם חנקן נוזלי רק עם כפפות מיוחדות?
@@ -577,3 +601,5 @@ status: draft (approved by Gil on 2026-12-08; written by Claude from Gil's docum
 - כי הוא עלול להתפוצץ
 - כי הוא צובע את האוויר
 - כי הוא מחמם את החדר
+
+- Hint: מה צריך כדי לנשום? ומה קורה לו כשהחדר מתמלא בחנקן?

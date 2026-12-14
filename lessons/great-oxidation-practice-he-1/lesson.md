@@ -35,6 +35,8 @@ status: draft (started 2026-12-08 with a question moved from oxygen-practice-he-
 - שכבת העננים
 - שכבת הפחמן הדו-חמצני
 
+- Hint: איזו שכבה בולעת את רוב הקרינה המסוכנת של השמש? למדנו עליה בשיעור על החמצן.
+
 ## [QUESTION: matching] [LEVEL 3] [NEW: suggested by Claude]
 
 התאימו כל דבר למה שמתאים לו.
@@ -69,3 +71,5 @@ status: draft (started 2026-12-08 with a question moved from oxygen-practice-he-
 - עצמות של דינוזאורים
 - בועות של חמצן טהור בתוך הסלע
 - שכבות של קרח
+
+- Hint: מה קורה כשחמצן פוגש ברזל? ואיזה צבע יש לחלודה?

@@ -89,6 +89,8 @@ What is the teacher doing at the moment? Answer in a full sentence.
 - (✔) Present Simple
 - Present Progressive
 
+- Hint: Is there am/is/are with a verb ending in "-ing"? Or is it something she does regularly?
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 "The children are playing outside."
@@ -108,6 +110,8 @@ What is the teacher doing at the moment? Answer in a full sentence.
 - (✔) Present Progressive
 - Present Simple
 
+- Hint: Is there am/is/are with a verb ending in "-ing"?
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 "We eat dinner at seven o'clock."
@@ -125,6 +129,8 @@ What is the teacher doing at the moment? Answer in a full sentence.
 
 - (✔) Present Simple
 - Present Progressive
+
+- Hint: Is it a routine, or something happening now?
 
 ## [QUESTION: multiple choice] [LEVEL 1]
 
@@ -144,6 +150,8 @@ What is the teacher doing at the moment? Answer in a full sentence.
 - (✔) Present Progressive
 - Present Simple
 
+- Hint: Look for am/is/are and a verb ending in "-ing".
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 "Water freezes at zero degrees."
@@ -161,6 +169,8 @@ What is the teacher doing at the moment? Answer in a full sentence.
 
 - (✔) Present Simple
 - Present Progressive
+
+- Hint: Is this a fact that is always true?
 
 ## [QUESTION: multiple choice] [LEVEL 1]
 
@@ -180,6 +190,8 @@ What is the teacher doing at the moment? Answer in a full sentence.
 - (✔) Present Progressive
 - Present Simple
 
+- Hint: Look for am/is/are and a verb ending in "-ing".
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 "Sarah visits her grandmother every Friday."
@@ -198,6 +210,8 @@ What is the teacher doing at the moment? Answer in a full sentence.
 - (✔) Present Simple
 - Present Progressive
 
+- Hint: What does "every Tuesday" tell you?
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 "You are learning English now."
@@ -215,6 +229,8 @@ What is the teacher doing at the moment? Answer in a full sentence.
 
 - (✔) Present Progressive
 - Present Simple
+
+- Hint: What does "now" tell you? Look for am/is/are and "-ing".
 
 ## [QUESTION: multiple choice] [LEVEL 1] [EXTRA] [NEW: suggested by Claude]
 
@@ -407,6 +423,8 @@ Which sentence is correct?
 - My friends are play outside now.
 - My friends playing outside now.
 
+- Hint: "Now" means the Present Progressive: am/is/are + verb-ing. "My friends" are they: which of am/is/are goes with them?
+
 ## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
 
 Which sentence is correct?
@@ -428,6 +446,8 @@ Which sentence is correct?
 - Listen! The phone ringing.
 - Listen! The phone are ringing.
 - Listen! The phone ring.
+
+- Hint: "Listen!" means now. The Present Progressive needs am/is/are + verb-ing.
 
 ## [QUESTION: multiple choice] [LEVEL 1] [EXTRA] [NEW: suggested by Claude]
 

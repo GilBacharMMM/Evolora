@@ -53,6 +53,8 @@ status: draft (approved by Gil on 2026-12-08; written by Claude from Gil's docum
 - רק מחנקן
 - מחמצן וממימן
 
+- Hint: השם "חנקות" בא מיסוד אחד. היסוד השני הוא זה שנושמים.
+
 ## [QUESTION: multiple choice] [LEVEL 3]
 
 למה החנקות יכולות להגיע לשורשי הצמח?
@@ -74,6 +76,8 @@ status: draft (approved by Gil on 2026-12-08; written by Claude from Gil's docum
 - רק סוכר
 - רק מים
 - חמצן
+
+- Hint: קראו שוב את הפסקה הראשונה: מה הצמח בונה מהחנקן?
 
 # [TOPIC 2: שיטת הבר-בוש: לחם מן האוויר]
 
@@ -135,6 +139,8 @@ status: draft (approved by Gil on 2026-12-08; written by Claude from Gil's docum
 - רק מחנקן
 - מחמצן וממימן
 
+- Hint: בסימן NH₃, האות N היא חנקן. מה היא האות H?
+
 ## [QUESTION: multiple choice] [LEVEL 3]
 
 למה צריך בשיטת הבר-בוש טמפרטורה גבוהה, לחץ גבוה מאוד ומזרז?
@@ -156,6 +162,8 @@ status: draft (approved by Gil on 2026-12-08; written by Claude from Gil's docum
 - היא מייצרת חנקן שאי אפשר לנשום
 - היא עובדת רק בצ'ילה
 - היא משמידה את החנקן שבאוויר
+
+- Hint: בשיטת הבר-בוש צריך לחמם מאוד ולדחוס את הגזים. מה זה דורש?
 
 ## [QUESTION: open] [LEVEL 3]
 
@@ -215,6 +223,8 @@ status: draft (approved by Gil on 2026-12-08; written by Claude from Gil's docum
 - לדשן הרבה יותר, פעם אחת בשנה
 - להשקות הרבה יותר מים מיד אחרי הדישון
 - לגדל רק חיטה, בלי קטניות
+
+- Hint: חנקות מגיעות למי התהום כשיש באדמה יותר ממה שהצמחים קולטים.
 
 ## [QUESTION: open] [LEVEL 3]
 

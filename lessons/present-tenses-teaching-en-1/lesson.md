@@ -53,6 +53,8 @@ Which sentence from the text describes something that happens **regularly**?
 - Today, he is riding his bike to school.
 - Right now, she is reading a book in the classroom.
 
+- Hint: Look for words that tell you something happens again and again, like "every" or "usually".
+
 ## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
 
 Which sentence from the text describes something that is happening **now**?
@@ -76,6 +78,8 @@ Which sentence from the text describes something that is happening **now**?
 - Their teacher usually writes on the board.
 - His friend Emma plays basketball every morning.
 
+- Hint: Look for words like "now", "right now" or "at the moment".
+
 ## [QUESTION: multiple choice] [LEVEL 2] [NEW: suggested by Claude]
 
 Look at the verbs: "Tom **walks**" and "Tom **is riding**". What difference do you notice?
@@ -98,6 +102,8 @@ Look at the verbs: "Emma **plays**" and "Emma **is reading**". Which one tells u
 - plays
 - Both of them
 - Neither of them
+
+- Hint: Which verb has am/is/are before it and ends in "-ing"?
 
 ## [QUESTION: multiple choice] [LEVEL 1] [EXTRA] [NEW: suggested by Claude]
 
@@ -162,6 +168,8 @@ Which sentence is about a habit?
 - Look! She is playing the piano.
 - At the moment, they are playing the piano.
 
+- Hint: Think of "every day", "usually" and "always". Which sentence has a word like these?
+
 ## [QUESTION: multiple choice] [LEVEL 1] [NEW: suggested by Claude]
 
 After watching the video: we use the **Present Progressive** for...
@@ -184,6 +192,8 @@ Which sentence is about something happening now?
 - Birds sing in the morning.
 - Birds have wings.
 - Birds usually sing in spring.
+
+- Hint: Think of "now", "Look!" and "Listen!". Which tense goes with them?
 
 ## [TABLE]
 
@@ -217,6 +227,8 @@ Which sentence is about something happening now?
 - It is happening right now.
 - It is a temporary situation.
 - It is an action in progress.
+
+- Hint: Look at the table. Which column talks about facts and general truths?
 
 ## [QUESTION: fill in the blanks] [LEVEL 1] [NEW: suggested by Claude]
 
@@ -290,6 +302,8 @@ Which sentence is built correctly in the Present Progressive?
 - They watching TV.
 - They is watching TV.
 - They are watch TV.
+
+- Hint: The Present Progressive needs: subject + am/is/are + verb-ing. Check each part.
 
 ## [QUESTION: fill in the blanks] [LEVEL 1] [NEW: suggested by Claude]
 
@@ -395,3 +409,5 @@ Which sentence uses "this week" with the Present Progressive correctly?
 - This week, I reading a new book.
 - This week, I am read a new book.
 - This week, I is reading a new book.
+
+- Hint: The Present Progressive needs two parts: am/is/are and a verb with "-ing". "I" goes with "am".
