@@ -11,12 +11,14 @@ public: no
 1. [TEACHING] [OPTIONAL] particle-model-teaching-he-1
    - [SUMMARY] particle-model-summary-he-1
    - [MATERIALS] particle-model-materials-he-1
-2. [TEACHING] [OPTIONAL] diffusion-teaching-he-1
+2. [TEACHING] [OPTIONAL] phase-changes-teaching-he-1
+   - [SUMMARY] phase-changes-summary-he-1
+3. [TEACHING] [OPTIONAL] diffusion-teaching-he-1
    - [SUMMARY] diffusion-summary-he-1
    - [PRACTICE] diffusion-practice-he-2
    - [PRACTICE] diffusion-practice-he-1
    - [MATERIALS] diffusion-materials-he-1
-3. [TEACHING] [OPTIONAL] archimedes-density-teaching-he-1
+4. [TEACHING] [OPTIONAL] archimedes-density-teaching-he-1
    - [SUMMARY] archimedes-density-summary-he-1
    - [PRACTICE] archimedes-density-practice-he-1
    - [PRACTICE] archimedes-density-practice-he-2

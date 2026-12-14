@@ -1,6 +1,6 @@
 # Review report: particle model summary (REQ-4.36, D-113)
 
-Written by Claude on 2026-12-06. It compares the summary (`particle-model-summary-he-1`) with the teaching lesson (`particle-model-teaching-he-1`). There is no exam on this topic yet. Run again whenever one of them changes, or when an exam is written.
+Written by Claude on 2026-12-06. It compares the summary (`particle-model-summary-he-1`) with the teaching lesson (`particle-model-teaching-he-1`). There is no exam on this topic yet. On 2026-12-14 (Gil) topic 3, changes of state, moved to its own lesson and summary (phase-changes-teaching-he-1, phase-changes-summary-he-1); its rows moved to that summary's review report. Run again whenever one of them changes, or when an exam is written.
 
 ## (a) Important material of the teaching lesson: is it in the summary?
 
@@ -12,8 +12,6 @@ Written by Claude on 2026-12-06. It compares the summary (`particle-model-summar
 | The table of solid, liquid and gas: order, motion, forces, shape, volume | Yes: topic 2, table and picture (the "what to imagine" row is shortened out) |
 | Why a gas in a closed container doesn't sink | Yes: topic 2 |
 | The syringe challenge (air can be squeezed, water can't) | Yes: topic 2, as a solved example |
-| Melting, evaporation, condensation, freezing, what happens to the particles, adding or removing heat | Yes: topic 3, table, tip and a solved example (freezing) |
-| Sublimation (המראה) and deposition (ריבוץ) | Yes: topic 3, table |
 
 Left out on purpose: the simulation, and the row of the big table with pictures to imagine (spider web, ping-pong balls). Gil may want that row back as a memory aid: say so and I'll add it.
 
@@ -31,8 +29,6 @@ Since there is no exam yet, every part is "not asked yet". Suggested exam questi
 | Effect of temperature | Multiple choice: מחממים חומר. מה קורה לחלקיקים שלו? (✔ הם נעים מהר יותר) |
 | States of matter table | Multiple choice: באיזה מצב צבירה לחומר יש נפח קבוע אבל צורה משתנה? (✔ נוזל) |
 | Gas fills its container | Open: מזריקים מעט גז לקופסה סגורה. הסבירו בעזרת מודל החלקיקים מה יקרה לו. |
-| Names of phase changes | Fill in the blanks: מוצק לנוזל, נוזל לגז, גז לנוזל, נוזל למוצק (התכה, אידוי, עיבוי, הקפאה) |
-| Sublimation | Multiple choice: איך נקרא מעבר ישיר ממוצק לגז? (✔ המראה) |
 | Squeezing gas versus liquid | Open: למה אפשר לדחוס אוויר במזרק סגור, אבל כמעט אי אפשר לדחוס מים? |
 
 Writing the exam is for Gil to decide.
