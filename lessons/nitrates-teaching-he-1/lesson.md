@@ -77,7 +77,7 @@ status: draft (approved by Gil on 2026-12-08; written by Claude from Gil's docum
 - רק מים
 - חמצן
 
-- Hint: קראו שוב את הפסקה הראשונה: מה הצמח בונה מהחנקן?
+- Hint: קראו שוב את הפסקה השלישית: מה הצמח בונה מהחנקן?
 
 # [TOPIC 2: שיטת הבר-בוש: לחם מן האוויר]
 

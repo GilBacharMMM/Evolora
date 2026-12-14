@@ -101,7 +101,7 @@ status: ready (approved by Gil on 2026-12-14; on the test site only)
 - כי הכלבים בחרו לבד איך להיראות
 - כי זאבים עדיין הופכים כל יום לכלבים
 
-- Hint: מה המשפט האחרון בטקסט השני?
+- Hint: קראו שוב את המשפט הראשון בטקסט השני.
 
 ## [QUESTION: multiple choice] [LEVEL 1] [EXTRA]
 
@@ -206,7 +206,7 @@ status: ready (approved by Gil on 2026-12-14; on the test site only)
 - לצעוק ולנופף בידיים
 - לרוץ אליו
 
-- Hint: קראו שוב את הכלל הראשון.
+- Hint: קראו שוב את הכלל האחרון, מספר 5.
 
 ## [QUESTION: multiple choice] [LEVEL 2] [EXTRA]
 
@@ -314,7 +314,7 @@ status: ready (approved by Gil on 2026-12-14; on the test site only)
 - בתחנת משטרה
 - לבד ברחוב
 
-- Hint: מה כתוב בטקסט תחת המילה "חשוב"?
+- Hint: קראו שוב את המשפט שלפני המילה "חשוב".
 
 ## [QUESTION: open] [LEVEL 2]
 
