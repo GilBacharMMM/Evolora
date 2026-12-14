@@ -1409,6 +1409,22 @@ Claude's details, for Gil's approval:
 - [ ] Leave the lesson, open another one, or sign in on another computer: the size is still the one chosen.
 - [ ] Works the same in Hebrew, Arabic and English.
 
+**REQ-6.18: Reading long passages aloud (trial)** (Priority 2: should have; Gil, 2026-12-14, D-137)
+In a lesson marked for the trial, every long passage of text (more than about 5 lines) has a **🔊 Read aloud** button. The student presses it and hears the passage in the lesson's language, read by Google's speech service; a small player lets them pause it and go back. Questions, answers, hints and feedback are never read aloud.
+
+Claude's details, for Gil's approval:
+- **Which lessons:** only lessons whose file says `read aloud: yes` (D-137), so the trial starts with one or two lessons.
+- **Long:** a text, note or solved-example block with at least 400 letters (about 5 lines in the lesson).
+- **The sound is made once:** the first time anyone presses a passage's button, the sound is made and kept with that lesson version; everyone after that gets the same file. A new version of the lesson makes new sound. Teachers can press it in their own view of the lesson, so Gil can listen before students do.
+- **Voices:** Hebrew, Arabic or English, by the lesson's language. Words are read as written: some words without vowel marks may be read wrong (a way to correct them can come after the trial).
+- **Counted:** each press is counted per lesson, so after the trial we can see how much it was used.
+- Students need earphones in class (Gil: they have them).
+
+*Acceptance criteria:*
+- [ ] In a lesson with `read aloud: yes`, a passage of 6 lines has a Read aloud button; pressing it plays the passage. A 2-line passage and the questions have none.
+- [ ] A lesson without `read aloud: yes` has no Read aloud buttons.
+- [ ] Pressing the same passage again, or as another student, plays at once (the sound was already made).
+
 **REQ-6.10: Each student sees questions up to their level** (Priority 2: should have)
 A student sees only questions at or below their student level (REQ-5.18), and the lesson simply skips the others:
 - level 1 student: level 1 questions only

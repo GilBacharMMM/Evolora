@@ -15,6 +15,8 @@ export interface LessonDetails {
   // For finding the lesson in the course editor (REQ-4.39).
   description?: string
   tags?: string[]
+  // Long passages get a Read aloud button (REQ-6.18, D-137).
+  readAloud?: boolean
 }
 
 export interface Tip {

@@ -875,5 +875,11 @@
     "optionalFor": "اختياري: {{title}}",
     "madeOptional": "{{title}} الآن درس اختياري.",
     "madeRequired": "{{title}} الآن درس إلزامي."
+  },
+  "readAloud": {
+    "button": "قراءة بصوت عالٍ",
+    "preparing": "نُحضّر القراءة…",
+    "failed": "لم تُحمَّل القراءة. حاولوا مرة أخرى.",
+    "player": "قراءة المقطع"
   }
 }

@@ -27,6 +27,8 @@ import { useLessonTime } from '../lessonTime'
 import { BackButton } from '../components/BackButton'
 import { RemovalControls, useRemovals } from '../components/RemovalControls'
 import { CommentTool } from '../components/CommentTool'
+import { ReadAloud } from '../components/ReadAloud'
+import { passageKeys, readsAloud } from '../readAloud'
 
 // What the teacher did with an answer (REQ-5.12, 5.13, 5.15) and, when the student may see
 // grades (REQ-5.22, D-59), the question's marks.
@@ -111,7 +113,7 @@ function TeacherNote({ state, showGrades }: { state: Graded | undefined; showGra
   )
 }
 
-type Item ={ kind: 'topic'; number: number; name: string } | { kind: 'block'; block: Block; key: string; topic: number }
+type Item ={ kind: 'topic'; number: number; name: string } | { kind: 'block'; block: Block; key: string; topic: number; passage?: string | null }
 
 interface Progress {
   version?: number
@@ -330,7 +332,9 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
     const out: Item[] = []
     for (const topic of lesson.topics) {
       if (topic.name) out.push({ kind: 'topic', number: topic.number, name: topic.name })
-      topic.blocks.forEach((block, i) => out.push({ kind: 'block', block, key: `${topic.number}-${i}`, topic: topic.number }))
+      // passage: the place a long passage is read aloud from (REQ-6.18).
+      const passages = passageKeys(topic.blocks, topic.number)
+      topic.blocks.forEach((block, i) => out.push({ kind: 'block', block, key: `${topic.number}-${i}`, topic: topic.number, passage: passages[i] }))
     }
     return out
   }, [lesson])
@@ -676,6 +680,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
               // data-place and data-topic tell a teacher's comment where it is (REQ-4.27).
               <div className="place" data-place={it.key} data-topic={it.topic}>
                 <BlockView block={it.block} />
+                {d.readAloud && it.passage && readsAloud(it.block as { type: string; markdown?: string }) && <ReadAloud lessonId={lessonId} place={it.passage} />}
               </div>
             )}
           </Fragment>

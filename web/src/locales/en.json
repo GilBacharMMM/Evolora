@@ -811,5 +811,11 @@
     "optionalFor": "Optional: {{title}}",
     "madeOptional": "{{title}} is now an optional lesson.",
     "madeRequired": "{{title}} is now a required lesson."
+  },
+  "readAloud": {
+    "button": "Read aloud",
+    "preparing": "Preparing the reading…",
+    "failed": "The reading didn't load. Try again.",
+    "player": "Reading of the passage"
   }
 }

@@ -1433,3 +1433,14 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Not done (from the same review, for later):** splitting `TeacherClass.tsx` and `LessonPlayer.tsx`; running the end-to-end tests on a local stand-in for Firebase instead of the test site; a per-class summary so teacher pages read less (review item 5).
 **Reason:** quicker replies for students, fewer clashes between changes, and mistakes caught before they reach the test site.
 **Affects:** system-design 5.1, 8.1, 9, 9.1; tools/README.md
+
+### D-137: Reading long passages aloud with Google's speech service, as a trial
+**Date:** 2026-12-14 · **Status:** Decided · **Decided by:** Gil (choosing Claude's option 2: a Google voice made once per lesson version; trial agreed 2026-12-14)
+**Context:** Gil asked how students could hear long passages read aloud (not questions and answers). Options were the browser's own voice (free, but robotic and different on each computer), Google's speech service (better voices, paid per letter but only once per passage) and the teacher recording (best, but teacher time). D-135 and D-136 are taken by the alpha site's own log.
+**Decision:**
+1. **Google Cloud Text-to-Speech**, switched on in the test and alpha Google projects (Gil switches it on himself; it needs his sign-in).
+2. **Made on demand and kept:** the checking service makes a passage's sound the first time it is asked for, keeps it in Storage under `readAloud/<lesson>/<version>/`, and gives the same file to everyone after (a private link, as for recordings, D-67). Cost grows with passages and versions, not with students: about 200,000 letters for 40 lessons, inside Google's free monthly allowance.
+3. **A trial, lesson by lesson:** only lessons with `read aloud: yes` in their file get the buttons (REQ-6.18).
+4. **Only the lesson's own text** is sent to Google, never anything about students.
+**Reason:** natural-sounding voices at almost no cost, the same on every Chromebook, and checkable by Gil before students hear them.
+**Affects:** REQ-6.18; lessons/README.md (the `read aloud` line); system-design (a new Storage folder)

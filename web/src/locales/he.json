@@ -843,5 +843,11 @@
     "optionalFor": "רשות: {{title}}",
     "madeOptional": "{{title}} הוא עכשיו שיעור רשות.",
     "madeRequired": "{{title}} הוא עכשיו שיעור חובה."
+  },
+  "readAloud": {
+    "button": "הקראה",
+    "preparing": "מכינים את ההקראה…",
+    "failed": "ההקראה לא נטענה. נסו שוב.",
+    "player": "הקראת הקטע"
   }
 }

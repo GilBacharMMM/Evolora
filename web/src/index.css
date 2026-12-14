@@ -3832,3 +3832,17 @@ details.image-source summary {
   flex: 1;
   width: auto;
 }
+
+/* Read aloud under a long passage (REQ-6.18). */
+.read-aloud {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-block: 4px 12px;
+}
+
+.read-aloud-player {
+  width: min(100%, 420px);
+  height: 36px;
+}

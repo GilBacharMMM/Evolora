@@ -201,6 +201,9 @@ export function parseLesson(target) {
     // For finding the lesson in the course editor (REQ-4.39, D-123).
     description: meta.description || '',
     tags: splitTags(meta.tags),
+    // Long passages get a Read aloud button (REQ-6.18, D-137); only saved when on, so other lessons
+    // don't change version.
+    ...(/^(yes|כן|نعم)$/i.test((meta['read aloud'] || '').trim()) ? { readAloud: true } : {}),
   }
   // The lesson's level (REQ-4.32, D-109): 2 or 3, otherwise 1. Kept out of the details, which
   // students can read; the loading program saves it apart, in lessonLevels.

@@ -73,6 +73,13 @@ service cloud.firestore {
       allow delete: if isLoader();
     }
 
+    // How often each lesson's passages were read aloud (REQ-6.18, D-137): written only by the
+    // checking service; the loading program and the system admin read it.
+    match /readAloudCounts/{lessonId} {
+      allow read: if isLoader() || isAdmin();
+      allow write: if isLoader();
+    }
+
     // Time on each lesson (REQ-5.33): the student reads their own; teachers see it through the
     // checking service; only the checking service writes it.
     match /lessonTime/{id} {
