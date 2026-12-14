@@ -490,7 +490,10 @@
     "excusedHidden": "Excused, hidden",
     "takeBackExcuse": "Take back the excuse",
     "takeBackExcuseFor": "Take back the excuse from {{title}}",
-    "notInAverage": "Optional lesson: the grade is not in the average"
+    "notInAverage": "Optional lesson: the grade is not in the average",
+    "showInLesson": "Show the question in the lesson, beside the page",
+    "closeLessonSide": "Close the lesson",
+    "lessonSide": "The lesson, beside the red flags"
   },
   "library": {
     "search": "Search by title",

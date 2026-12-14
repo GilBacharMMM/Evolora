@@ -510,7 +510,10 @@
     "excusedHidden": "פטור, מוסתר",
     "takeBackExcuse": "ביטול הפטור",
     "takeBackExcuseFor": "ביטול הפטור מ{{title}}",
-    "notInAverage": "שיעור רשות: הציון לא נכלל בממוצע"
+    "notInAverage": "שיעור רשות: הציון לא נכלל בממוצע",
+    "showInLesson": "הצגת השאלה בשיעור, ליד הדף",
+    "closeLessonSide": "סגירת השיעור",
+    "lessonSide": "השיעור, ליד הדגלים האדומים"
   },
   "library": {
     "search": "חיפוש לפי כותרת",

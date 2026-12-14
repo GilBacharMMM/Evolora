@@ -419,11 +419,13 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
   // conversation (REQ-6.16): the lesson opens at its place.
   const jumped = useRef(false)
   useEffect(() => {
-    if (jumped.current || !lesson || !location.hash.startsWith('#place-')) return
+    // #question-<id>: a red flag opened next to the lesson (REQ-5.40).
+    const byQuestion = location.hash.startsWith('#question-')
+    if (jumped.current || !lesson || !(location.hash.startsWith('#place-') || byQuestion)) return
     if (!trying && (progress === null || gate === 'checking')) return
-    const place = decodeURIComponent(location.hash.slice('#place-'.length))
+    const place = decodeURIComponent(location.hash.slice(byQuestion ? '#question-'.length : '#place-'.length))
     requestAnimationFrame(() => {
-      const el = document.querySelector(`[data-place="${CSS.escape(place)}"]`)
+      const el = document.querySelector(byQuestion ? `[data-question="${CSS.escape(place)}"]` : `[data-place="${CSS.escape(place)}"]`)
       const target = (el?.firstElementChild as HTMLElement | null) || (el as HTMLElement | null)
       if (!target) return
       jumped.current = true
@@ -582,7 +584,7 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
               )}
               </>
             ) : it.block.type === 'question' ? (
-              <div className={`question-wrap${whole && removedQuestions.has(it.block.id) ? ' question-removed' : ''}`} data-place={it.key} data-topic={it.topic}>
+              <div className={`question-wrap${whole && removedQuestions.has(it.block.id) ? ' question-removed' : ''}`} data-place={it.key} data-topic={it.topic} data-question={it.block.id}>
               {whole && removal.info && (
                 <RemovalControls
                   q={it.block}

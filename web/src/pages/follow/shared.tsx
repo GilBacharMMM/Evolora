@@ -262,7 +262,34 @@ function flagText(f: Flag, t: (k: string, o?: Record<string, unknown>) => string
 }
 
 // Open red flags, each saying which question or topic caused it, with "Clear" and a note (REQ-5.19).
-export function OpenFlags({ classId, flags, onCleared, showStudent = true }: { classId: string; flags: Flag[]; onCleared: () => Promise<void>; showStudent?: boolean }) {
+// Red flags about one question, which can be opened next to the lesson (REQ-5.40).
+const QUESTION_FLAGS = new Set<Flag['kind']>(['checkAgainWrong', 'examWrong', 'dragWrong', 'blanksWrong', 'matchWrong', 'sortWrong'])
+export const showsQuestion = (f: Flag) => !!f.lessonId && !!f.questionId && QUESTION_FLAGS.has(f.kind)
+
+export interface SideLesson {
+  lessonId: string
+  questionId: string
+}
+
+// The lesson opened next to the red flags (REQ-5.40, Gil 2026-12-14): the teacher presses a red-flagged
+// question and the lesson shows beside the page, at that question. Closing it brings the page back to full width.
+export function WithLessonSide({ classId, side, onClose, children }: { classId: string; side: SideLesson | null; onClose: () => void; children: React.ReactNode }) {
+  const { t } = useTranslation()
+  if (!side) return <>{children}</>
+  return (
+    <div className="lesson-side-by-side">
+      {children}
+      <aside className="lesson-side" aria-label={t('follow.lessonSide')}>
+        <button type="button" className="button secondary small lesson-side-close" onClick={onClose}>
+          {t('follow.closeLessonSide')}
+        </button>
+        <iframe key={`${side.lessonId}-${side.questionId}`} title={t('follow.lessonSide')} src={`/lesson/${encodeURIComponent(side.lessonId)}?class=${encodeURIComponent(classId)}#question-${encodeURIComponent(side.questionId)}`} />
+      </aside>
+    </div>
+  )
+}
+
+export function OpenFlags({ classId, flags, onCleared, showStudent = true, onShow }: { classId: string; flags: Flag[]; onCleared: () => Promise<void>; showStudent?: boolean; onShow?: (s: SideLesson) => void }) {
   const { t, i18n } = useTranslation()
   return (
     <section className="card list-card-padded" aria-labelledby="flags-title">
@@ -286,7 +313,13 @@ export function OpenFlags({ classId, flags, onCleared, showStudent = true }: { c
                     <bdi>{f.lessonTitle}</bdi>:{' '}
                   </>
                 )}
-                {flagText(f, t)}
+                {onShow && showsQuestion(f) ? (
+                  <button type="button" className="link-button flag-question" dir="auto" title={t('follow.showInLesson')} onClick={() => onShow({ lessonId: f.lessonId!, questionId: f.questionId })}>
+                    {flagText(f, t)}
+                  </button>
+                ) : (
+                  flagText(f, t)
+                )}
               </span>
               <span className="muted small-note">{when(f.createdAt, i18n.language)}</span>
             </span>

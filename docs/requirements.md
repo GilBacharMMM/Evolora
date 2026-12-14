@@ -1218,6 +1218,28 @@ A line of a course can be marked **optional** ("רשות"): a teaching lesson wi
 - [ ] A student finishes an optional lesson: the teacher sees its grade, and the student's average is the same as before.
 - [ ] An assignment with a due date: the optional lesson is never shown as late, and no red flag is raised.
 
+
+**REQ-5.39: Class red flag** (Priority 2: should have; Gil, 2026-12-14; **not built yet**, on the list of features to develop)
+When many students in a class get a red flag on the **same question**, the problem is the class's, not each student's. If more than **20% of the class's students** have a red flag on one question, their separate red flags are replaced by **one class red flag** on that question. It tells the teacher that the class as a whole needs that question (or its topic) gone over. Seen on the alpha site's first day: the matching question in the oxygen practice lesson failed for many students.
+
+To settle with Gil before building: whether the student flags come back if the class flag is cleared without going over the question; whether a class flag can also come from 20% of the students who did the lesson so far, or only from the whole class; and whether "away a lot" flags count (they are not about a question).
+
+*Acceptance criteria:*
+- [ ] In a class of 25, 6 students (24%) get a red flag on question 2 of a lesson: the teacher sees one class red flag on question 2, and not the 6 separate ones.
+- [ ] In the same class, 5 students (20%) get a red flag on another question: the 5 separate flags stay.
+
+**REQ-5.40: Red flag next to the lesson** (Priority 2: should have; Gil, 2026-12-14)
+When the teacher works on a red flag, pressing a red-flagged answer opens the lesson **side by side** with the red flags list, with the lesson already at that question. The teacher sees the question, its answers, hint and explanation while deciding what to do, without opening a second tab.
+
+Claude's details, for Gil's approval:
+- **Where:** on a student's page (both "Not mastered yet" and "Open red flags") and in the class dashboard's open red flags. The question's text is the button.
+- **Which flags:** those about one question (check-again wrong, fill-in, matching, ordering, drag and drop, exam). "Away a lot", "minimum not reached", mixed levels and level 3 flags are about a whole lesson, so they stay as they are.
+- **The lesson** is the same page the teacher gets from "Courses in the class": it can be scrolled and tried, and pressing another flag moves it to that question. A "Close the lesson" button brings the page back to full width. On a narrow screen the lesson goes under the page instead of beside it.
+
+*Acceptance criteria:*
+- [ ] On a student's page, press a red-flagged question: the lesson opens beside the page, at that question, and the red flags stay in view.
+- [ ] Press "Close the lesson": the page is back to full width.
+
 ## 6. Student learning
 
 **REQ-6.1: Student home page** (Priority 1: must have)
@@ -1383,6 +1405,7 @@ Claude's details, for Gil's approval:
 - [ ] As a student in a lesson, press A+ three times: the lesson text, the question and its answers grow each time, up to the biggest size; A+ then does nothing more.
 - [ ] Press A− until the normal size: A− then does nothing more.
 - [ ] At the biggest size, nothing is cut off or overlaps, and the Check and Hint buttons can still be pressed.
+- [ ] In a matching question, at every size, each line starts and ends at the items it connects (Gil, 2026-12-14; tools/test-match-lines.mjs).
 - [ ] Leave the lesson, open another one, or sign in on another computer: the size is still the one chosen.
 - [ ] Works the same in Hebrew, Arabic and English.
 

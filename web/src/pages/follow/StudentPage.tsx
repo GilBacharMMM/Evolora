@@ -7,7 +7,7 @@ import { BackButton } from '../../components/BackButton'
 import { LangChip, TypeChip } from '../../components/TypeChip'
 import { Messages } from '../../components/Messages'
 import { useDraft } from '../../drafts'
-import { ClearFlag, GradeCell, LevelControl, Loading, NotYours, OpenFlags, ProgressMap, SentBackWarning, StatusBadge, call, flagText, useOverview, when, type LessonTime } from './shared'
+import { ClearFlag, GradeCell, LevelControl, Loading, NotYours, OpenFlags, ProgressMap, SentBackWarning, StatusBadge, WithLessonSide, call, flagText, useOverview, when, type LessonTime, type SideLesson } from './shared'
 
 // Minutes, or hours and minutes.
 function duration(ms: number, t: (k: string, o?: Record<string, unknown>) => string): string {
@@ -79,6 +79,7 @@ export function StudentPage({ classId, studentId }: { classId: string; studentId
   const { t, i18n } = useTranslation()
   const { data, failed, reload } = useOverview(classId)
   const [details, setDetails] = useState<Details | null>(null)
+  const [side, setSide] = useState<SideLesson | null>(null)
   const loadDetails = useCallback(async () => {
     try {
       setDetails(await call<Details>('studentDetails', { classId, studentId }))
@@ -133,6 +134,7 @@ export function StudentPage({ classId, studentId }: { classId: string; studentId
     </li>
   )
   return (
+    <WithLessonSide classId={classId} side={side} onClose={() => setSide(null)}>
     <main className="page narrow">
       <BackButton to={`/teacher/class/${classId}`} />
       <section className="card list-card-padded">
@@ -171,9 +173,9 @@ export function StudentPage({ classId, studentId }: { classId: string; studentId
                 <button type="button" className="link-button" dir="auto" onClick={() => navigate(`/teacher/class/${classId}/lesson/${q.lessonId}`)}>
                   {q.lessonTitle}
                 </button>
-                <span>
+                <button type="button" className="link-button flag-question" dir="auto" title={t('follow.showInLesson')} onClick={() => setSide({ lessonId: q.lessonId, questionId: q.questionId })}>
                   {t('q.questionNumber', { number: q.number })}: <bdi className="muted">{q.prompt.replace(/\[\[([^[\]|]+)\|[^[\]]+\]\]/g, '$1').replace(/[*_#$`]/g, '').slice(0, 140)}</bdi>
-                </span>
+                </button>
               </span>
               {q.flagId && <ClearFlag flagId={q.flagId} onCleared={reloadAll} />}
             </li>
@@ -181,7 +183,7 @@ export function StudentPage({ classId, studentId }: { classId: string; studentId
         </ul>
       </section>
 
-      <OpenFlags classId={classId} flags={flags.filter((f) => f.open)} onCleared={reloadAll} showStudent={false} />
+      <OpenFlags classId={classId} flags={flags.filter((f) => f.open)} onCleared={reloadAll} showStudent={false} onShow={setSide} />
 
       <section className="card list-card-padded">
         <h2 className="section-title">{t('follow.progressAndGrades')}</h2>
@@ -250,6 +252,7 @@ export function StudentPage({ classId, studentId }: { classId: string; studentId
         </ul>
       </section>
     </main>
+    </WithLessonSide>
   )
 }
 

@@ -530,7 +530,10 @@
     "excusedHidden": "مُعفى، مخفي",
     "takeBackExcuse": "إلغاء الإعفاء",
     "takeBackExcuseFor": "إلغاء الإعفاء من {{title}}",
-    "notInAverage": "درس اختياري: العلامة لا تُحسب في المعدل"
+    "notInAverage": "درس اختياري: العلامة لا تُحسب في المعدل",
+    "showInLesson": "عرض السؤال في الدرس، بجانب الصفحة",
+    "closeLessonSide": "إغلاق الدرس",
+    "lessonSide": "الدرس، بجانب الأعلام الحمراء"
   },
   "library": {
     "search": "البحث حسب العنوان",

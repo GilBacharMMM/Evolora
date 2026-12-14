@@ -115,14 +115,17 @@ export function MatchQuestion({ q, state: rawState, lessonId, label, uid, trying
   const [lines, setLines] = useState<Line[]>([])
   const measure = useCallback(() => {
     const root = box.current?.getBoundingClientRect()
-    if (!root) return
+    if (!root || !box.current) return
+    // The lesson's text size zooms the whole lesson (REQ-6.17): the screen positions are zoomed, but
+    // the lines are drawn inside the zoom, so the positions are scaled back (Gil, 2026-12-14).
+    const scale = box.current.offsetWidth ? root.width / box.current.offsetWidth : 1
     const out: Line[] = []
     for (const p of JSON.parse(pairsKey) as typeof pairs) {
       const a = leftEls.current[p.i]?.getBoundingClientRect()
       const b = rightEls.current[p.id]?.getBoundingClientRect()
       if (!a || !b) continue
       const aFirst = a.left < b.left
-      out.push({ x1: (aFirst ? a.right : a.left) - root.left, y1: a.top + a.height / 2 - root.top, x2: (aFirst ? b.left : b.right) - root.left, y2: b.top + b.height / 2 - root.top, kind: p.kind })
+      out.push({ x1: ((aFirst ? a.right : a.left) - root.left) / scale, y1: (a.top + a.height / 2 - root.top) / scale, x2: ((aFirst ? b.left : b.right) - root.left) / scale, y2: (b.top + b.height / 2 - root.top) / scale, kind: p.kind })
     }
     setLines(out)
   }, [pairsKey])
@@ -132,6 +135,8 @@ export function MatchQuestion({ q, state: rawState, lessonId, label, uid, trying
     if (!el || typeof ResizeObserver === 'undefined') return
     const ro = new ResizeObserver(() => measure())
     ro.observe(el)
+    // The items too: a new text size can move them while the board keeps its size.
+    for (const item of el.querySelectorAll('.match-item')) ro.observe(item)
     return () => ro.disconnect()
   }, [measure])
 

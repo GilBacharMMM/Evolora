@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { navigate } from '../../router'
 import { BackButton } from '../../components/BackButton'
 import { ClassTabs } from '../../components/ClassTabs'
-import { LevelControl, Loading, NotYours, OpenFlags, ProgressMap, SentBackWarning, StatusBadge, call, reasonText, useOverview, when, type LevelReason, type StudentRow } from './shared'
+import { LevelControl, Loading, NotYours, OpenFlags, WithLessonSide, type SideLesson, ProgressMap, SentBackWarning, StatusBadge, call, reasonText, useOverview, when, type LevelReason, type StudentRow } from './shared'
 
 const STATUS_ORDER = { red: 0, orange: 1, yellow: 2, green: 3 }
 
@@ -14,6 +14,7 @@ export function ClassDashboard({ classId }: { classId: string }) {
   const { t, i18n } = useTranslation()
   const { data, failed, reload } = useOverview(classId)
   const [sort, setSort] = useState<{ key: string; up: boolean }>({ key: 'status', up: true })
+  const [side, setSide] = useState<SideLesson | null>(null)
 
   const rows = useMemo(() => {
     if (!data) return []
@@ -55,6 +56,7 @@ export function ClassDashboard({ classId }: { classId: string }) {
   )
 
   return (
+    <WithLessonSide classId={classId} side={side} onClose={() => setSide(null)}>
     <main className="page">
       <BackButton />
       <ClassTabs classId={classId} name={data.name} color={data.color} element={data.element} active="dashboard" />
@@ -110,8 +112,9 @@ export function ClassDashboard({ classId }: { classId: string }) {
         </section>
       )}
       <p className="muted small-note">{t('follow.statusExplain')}</p>
-      <OpenFlags classId={classId} flags={data.flags.filter((f) => f.open)} onCleared={reload} />
+      <OpenFlags classId={classId} flags={data.flags.filter((f) => f.open)} onCleared={reload} onShow={setSide} />
     </main>
+    </WithLessonSide>
   )
 }
 

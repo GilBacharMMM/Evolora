@@ -45,6 +45,8 @@ Small programs Claude runs while working on Evolora. Gil doesn't need to run the
 | `test-audio.mjs` | End-to-end test of recorded answers and audio comments: saving into the student's own folder only, sound files only, size limit, sending, who can listen, and the teacher's recorded comment. Cleans up after itself. | REQ-6.6, 5.13 |
 | `test-blanks.mjs` | End-to-end test of fill-in-the-blanks questions: nothing secret reaches students, forgiving typed checking, marks and locking, attempts, the red flag, and credit per blank in exams. Uses its own test-only lesson (`fixtures/blanks-test-teaching-he-1`), loaded and removed by the test. | REQ-4.30, D-78 |
 | `test-word-swap.mjs` | Browser test in Chrome on the test site: in a word-list fill-in-the-blanks question, placed words swap, go back to the words, and are picked up again before checking, without using an attempt. Uses the blanks test-only lesson, loaded and removed by the test. | REQ-4.30, D-122 |
+| `test-match-lines.mjs` | Browser test in Chrome on the test site: the lines of a matching question meet the items they connect at all four lesson text sizes. Uses the matching test-only lesson, loaded and removed by the test; puts Test Student 1's text size back. | REQ-4.33, REQ-6.17 |
+| `test-flag-side.mjs` | Browser test in Chrome on the test site: on a student's page, pressing a red-flagged question opens the lesson beside the page at that question, and "Close the lesson" closes it. Gives Test Student 1 a red flag on the matching test-only lesson and removes the lesson, the work and the flag at the end. | REQ-5.40 |
 | `test-removals.mjs` | End-to-end test of removing questions for a class: removed questions are hidden and refused, answers stop counting and count again when brought back, topic minimums drop, replacement questions, finishing a lesson, exams lock once started, other teachers and students can't change or read it. Uses its own test-only lessons (`fixtures/removal-test-*`), loaded and removed by the test. | REQ-5.36, D-92 |
 | `test-comments.mjs` | End-to-end test of teachers' comments on lessons: sending, the admin's inbox and marks, the teacher seeing the mark, and that students and other teachers can't read or change comments; no email while the email service is off. Removes its own comments. Needs Test Admin. | REQ-4.27, D-93 |
 | `test-drag.mjs` | End-to-end test of drag-and-drop questions: what students can read holds no answers, every place needs a card, attempts by the number of cards, right cards marked and locked, the hint, grades of full, half and a quarter, the red flag when every attempt fails, and a teacher trying it. | REQ-4.12, D-70 |
@@ -92,6 +94,8 @@ node tools/test-audio.mjs
 node tools/test-drag.mjs
 node tools/test-blanks.mjs
 node tools/test-word-swap.mjs
+node tools/test-match-lines.mjs
+node tools/test-flag-side.mjs
 node tools/test-removals.mjs
 node tools/test-comments.mjs
 node tools/test-terms.mjs

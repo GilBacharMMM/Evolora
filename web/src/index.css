@@ -1956,6 +1956,57 @@ figcaption {
   font-weight: 700;
 }
 
+/* A red-flagged question that opens the lesson beside the page (REQ-5.40). */
+.flag-text .link-button.flag-question {
+  font-weight: 400;
+  text-align: start;
+}
+
+/* The page and the lesson side by side; on narrow screens the lesson goes under the page. */
+.lesson-side-by-side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.lesson-side-by-side > .page {
+  max-width: none;
+  margin-inline: 0;
+}
+
+.lesson-side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-block: 8px;
+}
+
+.lesson-side-close {
+  align-self: flex-end;
+}
+
+.lesson-side iframe {
+  flex: 1;
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper, #fff);
+}
+
+@media (max-width: 900px) {
+  .lesson-side-by-side {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .lesson-side {
+    position: static;
+    height: 80vh;
+  }
+}
+
 .clear-form {
   flex-basis: 100%;
   display: flex;
