@@ -10,6 +10,7 @@ test('the words of a passage, without the marks of the lesson file', () => {
   assert.equal(readAloudText('**חשוב:** [[מחזורי|חוזר על עצמו]] ראו [כאן](https://x.org) ![תמונה](a.png)'), 'חשוב: מחזורי ראו כאן')
   assert.equal(readAloudText('- אחד\n- שניים\n## כותרת'), 'אחד שניים כותרת')
   assert.equal(readAloudText('המים $H_2O$ וגם $\\frac{1}{2}$'), 'המים H 2O וגם 1 2')
+  assert.equal(readAloudText('התכה: מוצק ⬅ נוזל'), 'התכה: מוצק, נוזל')
 })
 
 test('only long text, notes and solved examples are read aloud', () => {

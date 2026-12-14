@@ -22,6 +22,8 @@ export function readAloudText(markdown: string): string {
     .replace(/\[\[([^[\]|]+)\|[^[\]]+\]\]/g, '$1')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/\$\$?([^$]+)\$\$?/g, (_m: string, f: string) => f.replace(/\\[a-zA-Z]+/g, ' ').replace(/[{}^_\\]/g, ' '))
+    // Arrows (מוצק ⬅ נוזל) become a short pause rather than being skipped or read as "arrow".
+    .replace(/\s*[⬅➡←→⇐⇒⟵⟶]\uFE0F?\s*/g, ', ')
     .replace(/^\s*#+\s*/gm, '')
     .replace(/^\s*[-*+]\s+/gm, '')
     .replace(/[*_`>|]/g, ' ')
