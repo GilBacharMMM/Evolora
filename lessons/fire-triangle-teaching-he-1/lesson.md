@@ -334,7 +334,7 @@ status: draft 1 (organised by Claude on 2026-12-14 from Gil's two documents, for
 
 - Hint: קראו שוב: מה עולה במעלה הפתיל?
 
-## [QUESTION: open] [LEVEL 2]
+## [QUESTION: open] [LEVEL 3]
 
 מדוע קל יותר להדליק פיסת נייר מאשר גזע עץ גדול?
 
