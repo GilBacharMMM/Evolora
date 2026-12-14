@@ -8,6 +8,7 @@ grade: 7
 creator: גיל בכר
 licence: CC BY-SA 4.0
 type: teaching lesson
+read aloud: yes
 minimum questions per topic: 2 (default; the teacher can change it when assigning)
 status: ready (reviewed by Gil, 2026-11-27)
 ---
