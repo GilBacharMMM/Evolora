@@ -223,16 +223,17 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
     if (!window.confirm(t('follow.sendBackThisConfirm', { name: student.name }))) return
     setSaving(true)
     try {
-      // The teacher's marks and recorded comment go with the answer, so the student sees them above
-      // the new box (D-77). The written comment goes as the note, so it isn't saved twice.
+      // The teacher's marks, written comment and recorded comment go with the answer, so the student
+      // sees them above the new box (D-77, D-139). The comment also goes as the note of the sending back.
       const markupNow = markup && hasMarkup(answer, markup) ? markup : ''
-      if (markupNow || audioBlob) {
+      if (markupNow || audioBlob || comment.trim()) {
         await call('gradeAnswer', {
           classId,
           lessonId,
           studentId: student.id,
           questionId: q.id,
           score: null,
+          comment: comment.trim() || undefined,
           markup: markupNow || undefined,
           audioData: audioBlob ? await blobToBase64(audioBlob) : undefined,
         })

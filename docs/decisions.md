@@ -1444,3 +1444,13 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 4. **Only the lesson's own text** is sent to Google, never anything about students.
 **Reason:** natural-sounding voices at almost no cost, the same on every Chromebook, and checkable by Gil before students hear them.
 **Affects:** REQ-6.18; lessons/README.md (the `read aloud` line); system-design (a new Storage folder)
+
+### D-139: A comment written when sending an answer back stays with the question
+**Date:** 2026-12-15 · **Decided by:** Gil
+**Context:** On the alpha site, 20 open answers were sent back for corrections with a written comment. The comment was saved only as the note of the whole sending back (D-77: "so it isn't saved twice"), which shows at the top of the lesson. The lesson opens at the question, where the comment wasn't shown, and once the student answered again the note disappeared, so students never saw it. REQ-5.14 says the student sees the last answer "with the teacher's marks and comment".
+**Decision:**
+1. "Send back for corrections" on the grading page also saves the written comment on the question, so it is kept with the earlier answer.
+2. Under "Your last answer was:" the student sees the teacher's comment: the one saved on the question, or else the note of the sending back that included this question (so comments sent before this change show too, with no change to saved data).
+3. After the student sends the new answer, the earlier answer and the comment stay visible above it.
+**Reason:** the comment is what the student needs to correct the answer; it must be where the answer is.
+**Affects:** REQ-5.14; the lesson page and the grading page. (D-138 is used by the alpha site's own log.)

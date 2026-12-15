@@ -886,10 +886,12 @@ In either case, a lesson the student is in the middle of isn't stopped.
 - The student sends the new answer once, and it waits for the teacher's grade, as the first time.
 - On the grading page, the teacher sees both answers, one above the other: the last answer with its marks, which can't be changed any more, and the new answer, which the teacher marks up and grades.
 - If it still needs work, the teacher can send it back again; each time is counted (REQ-5.34).
+- **The comment stays with the question (Gil, 2026-12-15, D-139):** the comment the teacher writes when sending the answer back is shown under "Your last answer was:", at the question itself, not only in the notice at the top of the lesson. After the student sends the new answer, the earlier answer and the teacher's comment stay visible above it.
 
 *Acceptance criteria:*
 - [ ] As a teacher, mark up and comment on an open answer, then send it back for corrections. As the student, the question shows "Your last answer was:" with the marks and comment, which can't be edited, and an empty box below.
 - [ ] As the student, send the new answer: it waits for grading, with no second attempt.
+- [ ] As a teacher, write only a comment (no marks) on an open answer and press "Send back for corrections". As the student, the comment shows under "Your last answer was:" at the question; after sending the new answer, the earlier answer and the comment are still there above it (D-139).
 - [ ] As the teacher, the grading page shows the last answer with its marks (not editable) above the new answer, which can be marked up and graded.
 - [ ] After a lesson is sent back for review, the student sees the comments, and new lessons are locked until they open them.
 - [ ] After questions are sent back for corrections, the student can answer those questions again, and the teacher sees the new answers to grade.

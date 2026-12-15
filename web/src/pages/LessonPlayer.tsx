@@ -36,13 +36,15 @@ type Graded = QuestionState & { graded?: boolean; changedByTeacher?: boolean; te
 
 // An open or audio answer sent back for corrections (REQ-5.14, D-77): the student sees their last
 // answer with the teacher's marks and comment, which can't be edited, and then writes a new one.
-function PreviousAnswer({ state }: { state: Graded }) {
+function PreviousAnswer({ state, note, answered }: { state: Graded; note?: string | null; answered?: boolean }) {
+  // The comment saved on the question, or else the note sent with it (D-139).
+  const comment = state.teacherComment || note || null
   const { t } = useTranslation()
   const answer = String(state.attempts?.[state.attempts.length - 1] ?? '')
   return (
     <div className="previous-answer" role="note">
       <span className="teacher-note-title">
-        <Ui>{t('lesson.lastAnswer')}</Ui>
+        <Ui>{answered ? t('lesson.earlierAnswer') : t('lesson.lastAnswer')}</Ui>
       </span>
       {state.audioUrl ? (
         <audio controls src={state.audioUrl} aria-label={t('lesson.lastAnswer')} />
@@ -54,17 +56,19 @@ function PreviousAnswer({ state }: { state: Graded }) {
         </div>
       )}
       {state.teacherAudio && <audio controls src={state.teacherAudio} aria-label={t('audio.teacherComment')} />}
-      {state.teacherComment && (
+      {comment && (
         <>
           <span className="teacher-note-title">
             <Ui>{t('lesson.teacherComment')}</Ui>
           </span>
-          <p dir="auto">{state.teacherComment}</p>
+          <p dir="auto">{comment}</p>
         </>
       )}
-      <p className="previous-answer-next">
-        <Ui>{t('lesson.writeNewAnswer')}</Ui>
-      </p>
+      {!answered && (
+        <p className="previous-answer-next">
+          <Ui>{t('lesson.writeNewAnswer')}</Ui>
+        </p>
+      )}
     </div>
   )
 }
@@ -354,11 +358,14 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
   const finished = lesson !== null && (whole || stop === -1)
   const activeTopic = visible.length ? (visible[visible.length - 1] as Item & { topic?: number }).topic : undefined
 
-  // An open answer sent back for corrections: the last one, with the teacher's marks, above the new box (D-77).
+  // An open answer sent back for corrections: the last one, with the teacher's marks and comment, above
+  // the new box (D-77); it stays above the new answer once that is sent (D-139).
   const previousFor = (q: Question) => {
     const h = progress?.history?.[q.id]
-    if (trying || !h?.length || states[q.id]?.result || (q.kind !== 'open' && q.kind !== 'audio')) return null
-    return <PreviousAnswer state={h[h.length - 1]} />
+    if (trying || !h?.length || (q.kind !== 'open' && q.kind !== 'audio')) return null
+    const sb = progress?.sentBack
+    const note = sb?.mode === 'corrections' && sb.questionIds?.includes(q.id) ? sb.note : null
+    return <PreviousAnswer state={h[h.length - 1]} note={note} answered={!!states[q.id]?.result} />
   }
 
   // Time on the lesson and time away (REQ-5.33): measured for students until the lesson is finished.

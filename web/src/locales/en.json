@@ -253,6 +253,7 @@
     "redoCounts": "You are redoing this lesson. The grade of this redo will replace the earlier one.",
     "redoPractice": "You are redoing this lesson for practice. Your earlier grade stays.",
     "lastAnswer": "Your last answer was:",
+    "earlierAnswer": "Your earlier answer was:",
     "writeNewAnswer": "Write a new answer, based on your teacher's corrections."
   },
   "test": {
