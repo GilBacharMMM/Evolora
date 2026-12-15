@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { backspace, deleteForward, deleteRange, insertText, lettersOf, lettersOfSegments, readMarkupV2, saveMarkup, segmentsFor, toggleHighlight, type Letter } from '../markup'
 
@@ -7,7 +8,10 @@ import { backspace, deleteForward, deleteRange, insertText, lettersOf, lettersOf
 // crossed out; typed letters appear purple and underlined; selecting text shows a "Highlight"
 // button; Ctrl+Z undoes the last change and "Undo all changes" brings back the original. Changes are
 // kept letter by letter. `value` is the saved mark-up ('' when there is none).
-export function TrackChangesBox({ original, value, onChange }: { original: string; value: string; onChange: (v: string) => void }) {
+// `undoInto`: where to show "Undo all changes" (on the grading page, between the question buttons,
+// Gil 2026-12-15); the how-to text shows on hover over a small circle at the box's corner.
+// `moreHelp`: more how-to lines shown in the same circle (the grading page's keyboard keys).
+export function TrackChangesBox({ original, value, onChange, undoInto, moreHelp }: { original: string; value: string; onChange: (v: string) => void; undoInto?: HTMLElement | null; moreHelp?: string }) {
   const { t } = useTranslation()
   const box = useRef<HTMLDivElement>(null)
   const wrap = useRef<HTMLDivElement>(null)
@@ -137,8 +141,20 @@ export function TrackChangesBox({ original, value, onChange }: { original: strin
   }, [])
 
   const changedNow = !!saveMarkup(letters)
+  const undoAll = (
+    <button type="button" className="link-button track-undo" disabled={!changedNow} onClick={() => apply(lettersOf(original), null)}>
+      {t('markup.undoAll')}
+    </button>
+  )
   return (
     <div className="track-wrap" ref={wrap}>
+      <span className="track-help" tabIndex={0} aria-describedby="track-help-text">
+        <span aria-hidden="true">?</span>
+        <span className="track-help-text" id="track-help-text" role="tooltip">
+          <span className="track-help-line">{t('markup.inPlaceHelp')}</span>
+          {moreHelp && <span className="track-help-line">{moreHelp}</span>}
+        </span>
+      </span>
       <div
         ref={box}
         className="track-box marked-answer"
@@ -148,6 +164,7 @@ export function TrackChangesBox({ original, value, onChange }: { original: strin
         role="textbox"
         aria-multiline="true"
         aria-label={t('markup.inPlaceLabel')}
+        aria-describedby="track-help-text"
         spellCheck={false}
         onKeyDown={(e) => {
           if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') {
@@ -171,12 +188,7 @@ export function TrackChangesBox({ original, value, onChange }: { original: strin
           {t('markup.highlight')}
         </button>
       )}
-      <div className="track-bar">
-        <span className="muted small-note">{t('markup.inPlaceHelp')}</span>
-        <button type="button" className="link-button" disabled={!changedNow} onClick={() => apply(lettersOf(original), null)}>
-          {t('markup.undoAll')}
-        </button>
-      </div>
+      {undoInto ? createPortal(undoAll, undoInto) : <div className="track-bar">{undoAll}</div>}
     </div>
   )
 }

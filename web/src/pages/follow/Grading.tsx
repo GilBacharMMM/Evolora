@@ -54,6 +54,8 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ good: boolean; text: string } | null>(null)
   const [mustReturn, setMustReturn] = useState(true)
+  // Where "Undo all changes" shows: between the question buttons (Gil, 2026-12-15).
+  const [undoSlot, setUndoSlot] = useState<HTMLSpanElement | null>(null)
   const rtl = i18n.dir() === 'rtl'
 
   // Written and recorded answers are graded here (REQ-5.12, 6.6).
@@ -316,7 +318,7 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
         ) : (
           q.kind === 'open' && answer ? (
             // The answer itself is where the teacher marks, with track changes (REQ-5.12, D-64).
-            <TrackChangesBox key={`${student.id}-${q.id}`} original={answer} value={markup} onChange={setMarkup} />
+            <TrackChangesBox key={`${student.id}-${q.id}`} original={answer} value={markup} onChange={setMarkup} undoInto={undoSlot} moreHelp={t('follow.keysHint')} />
           ) : (
             <div className="student-answer" dir="auto">
               {answer}
@@ -327,11 +329,13 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
           <button type="button" className="button secondary small" onClick={() => move(-1, 0)} disabled={!canMove(-1, 0)}>
             ↑ {t('follow.prevQuestion')}
           </button>
+          <span className="undo-slot" ref={setUndoSlot} />
           <button type="button" className="button secondary small" onClick={() => move(1, 0)} disabled={!canMove(1, 0)}>
             ↓ {t('follow.nextQuestion')}
           </button>
         </div>
-        <p className="muted small-note">{t('follow.keysHint')}</p>
+        {/* The keyboard keys are in the how-to circle when the answer can be marked up (Gil, 2026-12-15). */}
+        {!(q.kind === 'open' && answer) && <p className="muted small-note">{t('follow.keysHint')}</p>}
       </section>
       <section className="card grading-form">
         <form

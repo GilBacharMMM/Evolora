@@ -69,6 +69,22 @@ try {
   check('the save and send-back buttons are on the grade\'s line', sameLine(saveBox, full) && sameLine(backBox, scoreBox), JSON.stringify({ full, saveBox, backBox }))
   check('"must go over it" is on the comment\'s title line, above the comment box', sameLine(mustBox, titleBox) && mustBox.y < textBox.y)
 
+  // The how-to is a small circle at the answer's corner, shown on hover; "Undo all changes" sits
+  // between the question buttons (Gil, 2026-12-15).
+  const help = tp.locator('.track-help')
+  const tip = tp.locator('.track-help-text')
+  check('the how-to text is hidden until hovering the small circle', (await help.count()) === 1 && !(await tip.isVisible()))
+  await tp.locator('.grading-answer').scrollIntoViewIfNeeded()
+  await tp.screenshot({ path: path.join(ROOT, 'tests/screens/out/grading-compact.png') })
+  await help.hover()
+  check('hovering it shows the how-to and the keyboard keys', (await tip.isVisible()) && /Alt/.test(await tip.innerText()) && (await tp.locator('.grading-answer > .small-note').count()) === 0)
+  await tp.screenshot({ path: path.join(ROOT, 'tests/screens/out/grading-help-hover.png') })
+  await tp.mouse.move(5, 5)
+  const navs = tp.locator('.grading-answer .grading-nav').last()
+  const [prevQ, undoB, nextQ] = await Promise.all([box(navs.locator('button').first()), box(navs.locator('.track-undo')), box(navs.locator('button').last())])
+  const between = (x, a, b) => x > Math.min(a, b) && x < Math.max(a, b)
+  check('"Undo all changes" is between the question buttons', !!undoB && sameLine(undoB, prevQ) && between(undoB.x + undoB.width / 2, prevQ.x + prevQ.width / 2, nextQ.x + nextQ.width / 2))
+
   // Save: confirmation, then the next answer.
   const first = (await who.innerText()).trim()
   await tp.locator('.score-input input').fill('100')
