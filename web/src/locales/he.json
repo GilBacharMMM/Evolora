@@ -517,7 +517,12 @@
     "notInAverage": "שיעור רשות: הציון לא נכלל בממוצע",
     "showInLesson": "הצגת השאלה בשיעור, ליד הדף",
     "closeLessonSide": "סגירת השיעור",
-    "lessonSide": "השיעור, ליד הדגלים האדומים"
+    "lessonSide": "השיעור, ליד הדגלים האדומים",
+    "toGradeTab": "שאלות לבדיקה פתוחות",
+    "answersToGrade_one": "תשובה אחת לבדיקה",
+    "answersToGrade_two": "{{count}} תשובות לבדיקה",
+    "answersToGrade_many": "{{count}} תשובות לבדיקה",
+    "answersToGrade_other": "{{count}} תשובות לבדיקה"
   },
   "library": {
     "search": "חיפוש לפי כותרת",

@@ -497,7 +497,10 @@
     "notInAverage": "Optional lesson: the grade is not in the average",
     "showInLesson": "Show the question in the lesson, beside the page",
     "closeLessonSide": "Close the lesson",
-    "lessonSide": "The lesson, beside the red flags"
+    "lessonSide": "The lesson, beside the red flags",
+    "toGradeTab": "Open questions to grade",
+    "answersToGrade_one": "1 answer to grade",
+    "answersToGrade_other": "{{count}} answers to grade"
   },
   "library": {
     "search": "Search by title",

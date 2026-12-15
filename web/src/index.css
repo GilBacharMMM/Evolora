@@ -3863,3 +3863,56 @@ details.image-source summary {
   width: min(100%, 420px);
   height: 36px;
 }
+
+/* Open questions to grade (REQ-5.41). */
+.to-grade-lesson h2 {
+  font-size: 1.1rem;
+  margin: 0 0 10px;
+}
+
+.to-grade-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.to-grade-question {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--ground);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.to-grade-question:hover,
+.to-grade-question:focus-visible {
+  border-color: var(--primary);
+  background: var(--primary-faint);
+}
+
+.to-grade-number {
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.to-grade-prompt {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.to-grade-count {
+  font-weight: 700;
+  color: var(--primary-dark);
+  white-space: nowrap;
+}

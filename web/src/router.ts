@@ -41,6 +41,7 @@ export type Route =
   | { name: 'teacherGrades'; classId: string }
   | { name: 'teacherManage'; classId: string }
   | { name: 'teacherCourses'; classId: string }
+  | { name: 'teacherToGrade'; classId: string }
   | { name: 'teacherStudent'; classId: string; studentId: string }
   | { name: 'teacherLesson'; classId: string; lessonId: string }
   | { name: 'teacherGrading'; classId: string; lessonId: string }
@@ -68,6 +69,9 @@ export function matchRoute(path: string): Route {
   if (/^\/teacher\/settings\/?$/.test(path)) return { name: 'teacherSettings' }
   const cls = path.match(/^\/teacher\/class\/([\w-]+)\/?$/)
   if (cls) return { name: 'teacherClass', classId: cls[1] }
+  // Open questions to grade (REQ-5.41).
+  const toGrade = path.match(/^\/teacher\/class\/([\w-]+)\/to-grade\/?$/)
+  if (toGrade) return { name: 'teacherToGrade', classId: toGrade[1] }
   const sub = path.match(/^\/teacher\/class\/([\w-]+)\/(grades|manage|courses|student|lesson)(?:\/([\w-]+))?(\/grade)?\/?$/)
   if (sub) {
     const [, classId, kind, id, grade] = sub

@@ -1243,6 +1243,13 @@ Claude's details, for Gil's approval:
 - [ ] On a student's page, press a red-flagged question: the lesson opens beside the page, at that question, and the red flags stay in view.
 - [ ] Press "Close the lesson": the page is back to full width.
 
+**REQ-5.41: Open questions to grade** (Priority 2: should have; Gil, 2026-12-15)
+A fifth tab in the class menu, **"Open questions to grade"**, after "Courses in the class". It lists every question in the class that has answers waiting for the teacher's grade, grouped by lesson, in the class's lesson order: the question's number and the start of its text, and how many answers wait. Pressing a question opens the grading page (REQ-5.12) at the first answer to that question not yet graded. Written and recorded answers in lessons and exams count; an answer sent back for corrections counts again once the student answers it. Students removed from the class aren't counted. When nothing waits, the tab says so.
+
+*Acceptance criteria:*
+- [ ] As a teacher, with two students who answered a written question, the tab shows the lesson, the question, and "2 answers to grade". Pressing the question opens the grading page at one of those answers.
+- [ ] After grading both, the question is gone from the tab; with nothing left, the tab says there is nothing to grade.
+
 ## 6. Student learning
 
 **REQ-6.1: Student home page** (Priority 1: must have)

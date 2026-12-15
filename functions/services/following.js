@@ -559,3 +559,43 @@ async function saveComment(studentId, lessonId, questionId, base64) {
   await file.save(data, { contentType: type, metadata: { metadata: { firebaseStorageDownloadTokens: randomUUID() } } })
   return privateLink(file)
 }
+
+// The class's "Open questions to grade" tab (REQ-5.41, Gil 2026-12-15): every question with answers
+// waiting for the teacher's grade, by lesson in the class's order, with how many wait.
+export const classToGrade = onCallAgreed(async (request) => {
+  const classId = request.data?.classId
+  const { ref, data } = await requireClassTeacher(request.auth, classId)
+  const [work, students] = await Promise.all([classWork(ref), classStudents(ref)])
+  const current = students.filter((s) => !s.removed)
+  const exams = new Set(Object.keys(work.lessons).filter((l) => work.lessons[l].type === 'exam'))
+  const progress = await progressMap(current.flatMap((s) => work.givenTo(s.id).lessonIds.map((l) => [s.id, l])), exams, classId)
+  // Count the waiting answers by lesson and question.
+  const waiting = {}
+  for (const s of current) {
+    for (const l of work.givenTo(s.id).lessonIds) {
+      for (const q of waitingAnswers(progress[progressId(s.id, l)])) {
+        waiting[l] ??= {}
+        waiting[l][q] = (waiting[l][q] || 0) + 1
+      }
+    }
+  }
+  // The class's lesson order: its courses, then lessons given on their own.
+  const order = [...new Set([...work.courses.flatMap((c) => c.order), ...work.assignments.flatMap((a) => a.lessonIds || [])])]
+  const lessonIds = Object.keys(waiting).sort((a, b) => order.indexOf(a) - order.indexOf(b))
+  const lessonSnaps = lessonIds.length ? await db.getAll(...lessonIds.map((l) => db.doc(`lessons/${l}`))) : []
+  const lessons = []
+  for (const [i, l] of lessonIds.entries()) {
+    const lesson = lessonSnaps[i].data()
+    // The questions' numbers and text, from the lesson's current version (as on the grading page).
+    const v = lesson ? (await db.doc(`lessons/${l}/versions/${lesson.currentVersion}`).get()).data() : null
+    const all = (v?.topics || []).flatMap((t) => t.blocks).filter((b) => b.type === 'question')
+    const questions = Object.entries(waiting[l])
+      .map(([id, count]) => {
+        const n = all.findIndex((b) => b.id === id)
+        return { id, number: n >= 0 ? n + 1 : null, prompt: n >= 0 ? String(all[n].prompt || '').replace(/\s+/g, ' ').slice(0, 160) : '', count }
+      })
+      .sort((a, b) => (a.number ?? 1e9) - (b.number ?? 1e9))
+    lessons.push({ lessonId: l, title: lesson?.title || l, language: lesson?.language || 'he', questions })
+  }
+  return { name: data.name, color: data.color || '#0E6B73', element: validElement(data.element), lessons }
+})

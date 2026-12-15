@@ -23,6 +23,7 @@ const CourseEditor = lazyFresh(() => import('./pages/CourseEditor').then((m) => 
 const follow = () => import('./pages/TeacherFollow')
 const ClassDashboard = lazyFresh(() => follow().then((m) => ({ default: m.ClassDashboard })))
 const GradeTable = lazyFresh(() => follow().then((m) => ({ default: m.GradeTable })))
+const ToGrade = lazyFresh(() => follow().then((m) => ({ default: m.ToGrade })))
 const StudentPage = lazyFresh(() => follow().then((m) => ({ default: m.StudentPage })))
 const LessonResultsPage = lazyFresh(() => follow().then((m) => ({ default: m.LessonResultsPage })))
 const GradingPage = lazyFresh(() => follow().then((m) => ({ default: m.GradingPage })))
@@ -138,6 +139,7 @@ function Screens() {
     case 'teacherGrades':
     case 'teacherManage':
     case 'teacherCourses':
+    case 'teacherToGrade':
     case 'teacherStudent':
     case 'teacherLesson':
     case 'teacherGrading': {
@@ -152,6 +154,8 @@ function Screens() {
           <TeacherClass key={key} classId={route.classId} />
         ) : route.name === 'teacherCourses' ? (
           <TeacherCourses key={key} classId={route.classId} />
+        ) : route.name === 'teacherToGrade' ? (
+          <ToGrade key={key} classId={route.classId} />
         ) : route.name === 'teacherStudent' ? (
           <StudentPage key={key} classId={route.classId} studentId={route.studentId} />
         ) : route.name === 'teacherLesson' ? (

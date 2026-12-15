@@ -68,10 +68,12 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
   const isGraded = (p: { q: number; s: number }) => !!students[p.s]?.states[questions[p.q].id]?.graded
   const gradedCount = all.filter(isGraded).length
 
-  // Start at the first answer not yet graded.
+  // Start at the first answer not yet graded; from "Open questions to grade" (REQ-5.41), the first
+  // one to that question.
   useEffect(() => {
     if (pos || !all.length) return
-    setPos(all.find((p) => !isGraded(p)) || all[0])
+    const wanted = window.location.hash.match(/^#question-([\w-]+)$/)?.[1]
+    setPos((wanted && all.find((p) => !isGraded(p) && questions[p.q].id === wanted)) || all.find((p) => !isGraded(p)) || all[0])
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [all, pos])
 

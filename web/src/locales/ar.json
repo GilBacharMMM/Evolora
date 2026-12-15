@@ -537,7 +537,14 @@
     "notInAverage": "درس اختياري: العلامة لا تُحسب في المعدل",
     "showInLesson": "عرض السؤال في الدرس، بجانب الصفحة",
     "closeLessonSide": "إغلاق الدرس",
-    "lessonSide": "الدرس، بجانب الأعلام الحمراء"
+    "lessonSide": "الدرس، بجانب الأعلام الحمراء",
+    "toGradeTab": "أسئلة مفتوحة للتصحيح",
+    "answersToGrade_zero": "لا إجابات للتصحيح",
+    "answersToGrade_one": "إجابة واحدة للتصحيح",
+    "answersToGrade_two": "إجابتان للتصحيح",
+    "answersToGrade_few": "{{count}} إجابات للتصحيح",
+    "answersToGrade_many": "{{count}} إجابة للتصحيح",
+    "answersToGrade_other": "{{count}} إجابة للتصحيح"
   },
   "library": {
     "search": "البحث حسب العنوان",
