@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { givenByName, isOptionalLevel, lessonLevelOf, level3DueFlags, notForLevel, optionalCell, orderWithout, questionLevel } from './levels.js'
+import { START_LEVEL, studentLevelOf, givenByName, isOptionalLevel, lessonLevelOf, level3DueFlags, notForLevel, optionalCell, orderWithout, questionLevel } from './levels.js'
 
 test('a lesson with no level written is level 1 (REQ-4.32, D-109)', () => {
   assert.equal(lessonLevelOf(undefined), 1)
@@ -59,4 +59,13 @@ test('level 3 lessons are optional: cells and red flags at the due date (D-120, 
   assert.equal(level3DueFlags([{ ...base, skipped: true }], none, 2000).length, 0)
   assert.equal(level3DueFlags([{ ...base, excused: true }], none, 2000).length, 0)
   assert.equal(level3DueFlags([base], () => true, 2000).length, 0, 'one flag per student and lesson, ever')
+})
+
+test('a student whose level a teacher never set is level 2, not 1 (REQ-5.18)', () => {
+  assert.equal(START_LEVEL, 2)
+  assert.equal(studentLevelOf(null), 2)
+  assert.equal(studentLevelOf({}), 2)
+  assert.equal(studentLevelOf({ level: 7 }), 2)
+  assert.equal(studentLevelOf({ level: 1 }), 1)
+  assert.equal(studentLevelOf({ level: 3 }), 3)
 })

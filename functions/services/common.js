@@ -8,7 +8,7 @@ import { setGlobalOptions } from 'firebase-functions/v2'
 import { randomUUID } from 'node:crypto'
 import { commonRemovals, judge, lessonGrade, NO_REMOVALS, receives, topicMinimum, examBlanks, validBlanks, examSort, validSort, withSortStarts } from '../check.js'
 import { optionalLineLessons } from '../courses.js'
-import { givenByName, isOptionalLevel, lessonLevelOf, notForLevel, questionLevel } from '../levels.js'
+import { givenByName, isOptionalLevel, lessonLevelOf, notForLevel, questionLevel, studentLevelOf } from '../levels.js'
 import { applyLocks, classLessons, lessonAccess, neededIds, NO_PROGRESS, progressFromSummary } from '../shared/classwork.ts'
 
 // "public" lets the website reach the service; every call still checks who is signed in.
@@ -100,7 +100,7 @@ async function studentLesson(auth, lesson, lessonId) {
   const levelOf = Object.fromEntries(
     shared.map((c, i) => {
       const s = classLevelSnaps[i]
-      return [c, s.exists && [1, 2, 3].includes(s.data().level) ? s.data().level : 2]
+      return [c, studentLevelOf(s.exists ? s.data() : null)]
     }),
   )
   const removalOf = Object.fromEntries(shared.map((c, i) => [c, removalSnaps[i].exists ? removalSnaps[i].data() : {}]))
@@ -286,9 +286,9 @@ async function classWork(classRef) {
 
 async function classStudents(classRef) {
   const [list, levels] = await Promise.all([classRef.collection('students').get(), classRef.collection('levels').get()])
-  const levelOf = Object.fromEntries(levels.docs.map((d) => [d.id, d.data().level]))
+  const levelOf = Object.fromEntries(levels.docs.map((d) => [d.id, studentLevelOf(d.data())]))
   return list.docs
-    .map((d) => ({ id: d.id, name: d.data().name || '', email: d.data().email || '', removed: d.data().removed === true, level: levelOf[d.id] ?? 2 }))
+    .map((d) => ({ id: d.id, name: d.data().name || '', email: d.data().email || '', removed: d.data().removed === true, level: levelOf[d.id] ?? studentLevelOf(null) }))
     .sort((a, b) => a.name.localeCompare(b.name))
 }
 
@@ -374,7 +374,7 @@ async function studentClasses(uid, { lessons: withLessons = true } = {}) {
         .map((a) => ({ ...a, createdAt: toMillis(a.createdAt) || 0 }))
         .sort((a, b) => a.createdAt - b.createdAt)
       const openings = os ? os.docs.map((d) => d.data()).filter(forMe) : []
-      return { classId: c, assignments, openedEarly: new Set(openings.map((o) => o.lessonId)), studentLevel: lv.exists && [1, 2, 3].includes(lv.data().level) ? lv.data().level : 2 }
+      return { classId: c, assignments, openedEarly: new Set(openings.map((o) => o.lessonId)), studentLevel: studentLevelOf(lv.exists ? lv.data() : null) }
     }),
   )
   // The lessons skipped for the student, per class (REQ-4.32, D-109): above their level there, not

@@ -2,6 +2,16 @@
 // A lesson's level is saved by the loading program in lessonLevels/{lessonId}, never in the lesson
 // itself, as students can read lessons and must never learn a lesson's level (REQ-5.18).
 
+// Every student starts at level 2 in each class, until a teacher changes it (REQ-5.18). The
+// checking service and Claude's tools read levels with this rule, so a report never counts a
+// student whose level wasn't set as level 1.
+export const START_LEVEL = 2
+
+// A student's level in a class from their classes/{classId}/levels/{uid} document.
+export function studentLevelOf(data) {
+  return data && [1, 2, 3].includes(data.level) ? data.level : START_LEVEL
+}
+
 // A lesson's level from its lessonLevels document: 2 or 3, otherwise 1 (no level written, D-109).
 export function lessonLevelOf(data) {
   return data && [2, 3].includes(data.level) ? data.level : 1

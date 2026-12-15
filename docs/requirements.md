@@ -929,6 +929,7 @@ The suggestions are checked every time the class dashboard is opened, and appear
 *Acceptance criteria:*
 - [ ] On the class list, a teacher sees each student's level and can change it.
 - [ ] A new student in the class is at level 2.
+- [ ] A level 2 student answers a level 2 question wrong and has another try left; the teacher lowers them to level 1. The student can still try that question again and go on; the next level 2 questions don't appear.
 - [ ] In a class of 20 test students at level 2, each with 4 graded lessons, the dashboard suggests level 1 for the 2 lowest averages and level 3 for the 2 highest, each with the reason written next to it, and nothing changes until the teacher accepts.
 - [ ] A student 2 lessons ahead of the class average in a course is suggested one level up, with the course named in the reason.
 - [ ] A student among the 10% with the most red flags in the last 4 weeks is suggested one level down.

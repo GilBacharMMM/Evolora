@@ -2,6 +2,8 @@
 // from the cloud plumbing so they can be tested, and kept in one place so they can be changed after
 // trying them (REQ-5.10).
 
+import { START_LEVEL } from './levels.js'
+
 // How far behind (or ahead of) the middle of the class a student must be, in lessons, to show
 // orange (or a star). "More than 1 lesson" (REQ-5.10).
 export const BEHIND_BY = 1
@@ -175,7 +177,7 @@ export function levelSuggestions(students, courses) {
     const down = r.some((x) => x.why === 'gradesBottom' || x.why === 'behind' || x.why === 'flags')
     if (up && down) out[s.id] = { mixed: r }
     else {
-      const level = (s.level || 2) + (up ? 1 : -1)
+      const level = (s.level || START_LEVEL) + (up ? 1 : -1)
       if (level >= 1 && level <= 3) out[s.id] = { level, reasons: r }
     }
   }

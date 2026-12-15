@@ -7,7 +7,7 @@ import { getStorage } from 'firebase-admin/storage'
 import { AUTO_KINDS, answerCheckAgain, answerMain, editOpen, checkAgainLeft, isFinished, lessonFinished, lessonGrade, NO_REMOVALS, readRemovals, receives, topicMinimum } from '../check.js'
 import { gradesShown, withoutGrades } from '../dashboard.js'
 import { applyTimeReport, awayLimit, validReport } from '../time.js'
-import { questionLevel } from '../levels.js'
+import { questionLevel, studentLevelOf } from '../levels.js'
 import { access, classStudents, db, findQuestion, lessonForStudent, lessonLevels, lessonVersion, onCallAgreed, plain, privateLink, progressId, progressMap, removalsFor, requireClassTeacher, requireOpen, requireTeacher, studentClasses, studentLesson, toMillis, validId, withSorting } from './common.js'
 
 // The student's level for a lesson (REQ-5.18, 6.10): their level in the classes the lesson is
@@ -33,7 +33,7 @@ async function minimumFor(uid, classIds, lessonId, lesson) {
 async function levelFor(uid, classIds, lessonId = null) {
   if (!classIds.length) return 3
   const snaps = await db.getAll(...classIds.map((c) => db.doc(`classes/${c}/levels/${uid}`)))
-  const own = Math.max(...snaps.map((s) => (s.exists && [1, 2, 3].includes(s.data().level) ? s.data().level : 2)))
+  const own = Math.max(...snaps.map((s) => studentLevelOf(s.exists ? s.data() : null)))
   return lessonId ? questionLevel(own, (await lessonLevels([lessonId]))[lessonId]) : own
 }
 
@@ -82,7 +82,9 @@ export const answer = onCallAgreed({ enforceAppCheck: false }, async (request) =
     const { q, topic } = found
     // A recorded answer is a file the student uploaded to their own place in file storage (REQ-6.6).
     if (q.kind === 'audio' && !checkAgain && !(typeof value === 'string' && value.startsWith(`recordings/${uid}/${lessonId}/${questionId}/`) && !value.includes('..'))) throw new HttpsError('invalid-argument', 'invalid-answer')
-    if (!receives(q, maxLevel)) throw new HttpsError('failed-precondition', 'Not one of your questions.')
+    // A level lowered while the student is in the middle of a question applies from the next question
+    // (REQ-5.18): a question they already started stays theirs, as their page still shows it.
+    if (!receives(q, maxLevel) && !progress?.questions?.[questionId]) throw new HttpsError('failed-precondition', 'Not one of your questions.')
     // A question the teacher removed for the class is not asked (REQ-5.36).
     if (removals.questions.has(questionId)) throw new HttpsError('failed-precondition', 'removed')
     const secret = secretData.questions[questionId] || {}
