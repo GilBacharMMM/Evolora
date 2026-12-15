@@ -288,7 +288,8 @@
       "emptyAnswer": "Write your answer first.",
       "offline": "No internet connection: your answer wasn't sent. Try again when you're connected.",
       "failed": "Something went wrong, and your answer wasn't sent. Please try again.",
-      "locked": "This lesson is locked now, so your answer wasn't sent. Go back to your class page to see why."
+      "locked": "This lesson is locked now, so your answer wasn't sent. Go back to your class page to see why.",
+      "checkedMeanwhile": "Your teacher has already checked this answer, so it can't be edited. Reload the page to see the check."
     },
     "editAnswer": "Edit the answer",
     "saveEdit": "Save the answer",
@@ -500,7 +501,8 @@
     "lessonSide": "The lesson, beside the red flags",
     "toGradeTab": "Open questions to grade",
     "answersToGrade_one": "1 answer to grade",
-    "answersToGrade_other": "{{count}} answers to grade"
+    "answersToGrade_other": "{{count}} answers to grade",
+    "answerChanged": "The student changed the answer since this page loaded. The new answer is shown now; the marks on the old one were removed. The grade and comment you wrote stay."
   },
   "library": {
     "search": "Search by title",

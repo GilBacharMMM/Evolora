@@ -15,7 +15,7 @@ export type { QuestionState }
 // 2 attempts, a hint after the 1st wrong answer, the full solution after the 2nd, then a
 // check-again question (REQ-4.16, 4.17, 4.22, 6.3). Open questions are saved for the teacher.
 
-type Problem = 'notNumber' | 'chooseOne' | 'offline' | 'failed' | 'emptyAnswer' | 'locked' | null
+type Problem = 'notNumber' | 'chooseOne' | 'offline' | 'failed' | 'emptyAnswer' | 'locked' | 'checkedMeanwhile' | null
 
 function problemOf(e: unknown): Problem {
   const code = (e as { code?: string }).code || ''
@@ -226,6 +226,13 @@ export function QuestionCard({
       onState({ ...(state as QuestionState), ...r.data.state })
       setEditing(null)
     } catch (err) {
+      const message = (err as { message?: string }).message || ''
+      // The teacher checked the answer meanwhile (D-140): it can't be edited any more.
+      if (/^checked/.test(message)) {
+        setEditing(null)
+        return setProblem('checkedMeanwhile')
+      }
+      if (/^invalid-answer/.test(message)) return setProblem('emptyAnswer')
       setProblem(problemOf(err))
     } finally {
       setBusy(false)

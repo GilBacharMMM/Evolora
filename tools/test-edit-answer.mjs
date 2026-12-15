@@ -71,7 +71,13 @@ try {
   check('after reloading, the page shows the last text', (await box.inputValue()) === 'Third text.')
   const r = await as('test-teacher-1', ({ call }) => call('lessonResults', { classId: CLASS, lessonId: LESSON }))
   check('the teacher sees only the last text', r.students.find((s) => s.id === STUDENT)?.states?.[q.id]?.attempts?.[0] === 'Third text.')
+  // The teacher checks it while the student is editing: saving says so plainly (QA 2026-12-15).
+  await edit.click()
+  await box.fill('Too late.')
   await as('test-teacher-1', ({ call }) => call('gradeAnswer', { classId: CLASS, lessonId: LESSON, studentId: STUDENT, questionId: q.id, score: null, comment: 'Seen.' }))
+  await card.locator('.save-edit').click()
+  await card.locator('.answer-problem').waitFor({ timeout: 20000 })
+  check('saving after the teacher checked it says the teacher already checked it', /already checked|כבר בדק|صحّح/.test(await card.locator('.answer-problem').innerText()))
   await page.reload()
   await box.waitFor({ timeout: 30000 })
   await page.waitForTimeout(1500)

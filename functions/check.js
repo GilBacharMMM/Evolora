@@ -411,6 +411,13 @@ export function lessonFinished(version, questionStates, topics = {}, minimum = 0
 // A written answer can be edited until the teacher checks it (Gil, 2026-12-15, D-140): it is waiting
 // for the teacher, and the teacher hasn't graded, marked up or commented on it. The new text
 // replaces the old one; no earlier versions are kept.
+// Whether a written answer differs from the text the teacher's page showed (`seen`); no `seen`
+// (older pages, other question kinds) means no check.
+export function answerChanged(state, seen) {
+  if (typeof seen !== 'string' || !state?.attempts?.length) return false
+  return String(state.attempts[state.attempts.length - 1]) !== seen
+}
+
 export function canEditOpen(state) {
   return !!state && state.result === 'pending' && !state.graded && !state.markup && !state.teacherComment && !state.teacherAudio && (state.attempts?.length ?? 0) > 0
 }

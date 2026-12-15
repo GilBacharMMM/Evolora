@@ -6,7 +6,7 @@ import { HttpsError } from 'firebase-functions/v2/https'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import { getStorage } from 'firebase-admin/storage'
 import { randomUUID } from 'node:crypto'
-import { lessonGrade, sendBackForCorrections, teacherScore } from '../check.js'
+import { answerChanged, lessonGrade, sendBackForCorrections, teacherScore } from '../check.js'
 import { averageGrade, coursePosition, dueFor, lateGrade, lessonCell, levelSuggestions, median, SUGGEST_FLAGS_WINDOW_MS, notMastered, sentBackLimit, sentBackTotals, studentStatus, toCsv, waitingAnswers } from '../dashboard.js'
 import { awayALot, awayLimit, timeSummary } from '../time.js'
 import { validElement } from '../classcode.js'
@@ -314,7 +314,7 @@ export const lessonResults = onCallAgreed(async (request) => {
 })
 
 export const gradeAnswer = onCallAgreed(async (request) => {
-  const { classId, lessonId, studentId, questionId, score, comment, markup, audioData } = request.data || {}
+  const { classId, lessonId, studentId, questionId, score, comment, markup, audioData, seen } = request.data || {}
   await requireClassTeacher(request.auth, classId)
   if (![lessonId, studentId, questionId].every(validId)) throw new HttpsError('invalid-argument', 'Missing details.')
   // Exam answers are graded in the exam results (REQ-4.26).
@@ -326,6 +326,9 @@ export const gradeAnswer = onCallAgreed(async (request) => {
     const snap = await tx.get(ref)
     if (!snap.exists || !(snap.data().classIds || []).includes(classId)) throw new HttpsError('not-found', 'No such answer in this class.')
     const p = snap.data()
+    // The student may have edited the answer since the grading page showed it (D-140): the grade and
+    // marks are for the text the teacher saw, so a changed answer is refused and shown again.
+    if (answerChanged(p.questions?.[questionId], seen)) throw new HttpsError('failed-precondition', 'answer-changed')
     const outcome = teacherScore(p.questions?.[questionId], score, comment, markup)
     if (outcome.invalid) throw new HttpsError('invalid-argument', 'invalid-grade')
     if (teacherAudio) outcome.state.teacherAudio = teacherAudio
@@ -420,7 +423,7 @@ export const level3FlagsHourly = onSchedule({ schedule: '10 * * * *', timeZone: 
 //   studentDetails({ classId, studentId })                              not yet mastered, notes
 
 export const sendBack = onCallAgreed(async (request) => {
-  const { classId, lessonId, studentId, mode, questionIds, note, mustReturn = true } = request.data || {}
+  const { classId, lessonId, studentId, mode, questionIds, note, mustReturn = true, seen, questionComment } = request.data || {}
   await requireClassTeacher(request.auth, classId)
   if (![lessonId, studentId].every(validId) || !['review', 'corrections'].includes(mode)) throw new HttpsError('invalid-argument', 'Missing details.')
   const ids = mode === 'corrections' ? questionIds : []
@@ -441,7 +444,17 @@ export const sendBack = onCallAgreed(async (request) => {
     }
     const version = (await tx.get(db.doc(`lessons/${lessonId}/versions/${p.version}`))).data()
     const topicOf = (id) => version.topics.find((t) => t.blocks.some((b) => b.type === 'question' && b.id === id))?.number ?? null
+    if (ids.length === 1 && answerChanged(p.questions?.[ids[0]], seen)) throw new HttpsError('failed-precondition', 'answer-changed')
     const r = sendBackForCorrections(p, ids, topicOf)
+    // From the grading page, the comment is this answer's own (D-139): it is saved with the answer in
+    // the same step, and a comment the teacher deleted is gone.
+    if (questionComment === true && r.sent.length === 1) {
+      const list = r.history[r.sent[0]]
+      const last = { ...list[list.length - 1] }
+      if (text) last.teacherComment = text
+      else delete last.teacherComment
+      list[list.length - 1] = last
+    }
     if (!r.sent.length) throw new HttpsError('invalid-argument', 'None of these questions were answered.')
     sentBackNow.questionIds = r.sent
     tx.update(ref, {
@@ -571,9 +584,13 @@ export const classToGrade = onCallAgreed(async (request) => {
   const progress = await progressMap(current.flatMap((s) => work.givenTo(s.id).lessonIds.map((l) => [s.id, l])), exams, classId)
   // Count the waiting answers by lesson and question.
   const waiting = {}
+  // The lesson versions the students have, so questions of older versions get their number too.
+  const versionsOf = {}
   for (const s of current) {
     for (const l of work.givenTo(s.id).lessonIds) {
-      for (const q of waitingAnswers(progress[progressId(s.id, l)])) {
+      const pr = progress[progressId(s.id, l)]
+      if (pr?.version) (versionsOf[l] ??= new Set()).add(pr.version)
+      for (const q of waitingAnswers(pr)) {
         waiting[l] ??= {}
         waiting[l][q] = (waiting[l][q] || 0) + 1
       }
@@ -586,9 +603,14 @@ export const classToGrade = onCallAgreed(async (request) => {
   const lessons = []
   for (const [i, l] of lessonIds.entries()) {
     const lesson = lessonSnaps[i].data()
-    // The questions' numbers and text, from the lesson's current version (as on the grading page).
-    const v = lesson ? (await db.doc(`lessons/${l}/versions/${lesson.currentVersion}`).get()).data() : null
-    const all = (v?.topics || []).flatMap((t) => t.blocks).filter((b) => b.type === 'question')
+    // The questions' numbers and text, numbered as on the grading page: the current version's
+    // questions first, then those found only in older versions the students have.
+    const versions = lesson ? [...new Set([lesson.currentVersion, ...(versionsOf[l] || [])])] : []
+    const all = []
+    for (const ver of versions) {
+      const v = (await db.doc(`lessons/${l}/versions/${ver}`).get()).data()
+      for (const b of (v?.topics || []).flatMap((t) => t.blocks)) if (b.type === 'question' && !all.some((x) => x.id === b.id)) all.push(b)
+    }
     const questions = Object.entries(waiting[l])
       .map(([id, count]) => {
         const n = all.findIndex((b) => b.id === id)

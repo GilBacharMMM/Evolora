@@ -1452,6 +1452,7 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 1. "Send back for corrections" on the grading page also saves the written comment on the question, so it is kept with the earlier answer.
 2. Under "Your last answer was:" the student sees the teacher's comment: the one saved on the question, or else the note of the sending back that included this question (so comments sent before this change show too, with no change to saved data).
 3. After the student sends the new answer, the earlier answer and the comment stay visible above it.
+4. From the grading page, the comment is saved with the answer in the same step as sending it back; a comment the teacher deleted before sending back is gone (QA, 2026-12-15).
 **Reason:** the comment is what the student needs to correct the answer; it must be where the answer is.
 **Affects:** REQ-5.14; the lesson page and the grading page. (D-138 is used by the alpha site's own log.)
 
@@ -1463,6 +1464,7 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 2. The new text replaces the old one: no earlier versions are kept.
 3. "Checked" means the teacher graded it, marked it up, or wrote or recorded a comment on it. From then on it can't be edited; changes go through sending it back for corrections (D-77).
 4. The checking service enforces this (a new service, editAnswer), not only the page.
+4a. If the student changes the answer while the teacher has it open on the grading page, saving a grade or sending it back is refused; the page loads the new answer, drops the marks made on the old text, and says so (QA and code review, 2026-12-15).
 5. Exams: answers can be changed until the exam is handed in, as before (D-99). After hand-in they are final, even before the teacher grades them (Gil, 2026-12-15).
 **Reason:** fixing your own answer before the teacher reads it is normal, and costs the teacher nothing.
 **Affects:** REQ-4.4; the lesson page; the checking service.

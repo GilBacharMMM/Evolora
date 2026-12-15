@@ -84,7 +84,7 @@ export const answer = onCallAgreed({ enforceAppCheck: false }, async (request) =
     if (q.kind === 'audio' && !checkAgain && !(typeof value === 'string' && value.startsWith(`recordings/${uid}/${lessonId}/${questionId}/`) && !value.includes('..'))) throw new HttpsError('invalid-argument', 'invalid-answer')
     // A level lowered while the student is in the middle of a question applies from the next question
     // (REQ-5.18): a question they already started stays theirs, as their page still shows it.
-    if (!receives(q, maxLevel) && !progress?.questions?.[questionId]) throw new HttpsError('failed-precondition', 'Not one of your questions.')
+    if (!receives(q, maxLevel) && !progress?.questions?.[questionId] && !progress?.history?.[questionId]) throw new HttpsError('failed-precondition', 'Not one of your questions.')
     // A question the teacher removed for the class is not asked (REQ-5.36).
     if (removals.questions.has(questionId)) throw new HttpsError('failed-precondition', 'removed')
     const secret = secretData.questions[questionId] || {}
@@ -182,6 +182,7 @@ export const answer = onCallAgreed({ enforceAppCheck: false }, async (request) =
 // Editing a written answer the teacher hasn't checked yet (Gil, 2026-12-15, D-140): as often as the
 // student likes; the new text replaces the old one.
 export const editAnswer = onCallAgreed(async (request) => {
+  if (!request.auth) throw new HttpsError('unauthenticated', 'Sign in first.')
   const { lessonId, questionId, value } = request.data || {}
   if (!validId(lessonId) || !validId(questionId)) throw new HttpsError('invalid-argument', 'Missing lesson or question.')
   const lessonRef = db.doc(`lessons/${lessonId}`)

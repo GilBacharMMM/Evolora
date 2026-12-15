@@ -375,6 +375,10 @@ export const addTeacher = onCallAgreed(async (request) => {
     if (e && e.code === 'auth/user-not-found') return { result: 'notSignedIn' }
     throw e
   }
+  // Only an account whose address is proven (verified, or a Google sign-in): otherwise a student could
+  // make an unverified password account with a teacher's address before the teacher first signs
+  // in, and be added in their place (REQ-5.5, code review 2026-12-15).
+  if (!account.emailVerified && !(account.providerData || []).some((p) => p.providerId === 'google.com')) return { result: 'notSignedIn' }
   const user = await db.doc(`users/${account.uid}`).get()
   if (!user.exists) return { result: 'notSignedIn' }
   if ((data.teacherIds || []).includes(user.id)) return { result: 'already' }

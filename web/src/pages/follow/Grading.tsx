@@ -38,12 +38,15 @@ function PreviousOnGrading({ prev }: { prev: { answer: string; markup: string | 
   )
 }
 
+// The student changed the answer after this page loaded it (D-140).
+const changedMeanwhile = (e: unknown) => /^answer-changed/.test((e as { message?: string })?.message || '')
+
 // The grading page (REQ-5.12, 5.13 written comments): one open answer at a time, with the
 // question and grading instructions above it. Sideways = same question, next or previous student
 // (following the reading direction); up and down = next or previous question. Alt + arrows too.
 export function GradingPage({ classId, lessonId }: { classId: string; lessonId: string }) {
   const { t, i18n } = useTranslation()
-  const { data, failed, setData } = useResults(classId, lessonId)
+  const { data, failed, setData, reload } = useResults(classId, lessonId)
   const [pos, setPos] = useState<{ q: number; s: number } | null>(null)
   const [score, setScore] = useState<string>('')
   const [comment, setComment] = useState('')
@@ -101,6 +104,13 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
   // Saving: from "Save the grade", and by itself when moving to another student or question with
   // something changed (Gil, D-68). A comment without a grade is saved too; a grade that isn't a
   // number from 0 to 100 stops the move and says so.
+  // The answer was changed by the student meanwhile: load it again, drop the marks made on the old
+  // text, and say so (D-140). The grade and comment typed so far stay.
+  const reloadChanged = useCallback(async () => {
+    setMarkup('')
+    await reload()
+    setMessage({ good: false, text: t('follow.answerChanged') })
+  }, [reload, t])
   const latest = useRef({ pos, students, questions, score, comment, markup, audioBlob, removeAudio })
   latest.current = { pos, students, questions, score, comment, markup, audioBlob, removeAudio }
   const persist = useCallback(
@@ -139,6 +149,8 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
           comment: L.comment,
           markup: markupNow,
           audioData: L.audioBlob ? await blobToBase64(L.audioBlob) : L.removeAudio ? '' : undefined,
+          // The text the teacher saw: refused if the student changed it meanwhile (D-140).
+          seen: q.kind === 'open' ? answer : undefined,
         })
         setData((d) =>
           d && {
@@ -152,14 +164,18 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
         )
         setMessage({ good: true, text: t('follow.saved') })
         return true
-      } catch {
+      } catch (e) {
+        if (changedMeanwhile(e)) {
+          await reloadChanged()
+          return false
+        }
         setMessage({ good: false, text: t('teacher.actionFailed') })
         return false
       } finally {
         setSaving(false)
       }
     },
-    [classId, lessonId, setData, t],
+    [classId, lessonId, setData, t, reloadChanged],
   )
   // Before an automatic sign-out, a grade or comment being written is saved (REQ-3.5).
   useBeforeSignOut(() => persist(true))
@@ -242,19 +258,20 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
       // The teacher's marks, written comment and recorded comment go with the answer, so the student
       // sees them above the new box (D-77, D-139). The comment also goes as the note of the sending back.
       const markupNow = markup && hasMarkup(answer, markup) ? markup : ''
-      if (markupNow || audioBlob || comment.trim()) {
+      if (markupNow || audioBlob) {
         await call('gradeAnswer', {
           classId,
           lessonId,
           studentId: student.id,
           questionId: q.id,
           score: null,
-          comment: comment.trim() || undefined,
           markup: markupNow || undefined,
           audioData: audioBlob ? await blobToBase64(audioBlob) : undefined,
+          seen: q.kind === 'open' ? answer : undefined,
         })
       }
-      await call('sendBack', { classId, lessonId, studentId: student.id, mode: 'corrections', questionIds: [q.id], note: comment, mustReturn })
+      // The comment is saved with the answer in the same step (D-139); a deleted one is gone.
+      await call('sendBack', { classId, lessonId, studentId: student.id, mode: 'corrections', questionIds: [q.id], note: comment, mustReturn, questionComment: true, seen: q.kind === 'open' ? answer : undefined })
       const next = nextToCheck()
       setMessage({ good: true, text: t('follow.sentBack.corrections') + '.' })
       await new Promise((ok) => window.setTimeout(ok, CONFIRM_MS))
@@ -262,7 +279,11 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
       setData((d) => d && { ...d, students: d.students.map((s) => (s.id === student.id ? { ...s, states: Object.fromEntries(Object.entries(s.states).filter(([id]) => id !== q.id)) } : s)) })
       setPos(next)
       setMessage(null)
-    } catch {
+    } catch (e) {
+      if (changedMeanwhile(e)) {
+        await reloadChanged()
+        return
+      }
       setMessage({ good: false, text: t('teacher.actionFailed') })
     } finally {
       setSaving(false)
@@ -318,7 +339,7 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
         ) : (
           q.kind === 'open' && answer ? (
             // The answer itself is where the teacher marks, with track changes (REQ-5.12, D-64).
-            <TrackChangesBox key={`${student.id}-${q.id}`} original={answer} value={markup} onChange={setMarkup} undoInto={undoSlot} moreHelp={t('follow.keysHint')} />
+            <TrackChangesBox key={`${student.id}-${q.id}-${answer}`} original={answer} value={markup} onChange={setMarkup} undoInto={undoSlot} moreHelp={t('follow.keysHint')} />
           ) : (
             <div className="student-answer" dir="auto">
               {answer}

@@ -339,11 +339,13 @@ async function lessonForStudent(auth, lessonId) {
   const { v } = await lessonVersion(lessonId, lesson, version)
   if (!v) throw new HttpsError('not-found', 'No such lesson version.')
   const answered = p.exists ? p.data().questions || {} : {}
+  // Answers sent back for corrections are kept in history: the question is still the student's.
+  const history = p.exists ? p.data().history || {} : {}
   // Each topic's minimum for the class, lowered when the teacher removed questions (REQ-5.36).
   const minimumByTopic = Object.fromEntries(v.topics.map((t) => [t.number, topicMinimum(t, minimum, removals)]))
   // Levels don't apply in exams. A question already answered stays (a level lowered later applies
   // from the next question). Questions removed for the class are hidden, answered or not (REQ-5.36).
-  const byLevel = (b) => maxLevel < 3 && lesson.type !== 'exam' && !receives(b, maxLevel) && !answered[b.id]
+  const byLevel = (b) => maxLevel < 3 && lesson.type !== 'exam' && !receives(b, maxLevel) && !answered[b.id] && !history[b.id]
   const hidden = v.topics.flatMap((t) => t.blocks.filter((b) => b.type === 'question' && (byLevel(b) || removals.questions.has(b.id))).map((b) => b.id))
   return { lesson, classIds, version, v, hidden, minimum, minimumByTopic }
 }

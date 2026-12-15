@@ -744,7 +744,7 @@ A teacher sees the list of students in a class and can remove a student.
 - [ ] A removed student no longer sees the class, but their past work is kept for the teacher.
 
 **REQ-5.5: Co-teachers** (Priority 1: must have; raised by Gil on 2026-11-23, D-66)
-A teacher can add other teachers **of the same school** (REQ-2.5) to a class. All teachers of a class have the same permissions. The added teacher is found by the account they sign in with, never by an email address saved in someone's profile, so nobody (a student, for example) can be added in a teacher's place (QA review, 2026-12-14). When two teachers change the same thing (for example, a grade or a due date), the last change counts.
+A teacher can add other teachers **of the same school** (REQ-2.5) to a class. All teachers of a class have the same permissions. The added teacher is found by the account they sign in with, never by an email address saved in someone's profile, so nobody (a student, for example) can be added in a teacher's place (QA review, 2026-12-14). That account's address must be proven (a Google sign-in, or a verified address), so nobody can make an account with a teacher's address before the teacher first signs in (code review, 2026-12-15). When two teachers change the same thing (for example, a grade or a due date), the last change counts.
 
 *Acceptance criteria:*
 - [ ] Teacher A adds Teacher B to a class; Teacher B sees the class and can do everything Teacher A can.
@@ -887,6 +887,7 @@ In either case, a lesson the student is in the middle of isn't stopped.
 - The student sends the new answer once, and it waits for the teacher's grade, as the first time.
 - On the grading page, the teacher sees both answers, one above the other: the last answer with its marks, which can't be changed any more, and the new answer, which the teacher marks up and grades.
 - If it still needs work, the teacher can send it back again; each time is counted (REQ-5.34).
+- **If the student changed the answer meanwhile (D-140):** when the teacher saves a grade or sends back an answer the student edited after the grading page loaded it, nothing is saved; the page shows the new answer and says so.
 - **The comment stays with the question (Gil, 2026-12-15, D-139):** the comment the teacher writes when sending the answer back is shown under "Your last answer was:", at the question itself, not only in the notice at the top of the lesson. After the student sends the new answer, the earlier answer and the teacher's comment stay visible above it.
 
 *Acceptance criteria:*

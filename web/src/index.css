@@ -2882,14 +2882,14 @@ details.image-source summary {
   z-index: 15;
   inset-block-start: -9px;
   inset-inline-start: -9px;
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
   border: 2px solid var(--ink, #2b2b2b);
   background: var(--white);
   display: grid;
   place-items: center;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1;
   cursor: help;

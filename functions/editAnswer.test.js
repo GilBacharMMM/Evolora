@@ -27,3 +27,11 @@ test('once the teacher has checked it, it is locked', () => {
   assert.equal(editOpen(undefined, 'new').locked, true, 'nothing to edit')
   assert.equal(editOpen({ attempts: ['a'], result: 'correct1' }, 'new').locked, true, 'not a written answer waiting')
 })
+
+test('a grade is refused when the student changed the answer since the teacher saw it', async () => {
+  const { answerChanged } = await import('./check.js')
+  assert.equal(answerChanged({ attempts: ['A'] }, 'A'), false)
+  assert.equal(answerChanged({ attempts: ['B'] }, 'A'), true)
+  assert.equal(answerChanged({ attempts: ['B'] }, undefined), false, 'older pages send nothing: no check')
+  assert.equal(answerChanged(undefined, 'A'), false)
+})

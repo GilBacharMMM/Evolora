@@ -10,7 +10,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { deleteApp, initializeApp, setLogLevel } from 'firebase/app'
 import { getAuth, signInWithEmailAndPassword } from 'firebase/auth'
-import { arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, setDoc, updateDoc } from 'firebase/firestore'
+import { arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore'
 import { loadAll } from './load.mjs'
 import { getFunctions, httpsCallable } from 'firebase/functions'
 import { ROOT, connect, finish, siteConfig, testPassword } from './lib/connect.mjs'
@@ -97,6 +97,8 @@ try {
   check('the test ran to the end', false, e.message)
 } finally {
   await browser.close()
+  // Red flags the test-only lesson raised (its matching question).
+  for (const f of (await getDocs(query(collection(ldb, 'flags'), where('lessonId', '==', LESSON)))).docs) await deleteDoc(f.ref)
   await deleteDoc(pref)
   await restoreTeachers()
   await deleteDoc(assignment)

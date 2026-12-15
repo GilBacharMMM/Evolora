@@ -36,7 +36,9 @@ export const readAloud = onCallAgreed(async (request) => {
   const { lessonId, place } = request.data || {}
   if (typeof place !== 'string' || !/^\d+-t\d+$/.test(place)) throw new HttpsError('invalid-argument', 'place')
   // Only someone the lesson is open to: its students and teachers (D-133).
-  const { version, v } = await lessonForStudent(request.auth, lessonId)
+  const { lesson, version, v } = await lessonForStudent(request.auth, lessonId)
+  // Not in exams: an exam's passages must not be heard before it opens (code review 2026-12-15).
+  if (lesson.type === 'exam') throw new HttpsError('failed-precondition', 'exam')
   if (!v.details?.readAloud) throw new HttpsError('failed-precondition', 'not-read-aloud')
   const text = passageAt(v.topics, place)
   if (!text) throw new HttpsError('not-found', 'no-passage')
