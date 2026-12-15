@@ -4,7 +4,7 @@
 import { FieldValue } from 'firebase-admin/firestore'
 import { HttpsError } from 'firebase-functions/v2/https'
 import { getStorage } from 'firebase-admin/storage'
-import { AUTO_KINDS, answerCheckAgain, answerMain, checkAgainLeft, isFinished, lessonFinished, lessonGrade, NO_REMOVALS, readRemovals, receives, topicMinimum } from '../check.js'
+import { AUTO_KINDS, answerCheckAgain, answerMain, editOpen, checkAgainLeft, isFinished, lessonFinished, lessonGrade, NO_REMOVALS, readRemovals, receives, topicMinimum } from '../check.js'
 import { gradesShown, withoutGrades } from '../dashboard.js'
 import { applyTimeReport, awayLimit, validReport } from '../time.js'
 import { questionLevel } from '../levels.js'
@@ -175,6 +175,35 @@ export const answer = onCallAgreed({ enforceAppCheck: false }, async (request) =
     return { ...result, state }
   }
   return result
+})
+
+// Editing a written answer the teacher hasn't checked yet (Gil, 2026-12-15, D-140): as often as the
+// student likes; the new text replaces the old one.
+export const editAnswer = onCallAgreed(async (request) => {
+  const { lessonId, questionId, value } = request.data || {}
+  if (!validId(lessonId) || !validId(questionId)) throw new HttpsError('invalid-argument', 'Missing lesson or question.')
+  const lessonRef = db.doc(`lessons/${lessonId}`)
+  const lessonSnap = await lessonRef.get()
+  if (!lessonSnap.exists) throw new HttpsError('not-found', 'No such lesson.')
+  const lesson = lessonSnap.data()
+  if (lesson.type === 'exam') throw new HttpsError('failed-precondition', 'exam')
+  const pending = studentClasses(request.auth.uid)
+  pending.catch(() => {})
+  const { classIds, progressRef } = await studentLesson(request.auth, lesson, lessonId)
+  await requireOpen(request.auth.uid, lessonId, lesson, classIds, pending)
+  return db.runTransaction(async (tx) => {
+    const p = (await tx.get(progressRef)).data()
+    if (!p) throw new HttpsError('not-found', 'No answer to edit.')
+    const { v } = await lessonVersion(lessonId, lesson, p.version || lesson.currentVersion)
+    const found = v && findQuestion(v, questionId)
+    if (!found || found.q.kind !== 'open') throw new HttpsError('failed-precondition', 'not-open')
+    const outcome = editOpen(p.questions?.[questionId], value)
+    if (outcome.locked) throw new HttpsError('failed-precondition', 'checked')
+    if (outcome.invalid) throw new HttpsError('invalid-argument', 'invalid-answer')
+    tx.update(progressRef, { [`questions.${questionId}`]: outcome.state, updatedAt: FieldValue.serverTimestamp() })
+    const { score, lastRequest, ...state } = outcome.state
+    return { state }
+  })
 })
 
 export const openTip = onCallAgreed(async (request) => {

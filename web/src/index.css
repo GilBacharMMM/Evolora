@@ -2199,6 +2199,23 @@ figcaption {
   width: 80px;
 }
 
+/* The grade with the save and send-back buttons beside it; "must go over it" above the comment's
+   end (Gil, 2026-12-15). */
+.grading-top-row,
+.grading-comment-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+}
+
+.grading-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
 .comment-box {
   display: flex;
   flex-direction: column;

@@ -408,6 +408,22 @@ export function lessonFinished(version, questionStates, topics = {}, minimum = 0
   return true
 }
 
+// A written answer can be edited until the teacher checks it (Gil, 2026-12-15, D-140): it is waiting
+// for the teacher, and the teacher hasn't graded, marked up or commented on it. The new text
+// replaces the old one; no earlier versions are kept.
+export function canEditOpen(state) {
+  return !!state && state.result === 'pending' && !state.graded && !state.markup && !state.teacherComment && !state.teacherAudio && (state.attempts?.length ?? 0) > 0
+}
+export function editOpen(state, value) {
+  if (!canEditOpen(state)) return { locked: true }
+  const text = typeof value === 'string' ? value.trim() : ''
+  if (!text) return { invalid: true }
+  const st = structuredClone(state)
+  st.attempts[st.attempts.length - 1] = text.slice(0, 20000)
+  st.editedAt = Date.now()
+  return { state: st }
+}
+
 // The teacher's grade for an open answer (REQ-5.12): a share of the question's full marks,
 // from 0 to 1 (shown to the teacher as 0 to 100%), and an optional written comment (REQ-5.13).
 export function gradeOpen(state, score, comment) {

@@ -1454,3 +1454,15 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 3. After the student sends the new answer, the earlier answer and the comment stay visible above it.
 **Reason:** the comment is what the student needs to correct the answer; it must be where the answer is.
 **Affects:** REQ-5.14; the lesson page and the grading page. (D-138 is used by the alpha site's own log.)
+
+### D-140: A written answer can be edited until the teacher checks it
+**Date:** 2026-12-15 · **Decided by:** Gil
+**Context:** A written answer was locked as soon as it was sent, so a student who noticed a mistake a minute later couldn't fix it.
+**Decision:**
+1. In a lesson, while a written answer waits for the teacher, the student can press "Edit the answer" and change it, as often as they like.
+2. The new text replaces the old one: no earlier versions are kept.
+3. "Checked" means the teacher graded it, marked it up, or wrote or recorded a comment on it. From then on it can't be edited; changes go through sending it back for corrections (D-77).
+4. The checking service enforces this (a new service, editAnswer), not only the page.
+5. Exams: answers can be changed until the exam is handed in, as before (D-99). After hand-in they are final, even before the teacher grades them (Gil, 2026-12-15).
+**Reason:** fixing your own answer before the teacher reads it is normal, and costs the teacher nothing.
+**Affects:** REQ-4.4; the lesson page; the checking service.

@@ -178,7 +178,7 @@ Formulas display properly inside Hebrew, Arabic and English text. In stage 1 for
 
 **REQ-4.4: Question types for the first version** (Priority 1: foundation)
 - **Multiple choice**: one correct answer, or several. Checked automatically.
-- **Open written answer**: checked by the teacher.
+- **Open written answer**: checked by the teacher. Until the teacher checks it (grades it, marks it up or comments on it), the student can press **"Edit the answer"** and change it, as often as they like; the new text replaces the old one, and no earlier versions are kept (Gil, 2026-12-15, D-140). After the teacher checks it, it can't be edited.
 - **Recorded audio answer**: the student records on the Chromebook; checked by the teacher.
 
 For each question, the lesson file (in stage 2, the creator) sets:
@@ -191,6 +191,7 @@ For each question, the lesson file (in stage 2, the creator) sets:
 - [ ] A multiple choice question with two correct choices accepts only the right combination.
 - [ ] The teacher sees the grading instructions of an open or audio question on the grading page (REQ-5.12).
 - [ ] (Much later, D-56) A question given double weight in the lesson file counts double in the lesson grade.
+- [ ] As a student, answer a written question, press "Edit the answer", change the text and save, twice. The teacher's grading page shows only the last text. After the teacher grades, marks up or comments on it, the button is gone and the service refuses an edit (D-140).
 
 **REQ-4.5: Questions block progress** (Priority 1: foundation)
 When a student reaches a question, they must answer it before they can see the rest of the lesson. Attempts and scoring are in REQ-6.3.
@@ -848,7 +849,7 @@ In a class, when the teacher opens a lesson that has open or audio answers, a bu
 - up and down: the next or previous question for the same student.
 - keyboard shortcuts: Alt + arrow keys, so the plain arrow keys still move inside the comment box.
 
-The page shows how many answers are graded ("graded 7 of 24"), has a button to jump to the next answer not yet graded, and lets the teacher **send the answer back for corrections** (REQ-5.14) from the same page. Moving to another student or question saves what the teacher changed (grade, comment, mark-up or recorded comment), as if they had pressed the save button; a comment without a grade is saved too (Gil, D-68).
+The page shows how many answers are graded ("graded 7 of 24"), has a button to jump to the next answer not yet graded, and lets the teacher **send the answer back for corrections** (REQ-5.14) from the same page. Moving to another student or question saves what the teacher changed (grade, comment, mark-up or recorded comment), as if they had pressed the save button; a comment without a grade is saved too (Gil, D-68). The "Save the grade" and "Send back for corrections" buttons sit on the grade's line, and the "must go over it before going on" choice sits on the comment's title line, so the teacher reaches them without scrolling (Gil, 2026-12-15). After either button succeeds, its confirmation shows for a moment and the page moves on to the next answer not yet graded (Gil, 2026-12-15).
 
 *Acceptance criteria:*
 - [ ] Clicking "Grade open answers" on a lesson opens the first answer not yet graded, with the question and grading instructions above it.

@@ -289,7 +289,10 @@
       "offline": "No internet connection: your answer wasn't sent. Try again when you're connected.",
       "failed": "Something went wrong, and your answer wasn't sent. Please try again.",
       "locked": "This lesson is locked now, so your answer wasn't sent. Go back to your class page to see why."
-    }
+    },
+    "editAnswer": "Edit the answer",
+    "saveEdit": "Save the answer",
+    "cancelEdit": "Cancel"
   },
   "status": {
     "open": "Open",

@@ -196,6 +196,12 @@ export function QuestionCard({
     trying ? 'tryAnswer' : 'answer',
   )
   const tip = httpsCallable(functions, 'openTip')
+  // Editing a written answer until the teacher checks it (Gil, 2026-12-15, D-140).
+  const [editing, setEditing] = useState<string | null>(null)
+  const checkedByTeacher = (s: QuestionState | undefined) => {
+    const x = s as (QuestionState & { graded?: boolean; markup?: string | null; teacherComment?: string | null; teacherAudio?: string | null }) | undefined
+    return !!(x?.graded || x?.markup || x?.teacherComment || x?.teacherAudio)
+  }
 
   const st = state
   const result = st?.result ?? null
@@ -210,8 +216,25 @@ export function QuestionCard({
     if (r.data.state) onState(r.data.state)
   }
 
+  async function saveEdit(e: FormEvent) {
+    e.preventDefault()
+    setProblem(null)
+    if (!editing?.trim()) return setProblem('emptyAnswer')
+    setBusy(true)
+    try {
+      const r = await httpsCallable<{ lessonId: string; questionId: string; value: string }, { state: QuestionState }>(functions, 'editAnswer')({ lessonId, questionId: q.id, value: editing })
+      onState({ ...(state as QuestionState), ...r.data.state })
+      setEditing(null)
+    } catch (err) {
+      setProblem(problemOf(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   async function sendOpen(e: FormEvent) {
     e.preventDefault()
+    if (editing !== null) return saveEdit(e)
     setProblem(null)
     if (!openText.trim()) return setProblem('emptyAnswer')
     setBusy(true)
@@ -254,9 +277,9 @@ export function QuestionCard({
             <textarea
               rows={4}
               dir="auto"
-              disabled={mainFinished || busy}
-              value={mainFinished ? String(lastMain ?? '') : openText}
-              onChange={(e) => setOpenText(e.target.value)}
+              disabled={(mainFinished && editing === null) || busy}
+              value={editing !== null ? editing : mainFinished ? String(lastMain ?? '') : openText}
+              onChange={(e) => (editing !== null ? setEditing(e.target.value) : setOpenText(e.target.value))}
               aria-invalid={problem === 'emptyAnswer' || undefined}
               aria-describedby={problem ? `${q.id}-open-problem` : undefined}
             />
@@ -266,6 +289,26 @@ export function QuestionCard({
             <button type="submit" className="button primary check-button" disabled={busy}>
               <Ui>{t('q.send')}</Ui>
             </button>
+          )}
+          {/* Until the teacher checks it, the student can edit the answer as often as they like (D-140). */}
+          {!trying && result === 'pending' && !checkedByTeacher(st) && (
+            <div className="button-row">
+              {editing === null ? (
+                // key: a different button from "Save the answer", so this press doesn't also send the form.
+                <button key="edit" type="button" className="button secondary edit-answer" onClick={(e) => { e.preventDefault(); setEditing(String(lastMain ?? '')) }}>
+                  <Ui>{t('q.editAnswer')}</Ui>
+                </button>
+              ) : (
+                <>
+                  <button key="save" type="submit" className="button primary save-edit" disabled={busy}>
+                    <Ui>{t('q.saveEdit')}</Ui>
+                  </button>
+                  <button key="cancel" type="button" className="button secondary" disabled={busy} onClick={() => { setEditing(null); setProblem(null) }}>
+                    <Ui>{t('q.cancelEdit')}</Ui>
+                  </button>
+                </>
+              )}
+            </div>
           )}
         </form>
       )}

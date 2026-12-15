@@ -214,8 +214,20 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
   const student = students[pos.s]
   const answer = String(current?.attempts?.[0] ?? '')
 
+  // After "Save the grade" or "Send back for corrections" succeeds, the confirmation shows briefly
+  // and the page moves on to the next answer not yet graded (Gil, 2026-12-15).
+  const from = pos
+  const nextToCheck = () => {
+    const i = all.findIndex((p) => p.q === from.q && p.s === from.s)
+    return [...all.slice(i + 1), ...all.slice(0, Math.max(i, 0))].find((p) => !isGraded(p)) || null
+  }
+  const stillHere = () => latest.current.pos?.q === from.q && latest.current.pos?.s === from.s
+  const CONFIRM_MS = 900
+
   async function save() {
-    await persist(false)
+    const next = nextToCheck()
+    if (!(await persist(false)) || !next) return
+    window.setTimeout(() => stillHere() && setPos(next), CONFIRM_MS)
   }
 
   // Send this answer back for corrections, with the comment as the note (REQ-5.12, 5.14).
@@ -239,8 +251,12 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
         })
       }
       await call('sendBack', { classId, lessonId, studentId: student.id, mode: 'corrections', questionIds: [q.id], note: comment, mustReturn })
+      const next = nextToCheck()
+      setMessage({ good: true, text: t('follow.sentBack.corrections') + '.' })
+      await new Promise((ok) => window.setTimeout(ok, CONFIRM_MS))
+      // The answer leaves the list: it waits for the student's new answer.
       setData((d) => d && { ...d, students: d.students.map((s) => (s.id === student.id ? { ...s, states: Object.fromEntries(Object.entries(s.states).filter(([id]) => id !== q.id)) } : s)) })
-      setPos(null)
+      setPos(next)
       setMessage(null)
     } catch {
       setMessage({ good: false, text: t('teacher.actionFailed') })
@@ -322,6 +338,8 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
             void save()
           }}
         >
+          {/* The grade, with the save and send-back buttons beside it (Gil, 2026-12-15). */}
+          <div className="grading-top-row">
           <div className="score-line">
             <span className="feedback-subtitle">{t('follow.grade')}</span>
             {[
@@ -338,10 +356,27 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
               <span>%</span>
             </label>
           </div>
-          <label className="comment-box">
-            <span className="feedback-subtitle">{t('follow.comment')}</span>
-            <textarea value={comment} onChange={(e) => setComment(e.target.value)} rows={4} dir="auto" maxLength={5000} />
-          </label>
+          <div className="grading-actions">
+            <button type="submit" className="button primary" disabled={saving}>
+              {saving ? t('follow.saving') : current?.graded ? t('follow.saveChange') : t('follow.save')}
+            </button>
+            <button type="button" className="button secondary" disabled={saving} onClick={() => void sendBackThis()}>
+              {t('follow.sendBackThis')}
+            </button>
+          </div>
+          </div>
+          <div className="comment-box">
+            <div className="grading-comment-head">
+              <label htmlFor="grading-comment" className="feedback-subtitle">
+                {t('follow.comment')}
+              </label>
+              <label className="check-line small-note">
+                <input type="checkbox" checked={mustReturn} onChange={(e) => setMustReturn(e.target.checked)} />
+                {t('follow.whenMustShort')}
+              </label>
+            </div>
+            <textarea id="grading-comment" value={comment} onChange={(e) => setComment(e.target.value)} rows={4} dir="auto" maxLength={5000} />
+          </div>
           <div className="markup-box">
             <span className="feedback-subtitle">{t('audio.commentTitle')}</span>
             {current?.teacherAudio && !removeAudio && !audioBlob && (
@@ -353,18 +388,6 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
               </>
             )}
             <Recorder key={`${pos.q}-${pos.s}`} onReady={setAudioBlob} />
-          </div>
-          <div className="button-row">
-            <button type="submit" className="button primary" disabled={saving}>
-              {saving ? t('follow.saving') : current?.graded ? t('follow.saveChange') : t('follow.save')}
-            </button>
-            <button type="button" className="button secondary" disabled={saving} onClick={() => void sendBackThis()}>
-              {t('follow.sendBackThis')}
-            </button>
-            <label className="check-line small-note">
-              <input type="checkbox" checked={mustReturn} onChange={(e) => setMustReturn(e.target.checked)} />
-              {t('follow.whenMustShort')}
-            </label>
           </div>
           {message && (
             <p role="status" className={message.good ? 'notice good' : 'notice'}>
