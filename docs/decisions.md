@@ -1464,6 +1464,7 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 2. The new text replaces the old one: no earlier versions are kept.
 3. "Checked" means the teacher graded it, marked it up, or wrote or recorded a comment on it. From then on it can't be edited; changes go through sending it back for corrections (D-77).
 4. The checking service enforces this (a new service, editAnswer), not only the page.
+4b. Editing an answer after the due date doesn't make it late: only when it was first sent counts (Gil, 2026-12-16).
 4a. If the student changes the answer while the teacher has it open on the grading page, saving a grade or sending it back is refused; the page loads the new answer, drops the marks made on the old text, and says so (QA and code review, 2026-12-15).
 5. Exams: answers can be changed until the exam is handed in, as before (D-99). After hand-in they are final, even before the teacher grades them (Gil, 2026-12-15).
 **Reason:** fixing your own answer before the teacher reads it is normal, and costs the teacher nothing.
