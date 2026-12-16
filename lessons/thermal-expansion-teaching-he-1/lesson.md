@@ -36,6 +36,12 @@ status: draft 1 (organised by Claude on 2026-12-16 from Gil's document, for Gil'
 
 לא כל החומרים מתפשטים באותה מידה. חומרים שונים שמחממים אותם באותה מידה יכולים לשנות את הממדים שלהם בשיעורים שונים.
 
+## [VIDEO]
+
+- link: https://www.youtube.com/watch?v=QNoE5IoRheQ
+- title: כדור וטבעת: כדור מתכת שעבר בטבעת לא עובר בה אחרי שחיממו אותו
+- source: North Carolina School of Science and Mathematics (YouTube): "Ball and Ring: Rate of Expansion and Contraction"
+
 ## [QUESTION: multiple choice] [LEVEL 1]
 
 מה קורה לתנועת החלקיקים של חומר מוצק כשמחממים אותו?
@@ -151,12 +157,6 @@ status: draft 1 (organised by Claude on 2026-12-16 from Gil's document, for Gil'
 
 במוצקים, השינוי בממדים בחימום ובקירור הוא בדרך כלל קטן מאוד ביחס לגודל הגוף. אבל בגופים ארוכים, כמו גשרים, מסילות רכבת או כבלי חשמל, השינוי יכול להגיע לסנטימטרים רבים ואף יותר. מהנדסים חייבים להתחשב בתופעה הזאת כשהם מתכננים מבנים ומכונות.
 
-## [VIDEO]
-
-- link: https://www.youtube.com/watch?v=QNoE5IoRheQ
-- title: כדור וטבעת: כדור מתכת שעבר בטבעת לא עובר בה אחרי שחיממו אותו
-- source: North Carolina School of Science and Mathematics (YouTube): "Ball and Ring: Rate of Expansion and Contraction"
-
 ## [TEXT]
 
 **מסילות רכבת:** ביום קיץ חם פסי הפלדה מתחממים ונוטים להתארך. אם אין להם אפשרות להתארך, נוצרים בהם כוחות גדולים, שעלולים לעקם אותם ולסכן את הרכבת. במסילות מודרניות משתמשים בשיטות הנדסיות מיוחדות כדי להתמודד עם הכוחות האלה.
@@ -192,6 +192,12 @@ status: draft 1 (organised by Claude on 2026-12-16 from Gil's document, for Gil'
 - file: images/bridge-joint.jpg
 - caption: תפר התפשטות בגשר (איור).
 - source: AI-generated (ChatGPT, for Gil)
+
+## [VIDEO]
+
+- link: https://www.youtube.com/watch?v=9fQKOnyyC9Y
+- title: תפר התפשטות בגשר נפתח ונסגר עם שינויי הטמפרטורה
+- source: Infraworks (YouTube): "Bridge Expansion Joints Work: The Science of Thermal Movement"
 
 ## [QUESTION: multiple choice] [LEVEL 1]
 
