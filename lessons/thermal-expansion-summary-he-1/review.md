@@ -11,7 +11,7 @@ Written by Claude on 2026-12-17. It compares the summary (`thermal-expansion-sum
 | Different materials expand by different amounts | Yes: topic 1 text |
 | Daily life examples: rails, power lines, bridges, windows, jar, glass cup | Yes: topic 2 table |
 | Daily life examples: SR-71, pipes, parquet floors | No: taken out by Gil on 2026-12-17 to make the table lighter |
-| The metal ring: the hole grows | Yes: note box |
+| The metal ring: the hole grows | No: taken out by Gil on 2026-12-17 |
 | Liquids expand more than solids; volume, not length | Yes: topic 3 text |
 | Thermometer, narrow tube | Yes: table and note box |
 | Car cooling system, sea level | Yes: topic 3 table |
@@ -32,6 +32,5 @@ There is no exam on thermal expansion yet.
 | Density | Open: מה קורה לצפיפות של גוש אלומיניום כשמחממים אותו? הסבירו. |
 | Bridges | Multiple choice: באיזו עונה תפרי ההתפשטות רחבים יותר? (✔ בחורף) |
 | Thermal shock | Open: למה כוס זכוכית עלולה להיסדק כשמוזגים לתוכה מים רותחים? |
-| Metal ring | Multiple choice: מחממים טבעת מתכת. מה קורה לחור? (✔ גדל) |
 | Thermometer | Open: למה הצינורית במד חום צרה? |
 | Sea level | Open: האם מפלס הים יכול לעלות בלי שקרחונים נמסים? הסבירו. |

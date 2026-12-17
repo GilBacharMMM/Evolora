@@ -60,10 +60,6 @@ status: draft 1 (written by Claude on 2026-12-17 from thermal-expansion-teaching
 - caption: תפר התפשטות בגשר (איור).
 - source: AI-generated (ChatGPT, for Gil)
 
-## [NOTE BOX]
-
-**טבעת מתכת שמחממים:** כל הטבעת מתרחבת, כמו תמונה שמגדילים, ולכן גם **החור שבמרכזה גדל**. בקירור החור קטן.
-
 ## [SOLVED EXAMPLE]
 
 **שאלה:** באיזו עונה כבלי החשמל מתוחים יותר, ולמה?

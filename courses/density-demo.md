@@ -27,3 +27,4 @@ public: no
    - [SUMMARY] thermal-expansion-summary-he-1
 6. [TEACHING] [OPTIONAL] thermal-expansion-solids-deep-teaching-he-1
 7. [TEACHING] [OPTIONAL] thermal-expansion-gases-teaching-he-1
+   - [SUMMARY] thermal-expansion-gases-summary-he-1
