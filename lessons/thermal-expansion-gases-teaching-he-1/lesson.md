@@ -51,6 +51,7 @@ status: draft 1 (organised by Claude on 2026-12-16 from Gil's document, for Gil'
 ## [VIDEO]
 
 - link: https://www.youtube.com/watch?v=W4HTMC8A6TA
+- start: 0:32
 - title: איך לנפח בלון בתוך בקבוק?
 - source: מכון דוידסון - סרטוני מדע (YouTube): "איך לנפח בלון בתוך בקבוק?"
 
@@ -191,12 +192,6 @@ status: draft 1 (organised by Claude on 2026-12-16 from Gil's document, for Gil'
 - file: images/balloon-cold.jpg
 - caption: בלונים בקור (איור).
 - source: AI-generated (ChatGPT, for Gil)
-
-## [VIDEO]
-
-- link: https://www.youtube.com/watch?v=tzjHwwFTaBI
-- title: בלון על בקבוק: במים חמים הוא מתנפח, במים קרים הוא מתכווץ
-- source: Playing With Rain (YouTube): "Hot and Cold Balloon Experiment"
 
 ## [QUESTION: multiple choice] [LEVEL 1]
 
