@@ -24,4 +24,5 @@ public: no
    - [PRACTICE] archimedes-density-practice-he-2
    - [MATERIALS] archimedes-density-materials-he-1
 5. [TEACHING] [OPTIONAL] thermal-expansion-teaching-he-1
-6. [TEACHING] [OPTIONAL] thermal-expansion-gases-teaching-he-1
+6. [TEACHING] [OPTIONAL] thermal-expansion-solids-deep-teaching-he-1
+7. [TEACHING] [OPTIONAL] thermal-expansion-gases-teaching-he-1
