@@ -9,7 +9,8 @@ Written by Claude on 2026-12-17. It compares the summary (`thermal-expansion-sum
 | Heating and cooling: particle motion, distance, volume; expansion and contraction | Yes: topic 1 text and picture |
 | Mass stays the same, density goes down | Yes: table and note box |
 | Different materials expand by different amounts | Yes: topic 1 text |
-| Daily life examples: rails, power lines, bridges, windows, SR-71, pipes, jar, glass cup, parquet | Yes: topic 2 table |
+| Daily life examples: rails, power lines, bridges, windows, jar, glass cup | Yes: topic 2 table |
+| Daily life examples: SR-71, pipes, parquet floors | No: taken out by Gil on 2026-12-17 to make the table lighter |
 | The metal ring: the hole grows | Yes: note box |
 | Liquids expand more than solids; volume, not length | Yes: topic 3 text |
 | Thermometer, narrow tube | Yes: table and note box |
