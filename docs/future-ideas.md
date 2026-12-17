@@ -208,6 +208,10 @@
 
 Today a course made in the course editor (REQ-4.38) reaches its course file only when Claude next loads (D-123). Later, Evolora itself could publish courses to GitHub, so they are open without Claude. Open questions: a separate GitHub project for content only, so the key can't change Evolora's code; leaving out the creator's name unless they agreed (rule 7, D-79); whether half-finished courses are published at once or only when marked ready; the same for lessons, once they are written in Evolora.
 
+## 13. A card: questions the class struggled with (Gil, 2026-12-17)
+
+Gil sent a picture of a card for the teacher: "שאלות שהתקשו בהן" with question numbers (4, 5, 7, 9, 10, 11), and underneath: "at least 25% of the students (4 and up)". It is a short, ready-to-use version of REQ-5.29 (success rate of every question, priority 3). To discuss with Gil. Open questions: what counts as "struggled" (wrong on the 1st attempt, never right, used the solution, a check-again question); whether 25% is fixed or the teacher sets it, and why "4 and up" (students, or attempts); which screen the card is on (one lesson, the whole course, an exam); whether tapping a number opens the question and who struggled with it; whether it replaces REQ-5.29 or sits on top of it.
+
 ## General questions
 1. Priority order among the six topics?
 2. Dependencies between topics (e.g. levels → tags → search)?
