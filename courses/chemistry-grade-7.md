@@ -18,5 +18,6 @@ licence: CC BY-SA 4.0
    - [PRACTICE] nitrogen-practice-he-1
    - [MATERIALS] nitrogen-materials-he-1
 4. [TEACHING] nitrates-teaching-he-1
-5. [TEACHING] fire-triangle-teaching-he-1
-6. [TEACHING] fire-triangle-deep-teaching-he-1
+5. [TEACHING] hydrogen-teaching-he-1
+6. [TEACHING] fire-triangle-teaching-he-1
+7. [TEACHING] fire-triangle-deep-teaching-he-1
