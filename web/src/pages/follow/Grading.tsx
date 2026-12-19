@@ -57,6 +57,8 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState<{ good: boolean; text: string } | null>(null)
   const [mustReturn, setMustReturn] = useState(true)
+  // Graded answers are skipped unless the teacher asks to see them, to change a grade (Gil, 2026-12-19).
+  const [showChecked, setShowChecked] = useState(false)
   // Where "Undo all changes" shows: between the question buttons (Gil, 2026-12-15).
   const [undoSlot, setUndoSlot] = useState<HTMLSpanElement | null>(null)
   const rtl = i18n.dir() === 'rtl'
@@ -72,6 +74,13 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
   }, [questions, students, answered])
   const isGraded = (p: { q: number; s: number }) => !!students[p.s]?.states[questions[p.q].id]?.graded
   const gradedCount = all.filter(isGraded).length
+  // The answers the arrows and buttons go to: only those still to check, unless "Show checked
+  // answers too" is ticked (REQ-5.12, Gil 2026-12-19).
+  const reachable = useCallback(
+    (q: number, s: number) => answered(q, s) && (showChecked || !students[s]?.states[questions[q]?.id]?.graded),
+    [answered, showChecked, students, questions],
+  )
+  const allChecked = !showChecked && all.length > 0 && gradedCount === all.length
 
   // Start at the first answer not yet graded; from "Open questions to grade" (REQ-5.41), the first
   // one to that question.
@@ -97,7 +106,7 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
   // Is there another answer in that direction?
   const canMove = (dq: number, ds: number) => {
     if (!pos) return false
-    for (let q = pos.q + dq, s = pos.s + ds; q >= 0 && q < questions.length && s >= 0 && s < students.length; q += dq, s += ds) if (answered(q, s)) return true
+    for (let q = pos.q + dq, s = pos.s + ds; q >= 0 && q < questions.length && s >= 0 && s < students.length; q += dq, s += ds) if (reachable(q, s)) return true
     return false
   }
 
@@ -191,10 +200,10 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
         q += dq
         s += ds
         if (q < 0 || q >= questions.length || s < 0 || s >= students.length) return
-        if (answered(q, s)) return setPos({ q, s })
+        if (reachable(q, s)) return setPos({ q, s })
       }
     },
-    [pos, students.length, questions.length, answered, persist],
+    [pos, students.length, questions.length, reachable, persist],
   )
 
   useEffect(() => {
@@ -226,6 +235,23 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
       <main className="page narrow">
         <BackButton to={`/teacher/class/${classId}/lesson/${lessonId}`} />
         <p className="card message-card">{t('follow.nothingToGrade')}</p>
+      </main>
+    )
+  }
+  const showCheckedBox = (
+    <label className="check-line small-note grading-show-checked">
+      <input type="checkbox" checked={showChecked} onChange={(e) => setShowChecked(e.target.checked)} />
+      {t('follow.showChecked')}
+    </label>
+  )
+  if (allChecked) {
+    return (
+      <main className="page narrow">
+        <BackButton to={`/teacher/class/${classId}/lesson/${lessonId}`} />
+        <div className="card message-card">
+          <p>{t('follow.allChecked', { total: all.length })}</p>
+          {showCheckedBox}
+        </div>
       </main>
     )
   }
@@ -309,6 +335,7 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
         <button type="button" className="button secondary" onClick={nextUngraded} disabled={gradedCount === all.length}>
           {t('follow.nextUngraded')}
         </button>
+        {showCheckedBox}
       </div>
       <section className="card grading-question" lang={data.language} dir={data.language === 'en' ? 'ltr' : 'rtl'}>
         <p className="muted small-note">
