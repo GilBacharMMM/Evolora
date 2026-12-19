@@ -8,7 +8,7 @@ grade: 7
 creator: גיל בכר
 licence: CC BY-SA 4.0
 type: summary lesson
-status: draft 1 (written by Claude on 2026-12-19 from hydrogen-teaching-he-1, for Gil's review)
+status: ready (approved by Gil on 2026-12-19)
 ---
 
 # [TOPIC 1: מה מיוחד במימן?]

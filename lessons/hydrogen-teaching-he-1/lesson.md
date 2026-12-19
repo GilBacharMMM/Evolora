@@ -9,7 +9,7 @@ creator: גיל בכר
 licence: CC BY-SA 4.0
 type: teaching lesson
 minimum questions per topic: 2 (default; the teacher can change it when assigning)
-status: draft 1 (organised by Claude on 2026-12-19 from Gil's document and pictures, for Gil's review)
+status: ready (approved by Gil on 2026-12-19)
 ---
 
 # [TOPIC 1: מה מיוחד במימן?]

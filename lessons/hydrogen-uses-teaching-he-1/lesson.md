@@ -10,7 +10,7 @@ licence: CC BY-SA 4.0
 type: teaching lesson
 level: 2
 minimum questions per topic: 2 (default; the teacher can change it when assigning)
-status: draft 1 (moved by Claude on 2026-12-19 from topics 5 and 6 of hydrogen-teaching-he-1, at Gil's request, for Gil's review)
+status: ready (approved by Gil on 2026-12-19)
 ---
 
 # [TOPIC 1: ספינת האוויר הינדנבורג]

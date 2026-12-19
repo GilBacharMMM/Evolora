@@ -8,7 +8,7 @@ grade: 7
 creator: גיל בכר
 licence: CC BY-SA 4.0
 type: teaching materials
-status: draft 1 (written by Claude on 2026-12-19, for Gil's review)
+status: ready (approved by Gil on 2026-12-19)
 ---
 
 ## [VIDEO]
