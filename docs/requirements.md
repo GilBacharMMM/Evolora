@@ -1425,7 +1425,7 @@ Claude's details, for Gil's approval:
 In a lesson marked for the trial, every long passage of text (more than about 5 lines) has a **🔊 Read aloud** button. The student presses it and hears the passage in the lesson's language, read by Google's speech service; a small player lets them pause it and go back. Questions, answers, hints and feedback are never read aloud.
 
 Claude's details, for Gil's approval:
-- **Which lessons:** only lessons whose file says `read aloud: yes` (D-137), so the trial starts with one or two lessons.
+- **Which lessons:** lessons whose file says `read aloud: yes` (D-137). Since 2026-12-19 every lesson has it on the test site, except exams (Gil: "All lessons", D-142). The alpha site stays off until Gil says.
 - **Long:** a text, note or solved-example block with at least 400 letters (about 5 lines in the lesson).
 - **The sound is made once:** the first time anyone presses a passage's button, the sound is made and kept with that lesson version; everyone after that gets the same file. A new version of the lesson makes new sound. Teachers can press it in their own view of the lesson, so Gil can listen before students do.
 - **Voices:** Hebrew, Arabic or English, by the lesson's language. Hebrew is read by Google's Charon voice (Gil, 2026-12-19, D-141).

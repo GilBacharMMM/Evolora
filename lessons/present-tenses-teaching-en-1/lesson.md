@@ -8,6 +8,7 @@ grade: 7
 creator: Gil Bachar
 licence: CC BY-SA 4.0
 type: teaching lesson
+read aloud: yes
 minimum questions per topic: 1 (default; the teacher can change it when assigning)
 status: draft 1 (converted by Claude on 2026-11-26 from Gil's Word file "Present Simple and Progressive", for Gil's review)
 ---

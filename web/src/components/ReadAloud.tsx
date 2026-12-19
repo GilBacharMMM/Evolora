@@ -2,7 +2,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { call } from '../api'
 
-// The Read aloud button under a long passage (REQ-6.18, D-137). The first press asks the checking
+// The Read aloud button at the top of a long passage, on the far side from where reading starts
+// (Gil, 2026-12-19; REQ-6.18, D-137). The first press asks the checking
 // service for the passage's sound (made once by Google's speech service and kept); a small player
 // then plays it, and the student can pause it and go back.
 export function ReadAloud({ lessonId, place }: { lessonId: string; place: string }) {

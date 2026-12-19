@@ -8,6 +8,7 @@ licence: CC BY-SA 4.0
 description: תרגול לשיעור "אירוע החמצון הגדול": איך הגיע החמצן לאוויר, שכבת האוזון וסלעי הברזל המפוספסים.
 tags: חמצן, אירוע החמצון הגדול, ברזל, אוזון, תרגול
 type: practice lesson
+read aloud: yes
 level: 3
 minimum questions per topic: 2 (default; the teacher can change it when assigning)
 status: draft (started 2026-12-08 with a question moved from oxygen-practice-he-1, for Gil's review)

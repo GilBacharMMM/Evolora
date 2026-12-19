@@ -1480,3 +1480,14 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 4. **No review of every passage:** when Gil or a teacher hears a wrong word, they send Claude one line; Claude tests a spelling by ear with Gil if needed, adds it to the list, and the sound is made again on its own the next time someone presses the button (the sound files are kept per voice and list, so a change to either makes new ones).
 **Reason:** one fix corrects a word in every lesson at once, and Gil's only work is an occasional one-line note.
 **Affects:** REQ-6.18; functions/shared/readAloud.ts (the rules and the list); the read-aloud service.
+
+### D-142: Read aloud in every lesson on the test site
+**Date:** 2026-12-19 · **Decided by:** Gil
+**Context:** After the voice and word list were settled (D-141), read aloud was on only in the two trial lessons. Gil: "All lessons".
+**Decision:**
+1. Every lesson file gets `read aloud: yes`: teaching, practice, summary and materials lessons, in Hebrew and English.
+2. Exams don't: read aloud is refused in exams (code review, 2026-12-15), so a button there would never work.
+3. Lessons written from now on include the line (lessons/README.md).
+4. The alpha site stays off until Gil says (Gil, 2026-12-15): its lessons are loaded from its own copy and are not changed.
+**Reason:** the voice and word list are ready; every student gets the same help in every lesson.
+**Affects:** REQ-6.18; every lesson file; lessons/README.md.

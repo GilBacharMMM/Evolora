@@ -3912,16 +3912,35 @@ details.image-source summary {
 }
 
 /* Read aloud under a long passage (REQ-6.18). */
+/* At the top of the passage, on the far side (the left in Hebrew and Arabic), with the text beside
+   it (Gil, 2026-12-19). Under a topic title it moves up onto the title's line, as in Gil's picture. */
 .read-aloud {
+  float: inline-end;
   display: flex;
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  margin-block: 4px 12px;
+  justify-content: flex-end;
+  margin-block: 0 8px;
+  margin-inline-start: 16px;
+  max-width: 100%;
+  position: relative;
+  z-index: 1;
+}
+.place:has(> .read-aloud)::after {
+  content: '';
+  display: block;
+  clear: both;
+}
+.topic-heading + .place > .read-aloud {
+  margin-block: -61px 23px;
+}
+.topic-heading:has(+ .place > .read-aloud) {
+  padding-inline-end: 150px;
 }
 
 .read-aloud-player {
-  width: min(100%, 420px);
+  width: min(100%, 320px);
   height: 36px;
 }
 

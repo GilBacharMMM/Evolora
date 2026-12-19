@@ -8,6 +8,7 @@ grade: 7
 creator: גיל בכר
 licence: CC BY-SA 4.0
 type: summary lesson
+read aloud: yes
 status: ready (approved by Gil on 2026-12-14)
 ---
 
