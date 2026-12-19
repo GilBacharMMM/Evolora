@@ -7,12 +7,13 @@ import { applicationDefault } from 'firebase-admin/app'
 import { FieldValue } from 'firebase-admin/firestore'
 import { getStorage } from 'firebase-admin/storage'
 import { HttpsError } from 'firebase-functions/v2/https'
-import { passageAt, speechPieces } from '../shared/readAloud.ts'
+import { createHash } from 'node:crypto'
+import { SPOKEN_WORDS, passageAt, speechPieces, spokenText } from '../shared/readAloud.ts'
 import { db, lessonForStudent, onCallAgreed, privateLink } from './common.js'
 
-// The voice for each lesson language. Wavenet voices sound more natural than the standard ones.
+// The voice for each lesson language. Hebrew: Charon, chosen by Gil by ear (D-141).
 const VOICES = {
-  he: { languageCode: 'he-IL', name: 'he-IL-Wavenet-A' },
+  he: { languageCode: 'he-IL', name: 'he-IL-Chirp3-HD-Charon' },
   ar: { languageCode: 'ar-XA', name: 'ar-XA-Wavenet-A' },
   en: { languageCode: 'en-US', name: 'en-US-Wavenet-F' },
 }
@@ -42,12 +43,16 @@ export const readAloud = onCallAgreed(async (request) => {
   if (!v.details?.readAloud) throw new HttpsError('failed-precondition', 'not-read-aloud')
   const text = passageAt(v.topics, place)
   if (!text) throw new HttpsError('not-found', 'no-passage')
-  const file = getStorage().bucket().file(`readAloud/${lessonId}/${version}/${place}.mp3`)
+  const language = VOICES[v.details.language] ? v.details.language : 'he'
+  const voice = VOICES[language]
+  const spoken = spokenText(text, language)
+  // Kept per voice and word list (D-141): a new voice or a new word on the list makes new sound.
+  const sig = createHash('sha256').update(JSON.stringify([voice.name, SPOKEN_WORDS[language] || {}, 'brackets'])).digest('hex').slice(0, 10)
+  const file = getStorage().bucket().file(`readAloud/${lessonId}/${version}/${sig}/${place}.mp3`)
   const [exists] = await file.exists()
   if (!exists) {
-    const voice = VOICES[v.details.language] || VOICES.he
     const sound = []
-    for (const piece of speechPieces(text)) sound.push(await speak(piece, voice))
+    for (const piece of speechPieces(spoken)) sound.push(await speak(piece, voice))
     // MP3 pieces can simply be joined one after another.
     await file.save(Buffer.concat(sound), { contentType: 'audio/mpeg', resumable: false })
   }
