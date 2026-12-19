@@ -54,6 +54,37 @@ export function passageAt(topics: { number: number; blocks: PassageBlock[] }[], 
   return null
 }
 
+// The word list (D-141): Hebrew words the voice reads wrong, with the spelling it should read
+// (vowel marks). A word is replaced only where it stands whole, so "נדבר" is not touched by "דבר".
+// Gil or a teacher reports a wrong word in one line; each spelling here was checked by ear.
+export const SPOKEN_WORDS: Record<string, Record<string, string>> = {
+  he: {
+    'כגולות': 'כְּגוּלוֹת',
+    'העדר': 'הֶעְדֵּר',
+    'חום': 'חוֹם',
+  },
+}
+
+// Is this letter part of a Hebrew or Arabic word (letters and vowel marks)?
+const WORD_CHARS = '\u0590-\u05FF\u0600-\u06FF'
+
+// The text sent to the voice (D-141): brackets read like commas, and words on the list read with
+// their listed spelling. Only the sound changes; the lesson's text is untouched.
+export function spokenText(text: string, language: string): string {
+  let t = text
+    .replace(/\s*\(\s*/g, ', ')
+    .replace(/\s*\)\s*/g, ', ')
+    .replace(/,\s*([.,:;?!])/g, '$1')
+    .replace(/^,\s*/, '')
+    .replace(/,\s*$/, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+  for (const [word, say] of Object.entries(SPOKEN_WORDS[language] || {})) {
+    t = t.replace(new RegExp(`(?<![${WORD_CHARS}])${word}(?![${WORD_CHARS}])`, 'g'), say)
+  }
+  return t
+}
+
 // Google's speech service takes at most 5,000 bytes at a time: longer passages are cut at the end of
 // a sentence into pieces that fit, and the pieces' sound is joined.
 export function speechPieces(text: string, maxBytes = 4500): string[] {

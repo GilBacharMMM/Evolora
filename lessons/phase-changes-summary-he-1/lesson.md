@@ -8,6 +8,7 @@ grade: 7
 creator: גיל בכר
 licence: CC BY-SA 4.0
 type: summary lesson
+read aloud: yes
 status: draft 1 (moved by Claude on 2026-12-14 from topic 3 of particle-model-summary-he-1, for Gil's review)
 ---
 

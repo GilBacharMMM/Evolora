@@ -1464,8 +1464,30 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 2. The new text replaces the old one: no earlier versions are kept.
 3. "Checked" means the teacher graded it, marked it up, or wrote or recorded a comment on it. From then on it can't be edited; changes go through sending it back for corrections (D-77).
 4. The checking service enforces this (a new service, editAnswer), not only the page.
-4b. Editing an answer after the due date doesn't make it late: only when it was first sent counts (Gil, 2026-12-16).
 4a. If the student changes the answer while the teacher has it open on the grading page, saving a grade or sending it back is refused; the page loads the new answer, drops the marks made on the old text, and says so (QA and code review, 2026-12-15).
+4b. Editing an answer after the due date doesn't make it late: only when it was first sent counts (Gil, 2026-12-16).
 5. Exams: answers can be changed until the exam is handed in, as before (D-99). After hand-in they are final, even before the teacher grades them (Gil, 2026-12-15).
 **Reason:** fixing your own answer before the teacher reads it is normal, and costs the teacher nothing.
 **Affects:** REQ-4.4; the lesson page; the checking service.
+
+### D-141: Hebrew read aloud: the Charon voice, brackets as pauses, and one shared word list
+**Date:** 2026-12-19 · **Decided by:** Gil
+**Context:** In the read-aloud trial (D-137) some Hebrew words were read with the wrong vowels or stress. Gil compared the current voice with three of Google's newer Chirp 3 HD voices on the trial passages, and checked word fixes by ear. Google doesn't accept marked pronunciations for Hebrew in these voices, so the only way to steer a word is its spelling (vowel marks). Checking every passage by ear is too much work.
+**Decision:**
+1. Hebrew passages are read by the Chirp 3 HD voice **Charon** (Gil: "Charon reads well"). Arabic and English keep their voices.
+2. Brackets are read like commas: a short pause before and after (Gil).
+3. **One word list for all lessons:** a word on the list is read with the spelling given there (vowel marks), wherever it appears as a whole word. Only the text sent to the voice changes; the lessons don't. It starts with the words Gil approved: כגולות → כְּגוּלוֹת, העדר → הֶעְדֵּר, חום → חוֹם.
+4. **No review of every passage:** when Gil or a teacher hears a wrong word, they send Claude one line; Claude tests a spelling by ear with Gil if needed, adds it to the list, and the sound is made again on its own the next time someone presses the button (the sound files are kept per voice and list, so a change to either makes new ones).
+**Reason:** one fix corrects a word in every lesson at once, and Gil's only work is an occasional one-line note.
+**Affects:** REQ-6.18; functions/shared/readAloud.ts (the rules and the list); the read-aloud service.
+
+### D-142: Read aloud in every lesson on the test site
+**Date:** 2026-12-19 · **Decided by:** Gil
+**Context:** After the voice and word list were settled (D-141), read aloud was on only in the two trial lessons. Gil: "All lessons".
+**Decision:**
+1. Every lesson file gets `read aloud: yes`: teaching, practice, summary and materials lessons, in Hebrew and English.
+2. Exams don't: read aloud is refused in exams (code review, 2026-12-15), so a button there would never work.
+3. Lessons written from now on include the line (lessons/README.md).
+4. The alpha site stays off until Gil says (Gil, 2026-12-15): its lessons are loaded from its own copy and are not changed.
+**Reason:** the voice and word list are ready; every student gets the same help in every lesson.
+**Affects:** REQ-6.18; every lesson file; lessons/README.md.

@@ -8,6 +8,7 @@ grade: 7
 creator: גיל בכר
 licence: CC BY-SA 4.0
 type: practice lesson
+read aloud: yes
 minimum questions per topic: 1 (default; the teacher can change it when assigning)
 status: draft 1 (questions by Gil; grading instructions and tips written by Claude on 2026-11-24, for Gil's review)
 ---

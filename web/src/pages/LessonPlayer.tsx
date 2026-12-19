@@ -686,8 +686,9 @@ export function LessonPlayer({ lessonId }: { lessonId: string }) {
             ) : (
               // data-place and data-topic tell a teacher's comment where it is (REQ-4.27).
               <div className="place" data-place={it.key} data-topic={it.topic}>
-                <BlockView block={it.block} />
+                {/* At the passage's top, on the left in Hebrew and Arabic (Gil, 2026-12-19). */}
                 {d.readAloud && it.passage && readsAloud(it.block as { type: string; markdown?: string }) && <ReadAloud lessonId={lessonId} place={it.passage} />}
+                <BlockView block={it.block} />
               </div>
             )}
           </Fragment>

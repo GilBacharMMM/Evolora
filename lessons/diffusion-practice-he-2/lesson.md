@@ -8,6 +8,7 @@ grade: 7
 creator: גיל בכר
 licence: CC BY-SA 4.0
 type: practice lesson
+read aloud: yes
 minimum questions per topic: 2 (default; the teacher can change it when assigning)
 status: draft 1 (moved by Claude on 2026-12-13 from topic 7 of diffusion-teaching-he-1, at Gil's request)
 ---

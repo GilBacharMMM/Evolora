@@ -8,6 +8,7 @@ grade: 7
 creator: Gil Bachar
 licence: CC BY-SA 4.0
 type: teaching lesson
+read aloud: yes
 minimum questions per topic: 1
 status: test lesson for trying out grading, marking up and sending back (test site only)
 ---
