@@ -44,6 +44,29 @@ export function readsAloud(block: PassageBlock): boolean {
   return READ_TYPES.has(block.type) && typeof block.markdown === 'string' && readAloudText(block.markdown).length >= READ_ALOUD_MIN
 }
 
+// The passage's paragraphs (D-145): split where the lesson has an empty line, and at each line of a
+// list, each with the marks of the lesson file taken out. The voice pauses between them.
+export function readAloudParagraphs(markdown: string): string[] {
+  return markdown
+    .replace(/\r\n/g, '\n')
+    .split(/\n\s*\n|\n(?=\s*(?:[-*+]|\d+[.)])\s)/)
+    .map((p) => readAloudText(p))
+    .filter(Boolean)
+}
+
+// The paragraphs of the passage at a place, or null when there is none to read.
+export function passageParagraphsAt(topics: { number: number; blocks: PassageBlock[] }[], key: string): string[] | null {
+  for (const t of topics) {
+    const keys = passageKeys(t.blocks, t.number)
+    const i = keys.indexOf(key)
+    if (i >= 0) return readsAloud(t.blocks[i]) ? readAloudParagraphs(t.blocks[i].markdown!) : null
+  }
+  return null
+}
+
+// The pause between paragraphs, in milliseconds (Gil, 2026-12-20, D-145).
+export const PARAGRAPH_PAUSE_MS = 750
+
 // The passage at a place, in a lesson version's topics, or null when there is none to read.
 export function passageAt(topics: { number: number; blocks: PassageBlock[] }[], key: string): string | null {
   for (const t of topics) {
@@ -61,7 +84,7 @@ export const SPOKEN_WORDS: Record<string, Record<string, string>> = {
   he: {
     'כגולות': 'כְּגוּלוֹת',
     'העדר': 'הֶעְדֵּר',
-    'חום': 'חוֹם',
+    'חום': 'חוֹם', 'חנקות': 'חנְקות',
   },
 }
 

@@ -1433,7 +1433,7 @@ Claude's details, for Gil's approval:
 - **Long:** a text, note or solved-example block with at least 400 letters (about 5 lines in the lesson).
 - **The sound is made once:** the first time anyone presses a passage's button, the sound is made and kept with that lesson version; everyone after that gets the same file. A new version of the lesson makes new sound. Teachers can press it in their own view of the lesson, so Gil can listen before students do.
 - **Voices:** Hebrew, Arabic or English, by the lesson's language. Hebrew is read by Google's Charon voice (Gil, 2026-12-19, D-141).
-- **Reading rules (D-141):** brackets are read like commas, with a short pause. Hebrew words that the voice reads wrong go on one shared word list with the spelling to read (vowel marks); the fix applies in every lesson. Gil or a teacher reports a wrong word in one line; nobody reviews every passage. The lessons' text doesn't change.
+- **Reading rules (D-141, D-145):** between paragraphs (and between the lines of a list) the voice pauses for 0.75 seconds (Gil, 2026-12-20). Brackets are read like commas, with a short pause. Hebrew words that the voice reads wrong go on one shared word list with the spelling to read (vowel marks); the fix applies in every lesson. Gil or a teacher reports a wrong word in one line; nobody reviews every passage. The lessons' text doesn't change.
 - **Counted:** each press is counted per lesson, so after the trial we can see how much it was used.
 - Students need earphones in class (Gil: they have them).
 

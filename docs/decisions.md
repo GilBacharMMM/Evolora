@@ -1502,3 +1502,14 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 4. Not in exams: exam grades reach students only when the teacher releases them (D-99).
 **Reason:** the student learns from the corrections even when the answer is approved.
 **Affects:** REQ-5.12; the checking service (gradeAnswer); messages (REQ-5.16).
+
+### D-145: A pause between paragraphs when reading aloud
+**Date:** 2026-12-20 · **Decided by:** Gil
+**Context:** Listening to the nitrogen lesson, Gil heard the voice run from one paragraph into the next. The passage's text was sent as one line, so the pause between paragraphs was the same as between sentences (about 0.4 seconds). (D-144 is used by the alpha site's own log.)
+**Decision:**
+1. Between paragraphs the voice pauses for at least 0.75 seconds, in every passage read aloud (Gil).
+2. The lines of a list count as paragraphs, since each is a line of its own on the screen (Claude's detail, for Gil's approval).
+3. How: each paragraph is read on its own and exactly 0.75 seconds of silence, made by the same voice, is put between them. A pause mark inside one reading was tried and measured, and came out as short as 0.3 seconds, so it isn't reliable.
+4. Passages already made are made again on their next press, as for a change to the word list (D-141).
+**Reason:** a clear pause tells the listener a new paragraph starts, as the eye sees on the page.
+**Affects:** REQ-6.18; functions/shared/readAloud.ts; the read-aloud service.

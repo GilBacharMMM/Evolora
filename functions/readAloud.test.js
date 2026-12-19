@@ -52,3 +52,11 @@ test('the text sent to the voice: brackets as pauses, listed words with vowel ma
   assert.equal(spokenText('ההעדר והחום נשארים', 'he'), 'ההעדר והחום נשארים', 'only whole words')
   assert.equal(spokenText('heat (energy) flows', 'en'), 'heat, energy, flows')
 })
+
+test('a passage read in paragraphs, with a pause between them (D-145)', async () => {
+  const { readAloudParagraphs, readAloudText } = await import('./shared/readAloud.ts')
+  const md = 'בשיעור הקודם למדנו על **החמצן**.\nרוב האוויר הוא חנקן.\n\nאז למה החנקן חשוב?\n\n\nהדבר המפתיע:\n- צמחים לא יכולים\n- בעלי חיים לא יכולים\n1. ראשון\n2) שני'
+  assert.deepEqual(readAloudParagraphs(md), ['בשיעור הקודם למדנו על **החמצן**.\nרוב האוויר הוא חנקן.', 'אז למה החנקן חשוב?', 'הדבר המפתיע:', 'צמחים לא יכולים', 'בעלי חיים לא יכולים', '1. ראשון', '2) שני'].map((p) => readAloudText(p)))
+  assert.equal(readAloudParagraphs('one paragraph only').length, 1)
+  assert.deepEqual(readAloudParagraphs('a\r\n\r\nb'), ['a', 'b'])
+})
