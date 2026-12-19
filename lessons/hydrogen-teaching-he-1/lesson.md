@@ -277,6 +277,7 @@ status: draft 1 (organised by Claude on 2026-12-19 from Gil's document and pictu
 ## [VIDEO]
 
 - link: https://www.youtube.com/watch?v=yMqYQKMmd3U
+- subtitles: he
 - title: בלון מימן מול בלון הליום: מה קורה כשמקרבים להבה?
 - source: Scitech WA (YouTube): "Hydrogen vs. Helium Balloon Experiment"
 
