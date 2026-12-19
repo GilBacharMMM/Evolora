@@ -1491,3 +1491,14 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 4. The alpha site stays off until Gil says (Gil, 2026-12-15): its lessons are loaded from its own copy and are not changed.
 **Reason:** the voice and word list are ready; every student gets the same help in every lesson.
 **Affects:** REQ-6.18; every lesson file; lessons/README.md.
+
+### D-143: Full marks with corrections send the student a private message
+**Date:** 2026-12-19 · **Decided by:** Gil
+**Context:** Gil often approves an answer as right in science (100%) while correcting its spelling or grammar. The student sees the grade and may never open the corrections.
+**Decision:**
+1. When the teacher saves 100% for an answer in a lesson, and the answer has corrections (track changes) or a written comment, the checking service adds a message from the teacher to the student's private conversation with the class's teachers (REQ-5.16). Gil chose "full marks and corrections" over every grade or a box to tick.
+2. The message: "המורה בדק/ה את השאלה ואישר/ה את תשובתך, אך יש הערה:" (Gil's sentence, with ואישר/ה to match בדק/ה), then the lesson's name and the question's number, then each corrected word as "instead of «wrong»: «right»" (a missing word: "missing: …"; an extra word: "to delete: …"), then the comment. Gil chose this over the whole corrected answer or only the comment. Arabic and English lessons get the same message in their language.
+3. Sent once for each set of corrections and comment; saving again sends a new message only if they changed. Highlights without a change don't count.
+4. Not in exams: exam grades reach students only when the teacher releases them (D-99).
+**Reason:** the student learns from the corrections even when the answer is approved.
+**Affects:** REQ-5.12; the checking service (gradeAnswer); messages (REQ-5.16).

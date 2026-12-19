@@ -68,9 +68,12 @@ export function Messages({ classId, studentId, asTeacher }: { classId: string; s
                   <span className="muted small-note">
                     {t('messages.aboutLesson')}: <bdi>{m.about.lessonTitle}</bdi>
                   </span>
-                  <blockquote className="comment-quote" dir="auto">
-                    {m.about.quote}
-                  </blockquote>
+                  {/* A note on an approved answer (D-143) has no marked words to quote. */}
+                  {m.about.quote && (
+                    <blockquote className="comment-quote" dir="auto">
+                      {m.about.quote}
+                    </blockquote>
+                  )}
                   <button
                     type="button"
                     className="link-button"
@@ -83,7 +86,7 @@ export function Messages({ classId, studentId, asTeacher }: { classId: string; s
                   </button>
                 </div>
               )}
-              <p dir="auto">{m.text}</p>
+              <p dir="auto" className="message-text">{m.text}</p>
             </div>
           )
         })}

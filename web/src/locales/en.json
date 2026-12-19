@@ -504,7 +504,8 @@
     "answersToGrade_other": "{{count}} answers to grade",
     "answerChanged": "The student changed the answer since this page loaded. The new answer is shown now; the marks on the old one were removed. The grade and comment you wrote stay.",
     "showChecked": "Show checked answers too",
-    "allChecked": "All answers are checked ({{total}}). Nothing is left to check."
+    "allChecked": "All answers are checked ({{total}}). Nothing is left to check.",
+    "savedNoteSent": "Saved. The student got a message with the corrections."
   },
   "library": {
     "search": "Search by title",

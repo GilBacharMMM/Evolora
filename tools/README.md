@@ -54,6 +54,7 @@ Small programs Claude runs while working on Evolora. Gil doesn't need to run the
 | `test-level-lowered.mjs` | Test on the test site's checking service: a level lowered while a student is in the middle of a question applies from the next question; the second try of a started level 2 question is accepted, a new level 2 question is refused. Test Student 6 on a test-only lesson; restores the student's level and removes everything at the end. | REQ-5.18 |
 | `test-grading-changed.mjs` | Browser test, Chrome on the test site: when the student edits an answer after the grading page loaded it, saving the grade is refused, the new answer is shown and nothing is saved; a comment the teacher deleted before sending back doesn't reach the student. Test Students 5 and 6; all removed at the end. | REQ-5.12, REQ-5.14, D-139, D-140 |
 | `test-grading-open-only.mjs` | Browser test, Chrome on the test site: the grading page shows only answers still to check; the arrows skip graded and sent-back answers, "Show checked answers too" brings graded ones back, and the page says when all are checked. Test Students 4-6; all removed at the end. | REQ-5.12 |
+| `test-approved-note.mjs` | Test on the test site: saving 100% with a spelling correction and a comment sends the student a private message (approval sentence, lesson and question, wrong and right word, comment) shown on their class page; saving again unchanged or below 100% sends nothing. Test Student 6; the test's messages removed and the conversation restored at the end. | REQ-5.12, D-143 |
 | `test-read-aloud.mjs` | Browser test in Chrome on the test site: in a lesson with `read aloud: yes`, only long passages get a Read aloud button, which plays the passage, and presses are counted. Loads a test-only lesson and removes it at the end. | REQ-6.18 |
 | `test-removals.mjs` | End-to-end test of removing questions for a class: removed questions are hidden and refused, answers stop counting and count again when brought back, topic minimums drop, replacement questions, finishing a lesson, exams lock once started, other teachers and students can't change or read it. Uses its own test-only lessons (`fixtures/removal-test-*`), loaded and removed by the test. | REQ-5.36, D-92 |
 | `test-comments.mjs` | End-to-end test of teachers' comments on lessons: sending, the admin's inbox and marks, the teacher seeing the mark, and that students and other teachers can't read or change comments; no email while the email service is off. Removes its own comments. Needs Test Admin. | REQ-4.27, D-93 |
@@ -111,6 +112,7 @@ node tools/test-to-grade.mjs
 node tools/test-level-lowered.mjs
 node tools/test-grading-changed.mjs
 node tools/test-grading-open-only.mjs
+node tools/test-approved-note.mjs
 node tools/test-read-aloud.mjs
 node tools/test-removals.mjs
 node tools/test-comments.mjs

@@ -854,6 +854,7 @@ The page shows how many answers are graded ("graded 7 of 24"), has a button to j
 *Acceptance criteria:*
 - [ ] Clicking "Grade open answers" on a lesson opens the first answer not yet graded, with the question and grading instructions above it.
 - [ ] In Hebrew, the left arrow (or Alt + left) shows the same question for the next student; the down arrow (or Alt + down) shows the next question for the same student.
+- [ ] The teacher corrects a spelling mistake in an answer and saves 100%: the student finds a message with the approval sentence, the lesson and question, the wrong and right word, and the comment. Saving 100% again without changes sends nothing new.
 - [ ] With 3 answers to a question, one graded and one sent back, the arrows move only between the answers not yet checked; ticking "Show checked answers too" lets the teacher reach the graded one.
 - [ ] Pressing "half" sets half of the question's full marks; typing a number also works.
 - [ ] A teacher highlights two words and replaces one word in their colour; signed in as that student after the work is returned, the student sees the highlight, the crossed-out word and the teacher's word in colour.
@@ -889,6 +890,7 @@ In either case, a lesson the student is in the middle of isn't stopped.
 - On the grading page, the teacher sees both answers, one above the other: the last answer with its marks, which can't be changed any more, and the new answer, which the teacher marks up and grades.
 - If it still needs work, the teacher can send it back again; each time is counted (REQ-5.34).
 - **Only answers still to check (Gil, 2026-12-19):** the grading page shows only answers not yet graded. The arrows, the next and previous buttons and the Alt + arrow keys skip graded answers. A sent-back answer leaves the page until the student answers again. A "Show checked answers too" box brings the graded ones back, to change a grade. When none are left, the page says that all answers are checked.
+- **Full marks with corrections (Gil, 2026-12-19, D-143):** when the teacher saves 100% for an answer in a lesson (not an exam) and has corrected it (track changes) or written a comment, the student gets a private message from the teacher: "המורה בדק/ה את השאלה ואישר/ה את תשובתך, אך יש הערה:", the lesson's name and the question's number, each corrected word as "instead of … : …", and the comment. It is sent once; saving again sends it again only if the corrections or comment changed.
 - **If the student changed the answer meanwhile (D-140):** when the teacher saves a grade or sends back an answer the student edited after the grading page loaded it, nothing is saved; the page shows the new answer and says so.
 - **The comment stays with the question (Gil, 2026-12-15, D-139):** the comment the teacher writes when sending the answer back is shown under "Your last answer was:", at the question itself, not only in the notice at the top of the lesson. After the student sends the new answer, the earlier answer and the teacher's comment stay visible above it.
 

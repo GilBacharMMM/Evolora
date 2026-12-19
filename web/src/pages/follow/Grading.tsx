@@ -149,7 +149,7 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
       }
       setSaving(true)
       try {
-        const r = await call<{ state: AnswerState & { score: number; markup?: string } }>('gradeAnswer', {
+        const r = await call<{ state: AnswerState & { score: number; markup?: string }; noteSent?: boolean }>('gradeAnswer', {
           classId,
           lessonId,
           studentId: student.id,
@@ -171,7 +171,8 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
             ),
           },
         )
-        setMessage({ good: true, text: t('follow.saved') })
+        // Full marks with corrections also sent the student a message (D-143).
+        setMessage({ good: true, text: r.noteSent ? t('follow.savedNoteSent') : t('follow.saved') })
         return true
       } catch (e) {
         if (changedMeanwhile(e)) {

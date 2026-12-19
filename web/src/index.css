@@ -3996,3 +3996,8 @@ details.image-source summary {
   color: var(--primary-dark);
   white-space: nowrap;
 }
+
+/* A message keeps its lines, e.g. the list of corrections in a note on an approved answer (D-143). */
+.message-text {
+  white-space: pre-line;
+}
