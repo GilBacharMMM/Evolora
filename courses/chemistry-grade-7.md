@@ -13,13 +13,15 @@ licence: CC BY-SA 4.0
    - [MATERIALS] oxygen-materials-he-1
 2. [TEACHING] great-oxidation-teaching-he-1
    - [PRACTICE] great-oxidation-practice-he-1
-3. [TEACHING] nitrogen-teaching-he-1
+3. [TEACHING] fire-triangle-teaching-he-1
+4. [TEACHING] fire-triangle-deep-teaching-he-1
+5. [TEACHING] nitrogen-teaching-he-1
    - [SUMMARY] nitrogen-summary-he-1
    - [PRACTICE] nitrogen-practice-he-1
    - [MATERIALS] nitrogen-materials-he-1
-4. [TEACHING] nitrates-teaching-he-1
-5. [TEACHING] hydrogen-teaching-he-1
-6. [TEACHING] [OPTIONAL] hydrogen-uses-teaching-he-1
-7. [TEACHING] hydrogen-air-teaching-he-1
-8. [TEACHING] fire-triangle-teaching-he-1
-9. [TEACHING] fire-triangle-deep-teaching-he-1
+6. [TEACHING] nitrates-teaching-he-1
+7. [TEACHING] hydrogen-teaching-he-1
+   - [SUMMARY] hydrogen-summary-he-1
+   - [MATERIALS] hydrogen-materials-he-1
+8. [TEACHING] [OPTIONAL] hydrogen-uses-teaching-he-1
+9. [TEACHING] hydrogen-air-teaching-he-1
