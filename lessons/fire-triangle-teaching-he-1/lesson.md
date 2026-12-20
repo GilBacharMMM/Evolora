@@ -279,7 +279,7 @@ status: ready (approved by Gil on 2026-12-15)
 ## [IMAGE]
 
 - file: images/candle.svg
-- caption: בנר: החום ממיס ומאדה את השעווה, ואדי השעווה מגיבים עם החמצן שבאוויר.
+- caption: נר וחלקיו השונים. בטקסט שמעל התמונה מוסבר בפירוט איך הנר בוער.
 - source: AI-generated (ChatGPT, for Gil)
 
 ## [IMAGE]
