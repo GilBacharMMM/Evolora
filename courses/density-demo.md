@@ -14,6 +14,7 @@ public: no
 2. [TEACHING] [OPTIONAL] phase-changes-teaching-he-1
    - [SUMMARY] phase-changes-summary-he-1
 3. [TEACHING] [OPTIONAL] latent-heat-teaching-he-1
+   - [SUMMARY] latent-heat-summary-he-1
 4. [TEACHING] [OPTIONAL] diffusion-teaching-he-1
    - [SUMMARY] diffusion-summary-he-1
    - [PRACTICE] diffusion-practice-he-2

@@ -11,7 +11,7 @@ type: teaching lesson
 read aloud: yes
 level: 2
 minimum questions per topic: 2 (default; the teacher can change it when assigning)
-status: draft 1 (written by Claude on 2026-12-20 at Gil's request, for Gil's review)
+status: ready (approved by Gil on 2026-12-21)
 ---
 
 # [TOPIC 1: חום שנכנס, וטמפרטורה שלא עולה]
