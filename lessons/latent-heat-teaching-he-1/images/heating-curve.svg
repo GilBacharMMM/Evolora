@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="440" viewBox="0 0 760 440" font-family="Arial, sans-serif">
+  <rect width="760" height="440" fill="#ffffff"/>
+  <!-- axes: y from 40 (130°C) to 380 (-20°C): 1°C = 2.2667px; y(t)=380-(t+20)*340/150 -->
+  <line x1="90" y1="380" x2="720" y2="380" stroke="#33475b" stroke-width="2"/>
+  <line x1="90" y1="380" x2="90" y2="30" stroke="#33475b" stroke-width="2"/>
+  <polygon points="720,374 732,380 720,386" fill="#33475b"/>
+  <polygon points="84,30 90,18 96,30" fill="#33475b"/>
+  <!-- grid lines at 0 and 100 -->
+  <line x1="90" y1="334.7" x2="700" y2="334.7" stroke="#c8d3dc" stroke-dasharray="5 5"/>
+  <line x1="90" y1="108" x2="700" y2="108" stroke="#c8d3dc" stroke-dasharray="5 5"/>
+  <text x="80" y="340" font-size="18" text-anchor="end" fill="#33475b">0°</text>
+  <text x="80" y="113" font-size="18" text-anchor="end" fill="#33475b">100°</text>
+  <text x="80" y="385" font-size="18" text-anchor="end" fill="#33475b" direction="ltr" unicode-bidi="embed">−20°</text>
+  <text x="104" y="24" font-size="18" text-anchor="start" direction="ltr" fill="#33475b">טמפרטורה (°C)</text>
+  <text x="640" y="412" font-size="18" text-anchor="middle" fill="#33475b">זמן החימום</text>
+  <!-- curve -->
+  <polyline points="90,380 160,334.7" fill="none" stroke="#3478b7" stroke-width="5" stroke-linecap="round"/>
+  <polyline points="160,334.7 300,334.7" fill="none" stroke="#8e44ad" stroke-width="6" stroke-linecap="round"/>
+  <polyline points="300,334.7 400,108" fill="none" stroke="#2e86c1" stroke-width="5" stroke-linecap="round"/>
+  <polyline points="400,108 620,108" fill="none" stroke="#8e44ad" stroke-width="6" stroke-linecap="round"/>
+  <polyline points="620,108 690,62" fill="none" stroke="#d54a42" stroke-width="5" stroke-linecap="round"/>
+  <!-- labels -->
+  <text x="140" y="372" font-size="16" text-anchor="middle" fill="#3478b7">קרח</text>
+  <text x="230" y="322" font-size="17" text-anchor="middle" fill="#8e44ad" font-weight="bold">התכה</text>
+  <text x="230" y="360" font-size="15" text-anchor="middle" fill="#8e44ad">קרח + מים</text>
+  <text x="380" y="240" font-size="16" text-anchor="middle" fill="#2e86c1">מים</text>
+  <text x="510" y="96" font-size="17" text-anchor="middle" fill="#8e44ad" font-weight="bold">רתיחה</text>
+  <text x="510" y="134" font-size="15" text-anchor="middle" fill="#8e44ad">מים + אדים</text>
+  <text x="700" y="55" font-size="16" text-anchor="middle" fill="#d54a42">אדים</text>
+</svg>
