@@ -60,6 +60,10 @@ status: draft (approved by Gil on 2026-12-09)
 
 למה אפשר להציל אדם בהנשמה מפה לפה, אף שאנחנו נושפים לתוכו אוויר שכבר נשמנו?
 
+- file: images/mouth-to-mouth.png
+- caption: הנשמה מפה לפה: מטים את הראש לאחור ונושפים לתוך הפה.
+- source: BruceBlaus, https://commons.wikimedia.org/wiki/File:CPR_Child_Mouth_To_Mouth.png, CC BY-SA 4.0, cropped to remove the English title
+
 - (✔) כי באוויר שאנחנו נושפים יש עדיין הרבה חמצן, כ-16%
 - כי האוויר שאנחנו נושפים הוא חמצן טהור
 - כי פחמן דו-חמצני עוזר לנשום
