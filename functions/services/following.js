@@ -12,6 +12,7 @@ import { averageGrade, coursePosition, dueFor, lateGrade, lessonCell, levelSugge
 import { awayALot, awayLimit, timeSummary } from '../time.js'
 import { validElement } from '../classcode.js'
 import { level3DueFlags, optionalCell, orderWithout } from '../levels.js'
+import { groupFlags, shownFlag } from '../shared/flagGroups.ts'
 import { EXAM_GRACE_MS, audioFormat, classStudents, classWork, db, examWindow, onCallAgreed, personName, plain, privateLink, progressId, progressMap, removalsFor, requireClassTeacher, requireTeacher, submitExam, toMillis, validId } from './common.js'
 
 export const classOverview = onCallAgreed(async (request) => {
@@ -97,7 +98,8 @@ export const classOverview = onCallAgreed(async (request) => {
       }),
     )
     const positions = Object.fromEntries(mine.courseIds.map((c) => { const order = orderOf(s.id, work.courses.find((k) => k.courseId === c)); return [c, { ...coursePosition(order, (l) => p(s.id, l)), total: order.length }] }))
-    const openFlags = flags.filter((f) => f.uid === s.id && f.open).length
+    // Lines, not single flags (REQ-5.42); no "away a lot" flags (D-147).
+    const openFlags = groupFlags(flags.filter((f) => f.uid === s.id && f.open), { cards: false }).length
     const sentBack = sentBackTotals(work.courses.filter((c) => mine.courseIds.includes(c.courseId)), (l) => cells[l]?.sentBackCount, warnAt)
     const active = (c) => !work.courses.find((k) => k.courseId === c)?.archived
     const { status, star } = studentStatus({ openFlags, pastDue, courses: mine.courseIds.filter(active).map((c) => ({ mine: positions[c].done, middle: middles[c] })) })
@@ -136,7 +138,7 @@ export const classOverview = onCallAgreed(async (request) => {
       level: r.level,
       graded: Object.values(r.cells).filter((c) => c.kind === 'grade' && !c.noAverage).map((c) => ({ percent: c.percent, finishedAt: c.finishedAt })),
       done: Object.fromEntries(activeCourses.filter((c) => r.courseIds.includes(c.courseId)).map((c) => [c.courseId, r.positions[c.courseId].done])),
-      flags: flags.filter((f) => f.uid === r.id && f.kind !== 'levelMixed' && (f.createdAt ?? now) >= flagsSince).length,
+      flags: flags.filter((f) => f.uid === r.id && f.kind !== 'levelMixed' && shownFlag(f) && (f.createdAt ?? now) >= flagsSince).length,
     })),
     courseAverages,
   )
@@ -210,10 +212,11 @@ export const teacherHome = onCallAgreed(async (request) => {
       classStudents(c.ref),
     ])
     const removed = new Set(students.filter((s) => s.removed).map((s) => s.id))
-    const openFlags = flags.docs.filter((f) => !removed.has(f.data().uid))
-    for (const f of openFlags) {
-      const d = f.data()
-      todo.push({ kind: 'flag', classId: c.id, className: c.data().name, flagId: f.id, studentId: d.uid, studentName: d.studentName, lessonTitle: d.lessonTitle, flagKind: d.kind, topicName: d.topicName || null, at: toMillis(d.createdAt) })
+    // One To do item for each line and hard-question card (REQ-5.42, D-147).
+    const openFlags = groupFlags(flags.docs.filter((f) => !removed.has(f.data().uid)).map((f) => ({ id: f.id, ...f.data(), questionId: f.data().questionId || null, lessonId: f.data().lessonId || null, lessonTitle: f.data().lessonTitle || null, createdAt: toMillis(f.data().createdAt) })))
+    for (const g of openFlags) {
+      if (g.type === 'question') todo.push({ kind: 'hardQuestion', classId: c.id, className: c.data().name, lessonId: g.lessonId, lessonTitle: g.lessonTitle, questionId: g.questionId, count: g.students, at: g.at })
+      else todo.push({ kind: 'flag', classId: c.id, className: c.data().name, flagId: g.flags[0].id, studentId: g.uid, studentName: g.studentName, lessonTitle: g.lessonTitle, flagKind: g.flags[0].kind, topicName: g.flags[0].topicName || null, count: g.flags.length, at: g.at })
     }
     const waitingByLesson = {}
     let waiting = 0
@@ -383,6 +386,23 @@ export const clearFlag = onCallAgreed(async (request) => {
   const batch = db.batch()
   batch.update(ref, { open: false, clearedAt: FieldValue.serverTimestamp(), clearedBy: request.auth.uid, clearNote: text || null, ...(excuse ? { excused: excuse } : {}) })
   if (excuse) batch.set(db.doc(`classes/${f.classId}/excuses/${progressId(f.uid, f.lessonId)}`), { uid: f.uid, lessonId: f.lessonId, hide: excuse === 'hide', flagId, by: request.auth.uid, at: FieldValue.serverTimestamp() })
+  await batch.commit()
+  return { ok: true }
+})
+
+// Clears several red flags at once: a line or a hard-question card (REQ-5.42, D-147), with one note.
+// All of them must be open flags of one class the teacher teaches.
+export const clearFlags = onCallAgreed(async (request) => {
+  const { flagIds, note } = request.data || {}
+  if (!Array.isArray(flagIds) || !flagIds.length || flagIds.length > 200 || !flagIds.every(validId)) throw new HttpsError('invalid-argument', 'Missing flags.')
+  const snaps = await db.getAll(...[...new Set(flagIds)].map((id) => db.doc(`flags/${id}`)))
+  if (snaps.some((x) => !x.exists)) throw new HttpsError('not-found', 'No such flag.')
+  const classIds = new Set(snaps.map((x) => x.data().classId))
+  if (classIds.size !== 1) throw new HttpsError('invalid-argument', 'Flags of one class only.')
+  await requireClassTeacher(request.auth, [...classIds][0])
+  const text = typeof note === 'string' ? note.trim().slice(0, 1000) : ''
+  const batch = db.batch()
+  for (const x of snaps) if (x.data().open !== false) batch.update(x.ref, { open: false, clearedAt: FieldValue.serverTimestamp(), clearedBy: request.auth.uid, clearNote: text || null })
   await batch.commit()
   return { ok: true }
 })

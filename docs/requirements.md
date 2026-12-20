@@ -1122,7 +1122,7 @@ The student counts as **away** when:
 Evolora also counts the **times away** (every time, however short) and the **time away** in each lesson. A student who keeps wandering off is not well concentrated, so the teacher should see it (Gil).
 
 - **Where the teacher sees it:** on the student page (REQ-5.28), for each lesson: total time, net time, times away and time away. On the class dashboard (REQ-5.10), a small sign next to a student who was **away a lot** in a lesson.
-- **Away a lot:** more times away in one lesson than a number the teacher sets for the class; the default is **5**. Being away a lot also gives the teacher a **red flag** for that student and lesson, cleared like any red flag (REQ-5.19).
+- **Away a lot:** more times away in one lesson than a number the teacher sets for the class; the default is **5**. Since 2026-12-20 being away a lot gives **no red flag** (Gil, D-147): the sign on the dashboard and the numbers on the student page are enough, and the teacher decides. Red flags for it raised before then are no longer shown or counted.
 - Evolora can't know what the student did while away (which tab or app), and doesn't try to.
 - Students are told about this in a general note in the terms of use (Gil).
 
@@ -1131,7 +1131,7 @@ Evolora also counts the **times away** (every time, however short) and the **tim
 - [ ] As a student, switch to another tab 3 times during a lesson, for a few seconds each time: the student page shows 3 times away.
 - [ ] As a student, leave the lesson open without touching anything for 3 minutes: that counts as one time away, and the net time grows by only about 2 minutes.
 - [ ] As a student, watch a 4-minute video in the lesson without touching anything: no time away is counted.
-- [ ] As a student, leave the tab 6 times in one lesson (default number 5): the class dashboard shows the "away a lot" sign and a red flag for that student.
+- [ ] As a student, leave the tab 6 times in one lesson (default number 5): the class dashboard shows the "away a lot" sign next to the student, and no red flag.
 - [ ] As the teacher, change the number to 10 for the class: the same student no longer gets the sign for a new lesson with 6 times away.
 
 **REQ-5.34: Count of answers sent back for corrections** (Priority 2: should have; Gil, Q-45)
@@ -1255,6 +1255,26 @@ A fifth tab in the class menu, **"Open questions to grade"**, after "Courses in 
 *Acceptance criteria:*
 - [ ] As a teacher, with two students who answered a written question, the tab shows the lesson, the question, and "2 answers to grade". Pressing the question opens the grading page at one of those answers.
 - [ ] After grading both, the question is gone from the tab; with nothing left, the tab says there is nothing to grade.
+
+**REQ-5.42: Red flags by importance** (Priority 1: must have; Gil, 2026-12-20, D-147)
+On the first two days of the alpha site, two classes got 151 red flags, and most of them told the teacher little (Gil: "there are many red flags and it doesn't help me"). So red flags are shown grouped, with the most important first:
+- **One line per student and lesson:** all of a student's open red flags in one lesson are one line, listing the problems, for example "oxygen lesson: question 2 wrong after the check-again question; matching question 5 failed". One **Clear**, with one note, clears them all. Each question in the line can still be opened beside the page (REQ-5.40).
+- **Hard question:** when **3 or more students** in the class have an open red flag for the same question, the class gets one **"hard question"** card instead: the lesson, the question, and the students' names. Those students' flags for that question are in the card, not in their own lines. One Clear clears the card for all of them. Probably the question, or the way it was taught, needs a look, more than each student.
+- **Order:** hard-question cards first (more students first), then the students' lines by weight: a question still wrong after the check-again question, or a wrong level 1 question in an exam, counts 2; every other problem counts 1. Equal weights: newest first.
+- **No red flag for leaving the lesson** (REQ-5.33): the "away a lot" sign and the numbers stay.
+- **Where:** the red flags on the class dashboard, the student page, and the teacher home (its class cards count lines and cards, and its To do list has one item for each). The student's status is red while they have any open red flag, as before (REQ-5.10).
+
+Claude's details, for Gil's approval:
+- A red flag about a whole lesson or topic (a level 3 lesson not finished in time, a topic's minimum not reached) goes in the student's line for that lesson. A "mixed level" flag (D-98), which is about no lesson, is a line of its own.
+- On the student page, the student's flags for a hard question show in their own line, marked "also in a hard-question card".
+- Level suggestions (REQ-5.18) still count each red flag on its own, as before.
+
+*Acceptance criteria:*
+- [ ] A student fails two questions in the same lesson: the dashboard shows one red flag line for the student and lesson, naming both questions. One Clear clears both, and both show in the student's cleared history with the note.
+- [ ] Three students fail the check-again question of the same question: the dashboard shows one "hard question" card first, with the three names, and no separate lines for them about that question. Clearing the card clears it for all three.
+- [ ] A student with a wrong check-again question shows above a student with one failed matching question.
+- [ ] A student leaves the lesson 6 times: the "away a lot" sign shows, and no red flag.
+- [ ] The teacher home's class card counts lines and cards, not single flags.
 
 ## 6. Student learning
 

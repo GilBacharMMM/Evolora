@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { groupFlags } from '../../../../functions/shared/flagGroups.ts'
 import { navigate } from '../../router'
 import { BackButton } from '../../components/BackButton'
 import { LangChip, TypeChip } from '../../components/TypeChip'
@@ -183,7 +184,7 @@ export function StudentPage({ classId, studentId }: { classId: string; studentId
         </ul>
       </section>
 
-      <OpenFlags classId={classId} flags={flags.filter((f) => f.open)} onCleared={reloadAll} showStudent={false} onShow={setSide} />
+      <OpenFlags classId={classId} flags={flags.filter((f) => f.open)} onCleared={reloadAll} showStudent={false} onShow={setSide} cards={false} inCards={new Set(groupFlags(data.flags.filter((f) => f.open)).flatMap((g) => (g.type === 'question' ? g.flags.map((f) => f.id) : [])))} />
 
       <section className="card list-card-padded">
         <h2 className="section-title">{t('follow.progressAndGrades')}</h2>

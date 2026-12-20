@@ -6,7 +6,7 @@ import { HttpsError } from 'firebase-functions/v2/https'
 import { getStorage } from 'firebase-admin/storage'
 import { AUTO_KINDS, answerCheckAgain, answerMain, editOpen, checkAgainLeft, isFinished, lessonFinished, lessonGrade, NO_REMOVALS, readRemovals, receives, topicMinimum } from '../check.js'
 import { gradesShown, withoutGrades } from '../dashboard.js'
-import { applyTimeReport, awayLimit, validReport } from '../time.js'
+import { applyTimeReport, validReport } from '../time.js'
 import { questionLevel, studentLevelOf } from '../levels.js'
 import { access, classStudents, db, findQuestion, lessonForStudent, lessonLevels, lessonVersion, onCallAgreed, plain, privateLink, progressId, progressMap, removalsFor, requireClassTeacher, requireOpen, requireTeacher, studentClasses, studentLesson, toMillis, validId, withSorting } from './common.js'
 
@@ -433,40 +433,15 @@ export const lessonTime = onCallAgreed(async (request) => {
   const uid = request.auth.uid
   const id = progressId(uid, lessonId)
   if (progress.exists && progress.data().finished) return { counted: false }
-  const classSnaps = await db.getAll(...classIds.map((c) => db.doc(`classes/${c}`)))
   const ref = db.doc(`lessonTime/${id}`)
-  const toFlag = []
+  // Being away a lot gives no red flag since D-147 (REQ-5.33): the dashboard's sign and the numbers
+  // on the student page show it.
   const next = await db.runTransaction(async (tx) => {
-    toFlag.length = 0
     const prev = await tx.get(ref)
     const n = applyTimeReport(prev.exists ? prev.data() : null, request.data, Date.now())
-    for (const c of classSnaps) {
-      if (!c.exists || n.flaggedFor.includes(c.id)) continue
-      if (n.awayCount > awayLimit(c.data())) toFlag.push(c.id)
-    }
-    n.flaggedFor = [...n.flaggedFor, ...toFlag]
     tx.set(ref, { uid, lessonId, classIds, ...n })
     return n
   })
-  if (toFlag.length) {
-    const user = await db.doc(`users/${uid}`).get()
-    const batch = db.batch()
-    for (const classId of toFlag) {
-      batch.set(db.collection('flags').doc(), {
-        classId,
-        uid,
-        studentName: user.exists ? user.data().name || '' : '',
-        lessonId,
-        lessonTitle: lesson.title,
-        questionId: null,
-        kind: 'awayALot',
-        awayCount: next.awayCount,
-        open: true,
-        createdAt: FieldValue.serverTimestamp(),
-      })
-    }
-    await batch.commit()
-  }
   return { counted: true, awayCount: next.awayCount }
 })
 

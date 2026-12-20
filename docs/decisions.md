@@ -1513,3 +1513,11 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 4. Passages already made are made again on their next press, as for a change to the word list (D-141).
 **Reason:** a clear pause tells the listener a new paragraph starts, as the eye sees on the page.
 **Affects:** REQ-6.18; functions/shared/readAloud.ts; the read-aloud service.
+
+### D-147: Red flags grouped and ordered by importance
+**Date:** 2026-12-20 · **Decided by:** Gil
+**Context:** On the alpha site, clearing 151 red flags in ז2 and ז4 (alpha's D-146; D-144 and D-146 are in the alpha site's own log) showed: 147 came on the first two days; 57 were for leaving the lesson about 6 times; in 36 cases one student had several flags in one lesson; 10 questions were flagged for 3 or more students. Gil: find a way to bring up the most important flags.
+**Options:** for leaving the lesson, no red flag (the sign and numbers only) or a higher default (10); for several problems, one line with one Clear or one line with a Clear for each; for a hard question, 3 students or 20% of the class; order by weight or newest first.
+**Decision:** no red flag for leaving the lesson; one line per student and lesson, one Clear; a "hard question" card at 3 students; order by weight (cards first; a check-again or exam question counts 2, other problems 1). REQ-5.42; REQ-5.33 changed.
+**Reason:** the teacher sees a short list where each line needs action, and a question many students failed is seen as one problem to fix.
+**Affects:** REQ-5.33, REQ-5.42; the dashboard, student page and teacher home; the checking service (no away flag; clearing several flags at once).

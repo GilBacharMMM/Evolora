@@ -77,7 +77,8 @@ try {
   }))
   const pageBox = await page.locator('.lesson-side-by-side > .page').boundingBox()
   const sideBox = await side.boundingBox()
-  check('the two are side by side', pageBox && sideBox && Math.abs(pageBox.y - sideBox.y) < 200 && (pageBox.x + pageBox.width <= sideBox.x + 2 || sideBox.x + sideBox.width <= pageBox.x + 2))
+  // Left and right of each other, with the lesson in view (the student page may be scrolled to the flag).
+  check('the two are side by side', pageBox && sideBox && sideBox.y < 200 && sideBox.y + sideBox.height > 300 && (pageBox.x + pageBox.width <= sideBox.x + 2 || sideBox.x + sideBox.width <= pageBox.x + 2))
   await page.screenshot({ path: path.join(ROOT, 'tests/screens/out/flag-side.png') })
   await side.locator('.lesson-side-close').click()
   check('closing the lesson brings the page back to full width', (await page.locator('.lesson-side').count()) === 0)

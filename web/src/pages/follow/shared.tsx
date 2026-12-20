@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { Element } from '../../elements'
 import { useTranslation } from 'react-i18next'
+import { groupFlags } from '../../../../functions/shared/flagGroups.ts'
 import { navigate } from '../../router'
 import { BackButton } from '../../components/BackButton'
 import type { LessonType } from '../../lesson/types'
@@ -289,43 +290,84 @@ export function WithLessonSide({ classId, side, onClose, children }: { classId: 
   )
 }
 
-export function OpenFlags({ classId, flags, onCleared, showStudent = true, onShow }: { classId: string; flags: Flag[]; onCleared: () => Promise<void>; showStudent?: boolean; onShow?: (s: SideLesson) => void }) {
+// Open red flags by importance (REQ-5.42, D-147): hard-question cards first, then one line per
+// student and lesson. Each line or card has one Clear. `cards: false` (the student page) shows only
+// lines; `inCards` marks the student's flags that are also in a class hard-question card.
+export function OpenFlags({ classId, flags, onCleared, showStudent = true, onShow, cards = true, inCards }: { classId: string; flags: Flag[]; onCleared: () => Promise<void>; showStudent?: boolean; onShow?: (s: SideLesson) => void; cards?: boolean; inCards?: Set<string> }) {
   const { t, i18n } = useTranslation()
+  const groups = groupFlags(flags, { cards })
+  const Problem = ({ f }: { f: Flag }) => (
+    <span className="flag-problem">
+      {onShow && showsQuestion(f) ? (
+        <button type="button" className="link-button flag-question" dir="auto" title={t('follow.showInLesson')} onClick={() => onShow({ lessonId: f.lessonId!, questionId: f.questionId })}>
+          {flagText(f, t)}
+        </button>
+      ) : (
+        flagText(f, t)
+      )}
+      {inCards?.has(f.id) && <span className="muted small-note"> ({t('follow.alsoHardQuestion')})</span>}
+    </span>
+  )
   return (
     <section className="card list-card-padded" aria-labelledby="flags-title">
       <h2 id="flags-title" className="section-title">
-        {t('follow.openFlagsTitle')} ({flags.length})
+        {t('follow.openFlagsTitle')} ({groups.length})
       </h2>
-      {flags.length === 0 && <p className="muted">{t('follow.noFlags')}</p>}
+      {groups.length === 0 && <p className="muted">{t('follow.noFlags')}</p>}
       <ul className="flag-list">
-        {flags.map((f) => (
-          <li key={f.id}>
-            <span className="badge badge-red">{t('follow.status.red')}</span>
-            <span className="flag-text">
-              {showStudent && (
-                <button type="button" className="link-button" dir="auto" onClick={() => navigate(`/teacher/class/${classId}/student/${f.uid}`)}>
-                  {f.studentName}
-                </button>
-              )}
-              <span>
-                {f.lessonTitle && (
-                  <>
-                    <bdi>{f.lessonTitle}</bdi>:{' '}
-                  </>
-                )}
-                {onShow && showsQuestion(f) ? (
-                  <button type="button" className="link-button flag-question" dir="auto" title={t('follow.showInLesson')} onClick={() => onShow({ lessonId: f.lessonId!, questionId: f.questionId })}>
-                    {flagText(f, t)}
-                  </button>
-                ) : (
-                  flagText(f, t)
-                )}
+        {groups.map((g) =>
+          g.type === 'question' ? (
+            <li key={g.key} className="hard-question">
+              <span className="badge badge-red">{t('follow.hardQuestion')}</span>
+              <span className="flag-text">
+                <span>
+                  {g.lessonTitle && (
+                    <>
+                      <bdi>{g.lessonTitle}</bdi>:{' '}
+                    </>
+                  )}
+                  {onShow ? (
+                    <button type="button" className="link-button flag-question" dir="auto" title={t('follow.showInLesson')} onClick={() => onShow({ lessonId: g.lessonId, questionId: g.questionId })}>
+                      {t('follow.hardQuestionText', { question: g.questionId, n: g.students })}
+                    </button>
+                  ) : (
+                    t('follow.hardQuestionText', { question: g.questionId, n: g.students })
+                  )}
+                </span>
+                <span className="muted small-note" dir="auto">
+                  {[...new Map(g.flags.map((f) => [f.uid, f.studentName])).values()].join(', ')}
+                </span>
               </span>
-              <span className="muted small-note">{when(f.createdAt, i18n.language)}</span>
-            </span>
-            <ClearFlag flagId={f.id} onCleared={onCleared} excusable={f.kind === 'level3Skipped'} />
-          </li>
-        ))}
+              <ClearFlag flagIds={g.flags.map((f) => f.id)} onCleared={onCleared} />
+            </li>
+          ) : (
+            <li key={g.key}>
+              <span className="badge badge-red">{t('follow.status.red')}</span>
+              <span className="flag-text">
+                {showStudent && (
+                  <button type="button" className="link-button" dir="auto" onClick={() => navigate(`/teacher/class/${classId}/student/${g.uid}`)}>
+                    {g.studentName}
+                  </button>
+                )}
+                <span>
+                  {g.lessonTitle && (
+                    <>
+                      <bdi>{g.lessonTitle}</bdi>:{' '}
+                    </>
+                  )}
+                  {g.flags.map((f, i) => (
+                    <span key={f.id}>
+                      {i > 0 && '; '}
+                      <Problem f={f} />
+                    </span>
+                  ))}
+                </span>
+                <span className="muted small-note">{when(g.at, i18n.language)}</span>
+              </span>
+              <ClearFlag flagIds={g.flags.map((f) => f.id)} onCleared={onCleared} excusable={g.flags.length === 1 && g.flags[0].kind === 'level3Skipped'} />
+            </li>
+          ),
+        )}
       </ul>
     </section>
   )
@@ -333,7 +375,8 @@ export function OpenFlags({ classId, flags, onCleared, showStudent = true, onSho
 
 // excusable: the red flag of a level 3 lesson not finished by its due date (D-120); clearing it can
 // also excuse the student from the lesson, which stays open for them or disappears (D-121).
-function ClearFlag({ flagId, onCleared, excusable = false }: { flagId: string; onCleared: () => Promise<void>; excusable?: boolean }) {
+function ClearFlag({ flagId, flagIds, onCleared, excusable = false }: { flagId?: string; flagIds?: string[]; onCleared: () => Promise<void>; excusable?: boolean }) {
+  const ids = flagIds ?? (flagId ? [flagId] : [])
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
@@ -355,7 +398,9 @@ function ClearFlag({ flagId, onCleared, excusable = false }: { flagId: string; o
         setBusy(true)
         setFailed(false)
         try {
-          await call('clearFlag', { flagId, note, excuse: excuse === 'none' ? null : excuse })
+          // One flag: as before, with the level 3 excuse; a line or card: all its flags, one note (REQ-5.42).
+          if (ids.length === 1) await call('clearFlag', { flagId: ids[0], note, excuse: excuse === 'none' ? null : excuse })
+          else await call('clearFlags', { flagIds: ids, note })
           await onCleared()
         } catch {
           setFailed(true)
@@ -372,7 +417,7 @@ function ClearFlag({ flagId, onCleared, excusable = false }: { flagId: string; o
           <legend>{t('follow.excuseTitle')}</legend>
           {(['none', 'open', 'hide'] as const).map((v) => (
             <label key={v} className="radio-line">
-              <input type="radio" name={`excuse-${flagId}`} value={v} checked={excuse === v} onChange={() => setExcuse(v)} />
+              <input type="radio" name={`excuse-${ids[0]}`} value={v} checked={excuse === v} onChange={() => setExcuse(v)} />
               <span>{t(`follow.excuse.${v}`)}</span>
             </label>
           ))}

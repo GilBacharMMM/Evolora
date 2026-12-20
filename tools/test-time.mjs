@@ -84,10 +84,10 @@ try {
   o = await row()
   me = o.students.find((s) => s.id === STUDENT)
   check('6 times away, above the default 5: the dashboard shows "away a lot"', me.awayLessons.includes(LESSON))
-  const flags = o.flags.filter((f) => f.uid === STUDENT && f.kind === 'awayALot' && f.open)
-  check('and the teacher gets one red flag for that lesson', flags.length === 1 && flags[0].lessonId === LESSON && flags[0].awayCount === 6, JSON.stringify(flags))
+  // Leaving the lesson gives no red flag; the sign and the numbers stay (REQ-5.33, D-147).
+  check('but no red flag for leaving the lesson', !o.flags.some((f) => f.uid === STUDENT && f.kind === 'awayALot' && f.lessonId === LESSON && f.open))
   await as(STUDENT, ({ call }) => call('lessonTime', { lessonId: LESSON, netMs: 1000, away: 1 }))
-  check('more times away don\'t raise a second flag', (await row()).flags.filter((f) => f.uid === STUDENT && f.kind === 'awayALot').length === 1)
+  check('nor after more times away', !(await row()).flags.some((f) => f.uid === STUDENT && f.kind === 'awayALot' && f.lessonId === LESSON && f.open))
   await as('test-teacher-1', ({ call }) => call('setAwayLimit', { classId: CLASS, limit: 10 }))
   o = await row()
   check('with the number changed to 10, the sign goes away', o.awayWarnAt === 10 && !o.students.find((s) => s.id === STUDENT).awayLessons.includes(LESSON))
