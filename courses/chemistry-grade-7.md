@@ -26,3 +26,4 @@ licence: CC BY-SA 4.0
    - [MATERIALS] hydrogen-materials-he-1
 9. [TEACHING] [OPTIONAL] hydrogen-uses-teaching-he-1
 10. [TEACHING] hydrogen-air-teaching-he-1
+11. [TEACHING] periodic-table-teaching-he-1

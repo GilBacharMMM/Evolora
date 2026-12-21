@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="560" viewBox="0 0 820 560" font-family="Arial, sans-serif"><rect width="820" height="560" fill="#fff"/>
+<text x="410" y="42" font-size="26" font-weight="bold" text-anchor="middle" fill="#263442">אטום פחמן: 6 פרוטונים, 6 נייטרונים ו-6 אלקטרונים</text>
+<circle cx="300" cy="290" r="110" fill="none" stroke="#9fb6c9" stroke-width="2.5" stroke-dasharray="7 6"/>
+<circle cx="300" cy="290" r="210" fill="none" stroke="#9fb6c9" stroke-width="2.5" stroke-dasharray="7 6"/>
+<circle cx="286" cy="268" r="16" fill="#e0524a" stroke="#fff" stroke-width="2"/>
+<text x="286" y="274" font-size="18" font-weight="bold" text-anchor="middle" fill="#fff">+</text>
+<circle cx="314" cy="268" r="16" fill="#9aa5ae" stroke="#fff" stroke-width="2"/>
+<circle cx="272" cy="290" r="16" fill="#9aa5ae" stroke="#fff" stroke-width="2"/>
+<circle cx="300" cy="290" r="16" fill="#e0524a" stroke="#fff" stroke-width="2"/>
+<text x="300" y="296" font-size="18" font-weight="bold" text-anchor="middle" fill="#fff">+</text>
+<circle cx="328" cy="290" r="16" fill="#9aa5ae" stroke="#fff" stroke-width="2"/>
+<circle cx="286" cy="312" r="16" fill="#e0524a" stroke="#fff" stroke-width="2"/>
+<text x="286" y="318" font-size="18" font-weight="bold" text-anchor="middle" fill="#fff">+</text>
+<circle cx="314" cy="312" r="16" fill="#e0524a" stroke="#fff" stroke-width="2"/>
+<text x="314" y="318" font-size="18" font-weight="bold" text-anchor="middle" fill="#fff">+</text>
+<circle cx="300" cy="250" r="16" fill="#9aa5ae" stroke="#fff" stroke-width="2"/>
+<circle cx="270" cy="254" r="16" fill="#e0524a" stroke="#fff" stroke-width="2"/>
+<text x="270" y="260" font-size="18" font-weight="bold" text-anchor="middle" fill="#fff">+</text>
+<circle cx="330" cy="254" r="16" fill="#9aa5ae" stroke="#fff" stroke-width="2"/>
+<circle cx="300" cy="330" r="16" fill="#9aa5ae" stroke="#fff" stroke-width="2"/>
+<circle cx="270" cy="326" r="16" fill="#e0524a" stroke="#fff" stroke-width="2"/>
+<text x="270" y="332" font-size="18" font-weight="bold" text-anchor="middle" fill="#fff">+</text>
+<circle cx="196.6" cy="327.6" r="13" fill="#2f7ec4"/><text x="196.6" y="333.6" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">−</text>
+<circle cx="403.4" cy="252.4" r="13" fill="#2f7ec4"/><text x="403.4" y="258.4" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">−</text>
+<circle cx="228.2" cy="487.3" r="13" fill="#2f7ec4"/><text x="228.2" y="493.3" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">−</text>
+<circle cx="102.7" cy="218.2" r="13" fill="#2f7ec4"/><text x="102.7" y="224.2" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">−</text>
+<circle cx="371.8" cy="92.7" r="13" fill="#2f7ec4"/><text x="371.8" y="98.7" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">−</text>
+<circle cx="497.3" cy="361.8" r="13" fill="#2f7ec4"/><text x="497.3" y="367.8" font-size="20" font-weight="bold" text-anchor="middle" fill="#fff">−</text>
+<line x1="383.82423009839044" y1="88.66454963495926" x2="560" y2="114" stroke="#6b7c8c" stroke-width="1.5"/>
+<text x="800" y="120" font-size="20" text-anchor="end" fill="#2f7ec4">אלקטרון: מטען שלילי</text>
+<line x1="348" y1="260" x2="560" y2="244" stroke="#6b7c8c" stroke-width="1.5"/>
+<text x="800" y="250" font-size="20" text-anchor="end" fill="#263442">גרעין: במרכז האטום</text>
+<line x1="330" y1="312" x2="560" y2="324" stroke="#6b7c8c" stroke-width="1.5"/>
+<text x="800" y="330" font-size="20" text-anchor="end" fill="#e0524a">פרוטון: מטען חיובי</text>
+<line x1="312" y1="340" x2="560" y2="404" stroke="#6b7c8c" stroke-width="1.5"/>
+<text x="800" y="410" font-size="20" text-anchor="end" fill="#6b7c8c">נייטרון: בלי מטען</text>
+<text x="800" y="520" font-size="15" text-anchor="end" fill="#6b7c8c">הציור לא בקנה מידה: הגרעין קטן הרבה יותר מכל האטום</text>
+</svg>
