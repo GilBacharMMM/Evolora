@@ -28,3 +28,5 @@ licence: CC BY-SA 4.0
 10. [TEACHING] hydrogen-air-teaching-he-1
 11. [TEACHING] periodic-table-teaching-he-1
 12. [TEACHING] global-warming-teaching-he-1
+   - [SUMMARY] global-warming-summary-he-1
+   - [PRACTICE] global-warming-practice-he-1

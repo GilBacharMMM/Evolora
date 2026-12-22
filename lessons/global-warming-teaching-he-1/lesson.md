@@ -10,7 +10,7 @@ licence: CC BY-SA 4.0
 type: teaching lesson
 read aloud: yes
 minimum questions per topic: 2 (default; the teacher can change it when assigning)
-status: draft 1 (written by Claude on 2026-12-21 from Gil's Word file "global_warming_grade7_hebrew", without chemical formulas, for Gil's review)
+status: ready (approved by Gil on 2026-12-22)
 ---
 
 # [TOPIC 1: האם כדור הארץ באמת מתחמם?]
@@ -106,6 +106,12 @@ status: draft 1 (written by Claude on 2026-12-21 from Gil's Word file "global_wa
 - source: NASA Space Place (YouTube): "What Is the Greenhouse Effect?"
 - start: 0:22
 - subtitles: he
+
+## [VIDEO]
+
+- link: https://www.youtube.com/watch?v=btqCW6tOxvk
+- title: אפקט החממה
+- source: Ask Dani (YouTube): "אפקט החממה"
 
 ## [TEXT]
 
