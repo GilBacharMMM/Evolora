@@ -9,7 +9,7 @@ creator: גיל בכר
 licence: CC BY-SA 4.0
 type: summary lesson
 read aloud: yes
-status: draft 1 (written by Claude on 2026-12-22 from global-warming-teaching-he-1, for Gil's review)
+status: ready (approved by Gil on 2026-12-22)
 ---
 
 # [TOPIC 1: כדור הארץ מתחמם]

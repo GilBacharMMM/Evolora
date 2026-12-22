@@ -10,7 +10,7 @@ licence: CC BY-SA 4.0
 type: practice lesson
 read aloud: yes
 minimum questions per topic: 2 (default; the teacher can change it when assigning)
-status: draft 1 (written by Claude on 2026-12-22 from global-warming-teaching-he-1, for Gil's review)
+status: ready (approved by Gil on 2026-12-22)
 ---
 
 ## [QUESTION: fill in the blanks] [LEVEL 1]
