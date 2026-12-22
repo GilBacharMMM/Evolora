@@ -329,7 +329,10 @@
     "notInClass": "הכיתה או הקורס לא קיימים, או שאינך בכיתה הזו.",
     "archived": "קורסים בארכיון",
     "requiredDone": "שיעורי חובה שהושלמו: {{done}} מתוך {{total}}",
-    "optionalDone": "שיעורי רשות: {{done}} מתוך {{total}}"
+    "optionalDone": "שיעורי רשות: {{done}} מתוך {{total}}",
+    "viewAtEnd": "סיכומים בסוף",
+    "summariesTitle": "סיכומים",
+    "materialsTitle": "חומרי לימוד"
   },
   "follow": {
     "dashboard": "לוח הכיתה",

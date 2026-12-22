@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { call } from '../api'
 import { useClassLanguage } from '../i18n'
 import { requiredLanguage } from '../classwork'
 import { ElementIcon, useClassTheme } from '../elements'
@@ -144,6 +146,7 @@ export function StudentCourse({ classId, courseId }: { classId: string; courseId
   const classes = useClasswork()
   useClassLanguage(requiredLanguage(classes, { classId }))
   useClassTheme(classes?.find((x) => x.id === classId)?.color)
+  const { view, choose } = useCourseView(classId)
   if (classes === null) return <main className="page narrow"><p className="loading">{t('common.loading')}</p></main>
   const c = classes.find((x) => x.id === classId)
   const k = c?.courses.find((x) => x.courseId === courseId)
@@ -156,10 +159,18 @@ export function StudentCourse({ classId, courseId }: { classId: string; courseId
         <p className="muted course-class" dir="auto">
           {c.name}
         </p>
-        <h1 className="page-title" dir="auto" lang={k.language}>
-          {k.title}
-        </h1>
+        <div className="course-title-row">
+          <h1 className="page-title" dir="auto" lang={k.language}>
+            {k.title}
+          </h1>
+          <label className="view-switch">
+            <input type="checkbox" role="switch" checked={view === 'atEnd'} onChange={(e) => choose(e.target.checked ? 'atEnd' : 'inOrder')} />
+            <span className="view-switch-track" aria-hidden="true" />
+            <span>{t('cls.viewAtEnd')}</span>
+          </label>
+        </div>
         <ProgressBar percent={k.percent} done={k.done} total={k.total} optionalDone={k.optionalDone} optionalTotal={k.optionalTotal} />
+        {view === 'atEnd' ? <AtEndView k={k} /> : (
         <ol className="lesson-rows course-lessons" lang={k.language}>
           {k.items.map((it) => (
             <li key={it.lessonId}>
@@ -176,7 +187,80 @@ export function StudentCourse({ classId, courseId }: { classId: string; courseId
             </li>
           ))}
         </ol>
+        )}
       </section>
     </main>
   )
+}
+
+// The course page's second view (REQ-6.19, D-148): teaching and practice lessons in order, then
+// the summaries, then the course materials, each part after a thin line and a small title.
+type CourseWorkItem = ClassWork['courses'][number]['items'][number]
+const apart = (l: { type?: string }) => l.type === 'summary' || l.type === 'materials'
+
+function AtEndView({ k }: { k: ClassWork['courses'][number] }) {
+  const { t } = useTranslation()
+  const all = k.items.flatMap((it: CourseWorkItem) => [it, ...it.practice])
+  const main = k.items.filter((it) => !apart(it)).map((it) => ({ ...it, practice: it.practice.filter((p) => !apart(p)) }))
+  const part = (type: string, title: string) => {
+    const lessons = all.filter((l) => l.type === type)
+    if (lessons.length === 0) return null
+    return (
+      <section className="course-part" aria-label={title}>
+        <h2 className="course-part-title">{title}</h2>
+        <ul className="lesson-rows" role="list" lang={k.language}>
+          {lessons.map((l) => (
+            <li key={l.lessonId}>
+              <WorkRow lesson={l} />
+            </li>
+          ))}
+        </ul>
+      </section>
+    )
+  }
+  return (
+    <>
+      <ol className="lesson-rows course-lessons" lang={k.language}>
+        {main.map((it) => (
+          <li key={it.lessonId}>
+            <WorkRow lesson={it} />
+            {it.practice.length > 0 && (
+              <ul className="lesson-rows practice" role="list">
+                {it.practice.map((p) => (
+                  <li key={p.lessonId}>
+                    <WorkRow lesson={p} />
+                  </li>
+                ))}
+              </ul>
+            )}
+          </li>
+        ))}
+      </ol>
+      {part('summary', t('cls.summariesTitle'))}
+      {part('materials', t('cls.materialsTitle'))}
+    </>
+  )
+}
+
+// The student's chosen view (REQ-6.19): shown at once from this computer's memory, then taken
+// from the service, which also counts the visit under the view shown.
+type View = 'inOrder' | 'atEnd'
+const VIEW_KEY = 'evolora.courseView'
+
+function useCourseView(classId: string) {
+  const [view, setView] = useState<View>(() => (localStorage.getItem(VIEW_KEY) === 'atEnd' ? 'atEnd' : 'inOrder'))
+  useEffect(() => {
+    call<{ view: View }>('courseView', { classId })
+      .then((r) => {
+        setView(r.view)
+        localStorage.setItem(VIEW_KEY, r.view)
+      })
+      .catch(() => {})
+  }, [classId])
+  const choose = (v: View) => {
+    setView(v)
+    localStorage.setItem(VIEW_KEY, v)
+    void call('courseView', { classId, view: v }).catch(() => {})
+  }
+  return { view, choose }
 }

@@ -73,6 +73,12 @@ service cloud.firestore {
       allow delete: if isLoader();
     }
 
+    // Each student's course-page view and its counts (REQ-6.19, D-148). Written only by the
+    // checking service; the loading program reads it for Gil's report and cleans up after tests.
+    match /courseViews/{uid} {
+      allow read, write: if isLoader();
+    }
+
     // How often each lesson's passages were read aloud (REQ-6.18, D-137): written only by the
     // checking service; the loading program and the system admin read it.
     match /readAloudCounts/{lessonId} {

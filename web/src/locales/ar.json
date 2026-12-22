@@ -335,7 +335,10 @@
     "notInClass": "هذا الصف أو هذه الدورة غير موجودة، أو أنك لست في هذا الصف.",
     "archived": "الدورات المؤرشفة",
     "requiredDone": "الدروس الإلزامية المكتملة: {{done}} من {{total}}",
-    "optionalDone": "الدروس الاختيارية: {{done}} من {{total}}"
+    "optionalDone": "الدروس الاختيارية: {{done}} من {{total}}",
+    "viewAtEnd": "الملخصات في النهاية",
+    "summariesTitle": "ملخصات",
+    "materialsTitle": "مواد تعليمية"
   },
   "follow": {
     "dashboard": "لوحة الصف",

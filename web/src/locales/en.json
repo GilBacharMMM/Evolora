@@ -323,7 +323,10 @@
     "notInClass": "This class or course doesn't exist, or you're not in it.",
     "archived": "Archived courses",
     "requiredDone": "Required lessons done: {{done}} of {{total}}",
-    "optionalDone": "Optional lessons: {{done}} of {{total}}"
+    "optionalDone": "Optional lessons: {{done}} of {{total}}",
+    "viewAtEnd": "Summaries at the end",
+    "summariesTitle": "Summaries",
+    "materialsTitle": "Course materials"
   },
   "follow": {
     "dashboard": "Dashboard",

@@ -4001,3 +4001,77 @@ details.image-source summary {
 .message-text {
   white-space: pre-line;
 }
+
+/* The course page's view switch and the parts of "summaries at the end" (REQ-6.19, D-148) */
+.course-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.view-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--slate);
+  cursor: pointer;
+  position: relative;
+}
+
+.view-switch input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.view-switch-track {
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--line-strong);
+  position: relative;
+  transition: background 0.15s;
+  flex: none;
+}
+
+.view-switch-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  transition: inset-inline-start 0.15s;
+}
+
+.view-switch input:checked + .view-switch-track {
+  background: var(--primary);
+}
+
+.view-switch input:checked + .view-switch-track::after {
+  inset-inline-start: 16px;
+}
+
+.view-switch input:focus-visible + .view-switch-track {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.course-part {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.course-part-title {
+  font-size: 1rem;
+  margin: 0;
+}

@@ -1521,3 +1521,16 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Decision:** no red flag for leaving the lesson; one line per student and lesson, one Clear; a "hard question" card at 3 students; order by weight (cards first; a check-again or exam question counts 2, other problems 1). REQ-5.42; REQ-5.33 changed.
 **Reason:** the teacher sees a short list where each line needs action, and a question many students failed is seen as one problem to fix.
 **Affects:** REQ-5.33, REQ-5.42; the dashboard, student page and teacher home; the checking service (no away flag; clearing several flags at once).
+
+### D-148: A switch for showing summaries and materials at the end of the course page
+**Date:** 2026-12-22 · **Decided by:** Gil
+**Context:** Students told Gil the course page would be easier with the summaries and course materials apart from the lessons. Gil wants to try it and measure how many students use each view.
+**Options:** the new view for everyone, or a switch; starting in today's view or the new one; the numbers for Gil only, or also for teachers; titles over the new parts, or a thin line only.
+**Decision:**
+1. A small switch at the top of the student's course page, where Gil marked, changes between today's view and "summaries at the end" (REQ-6.19).
+2. In the new view: teaching and practice lessons in order, then the summaries one after another, then the course materials one after another, each part after a thin line and a small title (Gil chose titles).
+3. Everyone starts in today's view (Gil), so the numbers show who chose the new one.
+4. Each course-page visit is counted under the view shown, and each switch press is counted, per student and class. Gil gets the counts by class; teachers don't see them (Gil).
+**Reason:** a trial: measure before changing the page for everyone.
+**Affects:** REQ-6.12, REQ-6.19; the student course page; a new small service that saves the choice and counts visits.
+

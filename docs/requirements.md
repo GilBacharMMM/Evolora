@@ -1464,6 +1464,22 @@ Claude's details, for Gil's approval:
 - [ ] In a Hebrew lesson, a passage with "(מוצק)" and "כגולות" is read by Charon, with a pause around the brackets and כגולות stressed on "גו".
 - [ ] After a word is added to the list, the next press of a passage with that word makes new sound with the fix.
 
+**REQ-6.19: A second way to show the course page (trial)** (Priority 2: should have; Gil, 2026-12-22, D-148)
+Students said the course page would be easier to use with the summaries and course materials apart from the lessons. On the course page, a small switch at the top (next to the course title) changes between two views:
+- **In order** (today's view, REQ-6.12): every lesson in order, with its practice, summary and materials under it.
+- **Summaries at the end:** teaching lessons and their practice lessons in order; then a thin line, a small title "סיכומים" and all the summaries one after another; then a thin line, a small title "חומרי לימוד" and all the course materials one after another. Each part keeps the course order. Status (open, done, locked) is the same in both views.
+
+Claude's details, for Gil's approval:
+- **Starts in today's view;** the new view shows only for students who choose it (Gil). The choice is kept for the student (on any computer) and used for all their courses until they switch back.
+- **Counted for Gil:** for each student and class, how many times the course page was opened in each view, and how many times the switch was pressed. Gil gets the numbers by class on request (counts only, no names); teachers don't see them (Gil).
+- A part with nothing in it (for example, a course with no materials) isn't shown.
+
+*Acceptance criteria:*
+- [ ] A student who never touched the switch sees today's course page.
+- [ ] After pressing the switch, the summaries and materials show at the end, each part under its title, and the teaching and practice lessons stay in order above them.
+- [ ] The choice stays after signing out and back in.
+- [ ] Each course-page visit is counted under the view that was shown.
+
 **REQ-6.10: Each student sees questions up to their level** (Priority 2: should have)
 A student sees only questions at or below their student level (REQ-5.18), and the lesson simply skips the others:
 - level 1 student: level 1 questions only
