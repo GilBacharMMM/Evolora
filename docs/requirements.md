@@ -1471,7 +1471,7 @@ Students said the course page would be easier to use with the summaries and cour
 
 Claude's details, for Gil's approval:
 - **Starts in today's view;** the new view shows only for students who choose it (Gil). The choice is kept for the student (on any computer) and used for all their courses until they switch back.
-- **Counted for Gil:** for each student and class, how many times the course page was opened in each view, and how many times the switch was pressed. Gil gets the numbers by class on request (counts only, no names); teachers don't see them (Gil).
+- **Counted for Gil:** for each student and class, how many times the course page was opened in each view, and how many times the switch was pressed. Gil gets the numbers by class on request (counts only, no names); teachers don't see them (Gil). For each class the report also splits the students into three groups: **never pressed** the switch (probably didn't notice it), **tried it and went back** (the most telling group; also how many of them came back to a course page while the new view was on, so not a quick double press), and **kept it** (Gil, 2026-12-23).
 - A part with nothing in it (for example, a course with no materials) isn't shown.
 
 *Acceptance criteria:*
