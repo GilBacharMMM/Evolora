@@ -890,7 +890,11 @@ In either case, a lesson the student is in the middle of isn't stopped.
 - On the grading page, the teacher sees both answers, one above the other: the last answer with its marks, which can't be changed any more, and the new answer, which the teacher marks up and grades.
 - If it still needs work, the teacher can send it back again; each time is counted (REQ-5.34).
 - **Only answers still to check (Gil, 2026-12-19):** the grading page shows only answers not yet graded. The arrows, the next and previous buttons and the Alt + arrow keys skip graded answers. A sent-back answer leaves the page until the student answers again. A "Show checked answers too" box brings the graded ones back, to change a grade. When none are left, the page says that all answers are checked.
-- **Full marks with corrections (Gil, 2026-12-19, D-143):** when the teacher saves 100% for an answer in a lesson (not an exam) and has corrected it (track changes) or written a comment, the student gets a private message from the teacher: "המורה בדק/ה את השאלה ואישר/ה את תשובתך, אך יש הערה:", the lesson's name and the question's number, each corrected word as "instead of … : …", and the comment. It is sent once; saving again sends it again only if the corrections or comment changed.
+- **Every comment sends a message (Gil, 2026-12-19 and 2026-12-26, D-143, D-149):** when the teacher saves a grade for an answer in a lesson (not an exam), the student gets a private message from the teacher:
+  - **with any grade**, if the teacher wrote or recorded a comment;
+  - **with 100%**, also if the teacher only corrected words (track changes). Below 100%, corrections alone send no message.
+
+  The message opens with "המורה בדק/ה את השאלה ואישר/ה את תשובתך, אך יש הערה:" at 100%, and with "המורה בדק/ה את תשובתך והוסיף/ה הערה:" below 100%. Then come the lesson's name and the question's number, each corrected word as "instead of … : …", and the comment. For a recorded comment it says that the recording can be heard in the lesson, next to the question. The grade isn't written in the message. It is sent once; saving again sends it again only if the corrections or comment changed, or there is a new recording. A comment saved without a grade sends nothing until the grade is saved. Sending an answer back for corrections shows its comment in the lesson, as before, with no message.
 - **If the student changed the answer meanwhile (D-140):** when the teacher saves a grade or sends back an answer the student edited after the grading page loaded it, nothing is saved; the page shows the new answer and says so.
 - **The comment stays with the question (Gil, 2026-12-15, D-139):** the comment the teacher writes when sending the answer back is shown under "Your last answer was:", at the question itself, not only in the notice at the top of the lesson. After the student sends the new answer, the earlier answer and the teacher's comment stay visible above it.
 
@@ -899,6 +903,8 @@ In either case, a lesson the student is in the middle of isn't stopped.
 - [ ] As the student, send the new answer: it waits for grading, with no second attempt.
 - [ ] As a teacher, write only a comment (no marks) on an open answer and press "Send back for corrections". As the student, the comment shows under "Your last answer was:" at the question; after sending the new answer, the earlier answer and the comment are still there above it (D-139).
 - [ ] As the teacher, the grading page shows the last answer with its marks (not editable) above the new answer, which can be marked up and graded.
+- [ ] As a teacher, give an open answer 50% with a written comment. As the student, the class card says there is a new message, and the message has the comment and doesn't say the answer was approved (D-149).
+- [ ] As a teacher, give an open answer any grade with only a recorded comment. As the student, a message says there is a recorded comment in the lesson (D-149).
 - [ ] After a lesson is sent back for review, the student sees the comments, and new lessons are locked until they open them.
 - [ ] After questions are sent back for corrections, the student can answer those questions again, and the teacher sees the new answers to grade.
 

@@ -6,7 +6,7 @@ import { HttpsError } from 'firebase-functions/v2/https'
 import { onSchedule } from 'firebase-functions/v2/scheduler'
 import { getStorage } from 'firebase-admin/storage'
 import { createHash, randomUUID } from 'node:crypto'
-import { approvedNoteText, correctionsOf } from '../shared/corrections.ts'
+import { correctionsOf, gradeNoteText } from '../shared/corrections.ts'
 import { answerChanged, lessonGrade, sendBackForCorrections, teacherScore } from '../check.js'
 import { averageGrade, coursePosition, dueFor, lateGrade, lessonCell, levelSuggestions, median, SUGGEST_FLAGS_WINDOW_MS, notMastered, sentBackLimit, sentBackTotals, studentStatus, toCsv, waitingAnswers } from '../dashboard.js'
 import { awayALot, awayLimit, timeSummary } from '../time.js'
@@ -324,9 +324,9 @@ export const gradeAnswer = onCallAgreed(async (request) => {
   // Exam answers are graded in the exam results (REQ-4.26).
   const lesson = (await db.doc(`lessons/${lessonId}`).get()).data() || {}
   const isExam = lesson.type === 'exam'
-  // Full marks with corrections (D-143) may write the student a message: who writes, to whom.
-  const fullMarks = !isExam && score === 1
-  const [byName, studentSnap] = fullMarks ? await Promise.all([personName(request.auth), db.doc(`classes/${classId}/students/${studentId}`).get()]) : [null, null]
+  // Saving a grade may write the student a message (D-143, D-149): who writes, to whom.
+  const mayWrite = !isExam && typeof score === 'number'
+  const [byName, studentSnap] = mayWrite ? await Promise.all([personName(request.auth), db.doc(`classes/${classId}/students/${studentId}`).get()]) : [null, null]
   const ref = db.doc(`${isExam ? 'examResults' : 'progress'}/${progressId(studentId, lessonId)}`)
   // A recorded comment (REQ-5.13, D-67) is saved first; '' removes the one saved before.
   const teacherAudio = typeof audioData === 'string' && audioData ? await saveComment(studentId, lessonId, questionId, audioData) : audioData === '' ? '' : undefined
@@ -343,17 +343,21 @@ export const gradeAnswer = onCallAgreed(async (request) => {
     else if (teacherAudio === '') delete outcome.state.teacherAudio
     outcome.state.gradedBy = request.auth.uid
     outcome.state.gradedAt = Date.now()
-    // Full marks with corrections or a comment (D-143): a message to the student, once for each set of
-    // corrections and comment, written in the same step as the grade.
+    // A written or recorded comment with any grade, or full marks with corrections (D-143, D-149): a
+    // message to the student, once for each set of corrections and comment and once for each new
+    // recording, written in the same step as the grade.
     let note = null
-    if (fullMarks && outcome.state.graded) {
+    if (mayWrite && (outcome.state.graded || outcome.state.changedByTeacher)) {
       const corrections = correctionsOf(outcome.state.markup || '')
       const sig = createHash('sha256').update(JSON.stringify([corrections, (outcome.state.teacherComment || '').trim()])).digest('hex').slice(0, 16)
-      if (sig !== outcome.state.approvedNoteSig) {
+      // A recording the student wasn't told about yet, also one saved before the grade.
+      const recorded = !!outcome.state.teacherAudio && outcome.state.teacherAudio !== outcome.state.notedAudio
+      if (sig !== outcome.state.approvedNoteSig || recorded) {
         const v = p.version ? (await tx.get(db.doc(`lessons/${lessonId}/versions/${p.version}`))).data() : null
         const number = (v?.topics || []).flatMap((t) => t.blocks).filter((b) => b.type === 'question').findIndex((b) => b.id === questionId) + 1
-        note = approvedNoteText(v?.details?.language || lesson.language || 'he', lesson.title || '', number || 0, corrections, outcome.state.teacherComment || '')
+        note = gradeNoteText(v?.details?.language || lesson.language || 'he', lesson.title || '', number || 0, corrections, outcome.state.teacherComment || '', { fullMarks: score === 1, recorded })
         if (note) outcome.state.approvedNoteSig = sig
+        if (note && recorded) outcome.state.notedAudio = outcome.state.teacherAudio
       }
     }
     const questions = { ...p.questions, [questionId]: outcome.state }

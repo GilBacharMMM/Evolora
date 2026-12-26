@@ -171,7 +171,7 @@ export function GradingPage({ classId, lessonId }: { classId: string; lessonId: 
             ),
           },
         )
-        // Full marks with corrections also sent the student a message (D-143).
+        // A comment, or full marks with corrections, also sent the student a message (D-143, D-149).
         setMessage({ good: true, text: r.noteSent ? t('follow.savedNoteSent') : t('follow.saved') })
         return true
       } catch (e) {

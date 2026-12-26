@@ -69,9 +69,11 @@ export function correctionsOf(markup: string): Correction[] {
   return out
 }
 
-const TEXTS: Record<string, { opening: string; question: (title: string, n: number) => string; instead: (a: string, b: string) => string; missing: (b: string) => string; remove: (a: string) => string; comment: string }> = {
+const TEXTS: Record<string, { opening: string; checked: string; recorded: string; question: (title: string, n: number) => string; instead: (a: string, b: string) => string; missing: (b: string) => string; remove: (a: string) => string; comment: string }> = {
   he: {
     opening: 'המורה בדק/ה את השאלה ואישר/ה את תשובתך, אך יש הערה:',
+    checked: 'המורה בדק/ה את תשובתך והוסיף/ה הערה:',
+    recorded: 'יש הערה מוקלטת. אפשר לשמוע אותה בשיעור, ליד השאלה.',
     question: (title, n) => `${title}, שאלה ${n}`,
     instead: (a, b) => `במקום «${a}»: «${b}»`,
     missing: (b) => `חסר: «${b}»`,
@@ -80,6 +82,8 @@ const TEXTS: Record<string, { opening: string; question: (title: string, n: numb
   },
   ar: {
     opening: 'صحّح/ت المعلم/ة السؤال ووافق/ت على إجابتك، لكن هناك ملاحظة:',
+    checked: 'صحّح/ت المعلم/ة إجابتك وأضاف/ت ملاحظة:',
+    recorded: 'هناك ملاحظة مسجّلة. يمكنك سماعها في الدرس، بجانب السؤال.',
     question: (title, n) => `${title}، السؤال ${n}`,
     instead: (a, b) => `بدلاً من «${a}»: «${b}»`,
     missing: (b) => `ينقص: «${b}»`,
@@ -88,6 +92,8 @@ const TEXTS: Record<string, { opening: string; question: (title: string, n: numb
   },
   en: {
     opening: 'Your teacher checked this question and approved your answer, but there is a note:',
+    checked: 'Your teacher checked your answer and added a comment:',
+    recorded: 'There is a recorded comment. You can listen to it in the lesson, next to the question.',
     question: (title, n) => `${title}, question ${n}`,
     instead: (a, b) => `Instead of "${a}": "${b}"`,
     missing: (b) => `Missing: "${b}"`,
@@ -96,13 +102,23 @@ const TEXTS: Record<string, { opening: string; question: (title: string, n: numb
   },
 }
 
-// The message to the student (D-143), in the lesson's language; null when there is nothing to say.
-export function approvedNoteText(language: string, title: string, questionNumber: number, corrections: Correction[], comment: string): string | null {
+// The message to the student (D-143, D-149), in the lesson's language; null when there is nothing to
+// say. With full marks, corrections alone are enough; with a lower grade, only a written or recorded
+// comment sends one, and the opening doesn't say the answer was approved. The grade isn't mentioned.
+export function gradeNoteText(
+  language: string,
+  title: string,
+  questionNumber: number,
+  corrections: Correction[],
+  comment: string,
+  { fullMarks = true, recorded = false }: { fullMarks?: boolean; recorded?: boolean } = {},
+): string | null {
   const note = (comment || '').trim()
-  if (!corrections.length && !note) return null
+  if (!note && !recorded && !(fullMarks && corrections.length)) return null
   const t = TEXTS[language] || TEXTS.he
-  const lines = [t.opening, t.question(title, questionNumber)]
+  const lines = [fullMarks ? t.opening : t.checked, t.question(title, questionNumber)]
   for (const c of corrections) lines.push('• ' + (c.from && c.to ? t.instead(c.from, c.to) : c.to ? t.missing(c.to) : t.remove(c.from)))
   if (note) lines.push((corrections.length ? t.comment + ' ' : '') + note)
+  if (recorded) lines.push(t.recorded)
   return lines.join('\n')
 }

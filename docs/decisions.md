@@ -1534,3 +1534,14 @@ Registrars considered: GoDaddy (reliable, but higher renewal prices and many add
 **Reason:** a trial: measure before changing the page for everyone.
 **Affects:** REQ-6.12, REQ-6.19; the student course page; a new small service that saves the choice and counts visits.
 
+### D-149: Every comment on a graded answer sends the student a message
+**Date:** 2026-12-26 · **Decided by:** Gil
+**Context:** Since D-143, only an answer graded 100% sent the student a private message. A student who got 80% with a useful comment wasn't told about it and could miss it.
+**Options:** keep D-143; or send a message for every comment, whatever the grade.
+**Decision:**
+1. A written or recorded comment sends the student a private message with any grade (Gil).
+2. At 100% nothing else changes: corrections alone also send one, with Gil's sentence from D-143.
+3. Claude's details, for Gil's approval: below 100% the message opens with "המורה בדק/ה את תשובתך והוסיף/ה הערה:"; corrections alone send nothing below 100%; the grade isn't written in the message; for a recorded comment the message says where to hear it; nothing is sent before a grade is saved, or when an answer is sent back for corrections (the lesson already shows that comment).
+4. Not in exams, as in D-143.
+**Reason:** a comment helps only if the student knows it is there.
+**Affects:** REQ-5.14; the checking service (gradeAnswer); messages (REQ-5.16).

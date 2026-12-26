@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { approvedNoteText, correctionsOf } from './shared/corrections.ts'
+import { correctionsOf, gradeNoteText } from './shared/corrections.ts'
 
 // Builds the grading page's saved track changes (D-64): rows of [kind, text, highlighted].
 const v2 = (...rows) => 'v2:' + JSON.stringify(rows.map(([k, t, h]) => [k, t, h ? 1 : 0]))
@@ -33,9 +33,25 @@ test('highlights alone, no marks, or an older kind of marks give no corrections'
 })
 
 test('the message: Gil\'s sentence, the lesson and question, the corrections and the comment', () => {
-  const text = approvedNoteText('he', 'מודל החלקיקים', 3, [{ from: 'נמצעים', to: 'נמצאים' }, { from: '', to: 'מאוד' }, { from: 'גם', to: '' }], 'כל הכבוד')
+  const text = gradeNoteText('he', 'מודל החלקיקים', 3, [{ from: 'נמצעים', to: 'נמצאים' }, { from: '', to: 'מאוד' }, { from: 'גם', to: '' }], 'כל הכבוד')
   assert.equal(text, ['המורה בדק/ה את השאלה ואישר/ה את תשובתך, אך יש הערה:', 'מודל החלקיקים, שאלה 3', '• במקום «נמצעים»: «נמצאים»', '• חסר: «מאוד»', '• למחוק: «גם»', 'הערה: כל הכבוד'].join('\n'))
-  assert.equal(approvedNoteText('he', 'x', 1, [], '  '), null, 'nothing to say')
-  assert.equal(approvedNoteText('he', 'x', 1, [], 'רק הערה'), 'המורה בדק/ה את השאלה ואישר/ה את תשובתך, אך יש הערה:\nx, שאלה 1\nרק הערה')
-  assert.match(approvedNoteText('en', 'Tenses', 2, [{ from: 'goed', to: 'went' }], ''), /^Your teacher checked .*\nTenses, question 2\n• Instead of "goed": "went"$/)
+  assert.equal(gradeNoteText('he', 'x', 1, [], '  '), null, 'nothing to say')
+  assert.equal(gradeNoteText('he', 'x', 1, [], 'רק הערה'), 'המורה בדק/ה את השאלה ואישר/ה את תשובתך, אך יש הערה:\nx, שאלה 1\nרק הערה')
+  assert.match(gradeNoteText('en', 'Tenses', 2, [{ from: 'goed', to: 'went' }], ''), /^Your teacher checked .*\nTenses, question 2\n• Instead of "goed": "went"$/)
+})
+
+test('a comment with a lower grade: an opening that does not say approved (D-149)', () => {
+  const fix = [{ from: 'קבה', to: 'כבה' }]
+  assert.equal(gradeNoteText('he', 'x', 2, [], 'חסר הסבר', { fullMarks: false }), 'המורה בדק/ה את תשובתך והוסיף/ה הערה:\nx, שאלה 2\nחסר הסבר')
+  assert.equal(gradeNoteText('he', 'x', 2, fix, 'חסר הסבר', { fullMarks: false }), 'המורה בדק/ה את תשובתך והוסיף/ה הערה:\nx, שאלה 2\n• במקום «קבה»: «כבה»\nהערה: חסר הסבר')
+  assert.equal(gradeNoteText('he', 'x', 2, fix, '', { fullMarks: false }), null, 'corrections alone send nothing below full marks')
+  assert.equal(gradeNoteText('he', 'x', 2, [], '', { fullMarks: false }), null)
+})
+
+test('a recorded comment alone sends a message, with any grade (D-149)', () => {
+  for (const fullMarks of [true, false]) {
+    const text = gradeNoteText('he', 'x', 2, [], '', { fullMarks, recorded: true })
+    assert.ok(text.endsWith('\nיש הערה מוקלטת. אפשר לשמוע אותה בשיעור, ליד השאלה.'), text)
+    assert.equal(text.includes('אישר/ה'), fullMarks)
+  }
 })

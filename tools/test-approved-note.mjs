@@ -1,7 +1,8 @@
 // Test (REQ-5.12, D-143), on the test site: when a teacher saves 100% for an answer with a spelling
 // correction and a comment, the student gets a private message with the approval sentence, the
 // lesson and question, the wrong and right word and the comment, and sees it on their class page
-// (Chrome). Saving 100% again unchanged sends nothing new. Test Student 6 on a test-only lesson; the
+// (Chrome). Saving 100% again unchanged sends nothing new. With a lower grade, a written or recorded
+// comment sends a message too, and corrections alone don't (D-149). Test Student 6 on a test-only lesson; the
 // lesson, the answer and the test's messages are removed and the conversation restored at the end.
 //   node tools/test-approved-note.mjs
 import fs from 'node:fs'
@@ -67,8 +68,25 @@ try {
   check('it has the comment', text.includes('שימו לב לכתיב'))
   const again = await grade()
   check('saving 100% again unchanged sends nothing new', again.noteSent === false && (await notes()).length === 1)
-  const half = await as('test-teacher-1', ({ call }) => call('gradeAnswer', { classId: CLASS, lessonId: LESSON, studentId: student, questionId: q.id, score: 0.5, comment: 'אחרת.', markup }))
-  check('a grade below 100% sends no message', half.noteSent === false && (await notes()).length === 1)
+  const save = (more) => as('test-teacher-1', ({ call }) => call('gradeAnswer', { classId: CLASS, lessonId: LESSON, studentId: student, questionId: q.id, ...more }))
+  const bare = await save({ score: 0.5, comment: '', markup })
+  check('below 100%, corrections alone send nothing', bare.noteSent === false && (await notes()).length === 1)
+  const noGrade = await save({ score: null, comment: 'אחרת.', markup })
+  check('a comment saved without a grade sends nothing yet', noGrade.noteSent === false && (await notes()).length === 1)
+  const half = await save({ score: 0.5, comment: 'אחרת.', markup })
+  const low = (await notes()).find((m) => m.text.includes('אחרת.'))
+  check('a comment with 50% sends a message', half.noteSent === true && (await notes()).length === 2)
+  check('it does not say the answer was approved', !!low && low.text.startsWith('המורה בדק/ה את תשובתך והוסיף/ה הערה:') && !low.text.includes('אישר/ה'), low?.text)
+  const halfAgain = await save({ score: 0.5, comment: 'אחרת.', markup })
+  check('saving it again unchanged sends nothing new', halfAgain.noteSent === false && (await notes()).length === 2)
+  // A comment recorded before the grade: the message comes with the grade, once.
+  await save({ score: null, comment: '', markup: '', audioData: Buffer.from('OggS-test-recording').toString('base64') })
+  check('a recording without a grade sends nothing yet', (await notes()).length === 2)
+  const spoken = await save({ score: 0, comment: '', markup: '' })
+  const rec = (await notes()).find((m) => m.text.includes('יש הערה מוקלטת'))
+  check('the recording is announced with the grade, even 0%', spoken.noteSent === true && !!rec && (await notes()).length === 3)
+  const spokenAgain = await save({ score: 0, comment: '', markup: '' })
+  check('the same recording is not announced twice', spokenAgain.noteSent === false && (await notes()).length === 3)
   const sp = await browser.newPage({ viewport: { width: 1200, height: 900 } })
   await openSite(sp)
   await signInAs(sp, 'en', nameOf(student))

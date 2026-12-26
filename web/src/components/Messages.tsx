@@ -68,7 +68,7 @@ export function Messages({ classId, studentId, asTeacher }: { classId: string; s
                   <span className="muted small-note">
                     {t('messages.aboutLesson')}: <bdi>{m.about.lessonTitle}</bdi>
                   </span>
-                  {/* A note on an approved answer (D-143) has no marked words to quote. */}
+                  {/* A note on a graded answer (D-143, D-149) has no marked words to quote. */}
                   {m.about.quote && (
                     <blockquote className="comment-quote" dir="auto">
                       {m.about.quote}
